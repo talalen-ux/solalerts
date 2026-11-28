@@ -6486,3 +6486,20 @@ alert2:
 
 # 6H REVIEW 2026-11-28 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (128th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 120 (2026-11-28 18:48 UTC): health + baseline refresh, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=210, 2x+ 54.8%, 10x+ 28, 20x+ 4, ev +0.180 / ev_lcb +0.026 (ok)
+#   155 72h n=109, 2x+ 56.0%, 10x+ 13, ev +0.175 / ev_lcb -0.025 (ok - mean positive)
+#   154 168h n=1: WATT now 2.34x from $32.5k (was 1.26x at c118).
+#   Baselines (168h, ladder_3_10): 152 n=519 ev_lcb +0.092 PASS (from +0.117 at c117) |
+#     155 n=304 ev_lcb +0.035 PASS (from +0.088; thinnest pass margin since 11-22) |
+#     154 336h n=4 FAIL (18th: n only, plus a negative recent half on WATT alone).
+#     "DISABLE or REPLACE" printed again for 154 - still the user's call.
+#   Both weekly baselines are sliding as the strong 11-21/22 days (SEALFund, MI, CHOP) age
+#     toward the edge of the 168h window, and the plain template slowed on 11-28. Volume
+#     picked up again late on 11-28 (24h sends: 152 67, 155 37, from 50/25 this morning).
+#     If 155's 168h lower bound fails at the next two refreshes (c123, c126), the
+#     REPLACE-ME rule applies. With no passing challenger, the rule falls back to keeping or
+#     restoring the previous condition.
+#   candidates.py: []. RH backtests: 6 (16 today).
