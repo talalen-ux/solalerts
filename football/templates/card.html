@@ -308,6 +308,17 @@ a.appicon{text-decoration:none}
 
 <script>
 const DATA = __DATA__;
+// Hide everything that has already kicked off (by this device's clock): the page is a snapshot
+// from build time, so without this, finished matches would stay on the lists.
+const HIDDEN=(function(){
+  const now=Date.now(), gone=x=>x&&x.ko&&Date.parse(x.ko)<=now, before=DATA.matches.length;
+  DATA.matches=DATA.matches.filter(m=>!gone(m));
+  for(const k of ['form_teams','league_best','mismatches']) DATA[k]=(DATA[k]||[]).filter(r=>!gone(r));
+  if(DATA.top_picks) for(const k in DATA.top_picks) DATA.top_picks[k]=DATA.top_picks[k].filter(r=>!gone(r));
+  for(const k of ['form_tiers','tiers','wildcards','double_headers','world_tiers'])
+    DATA[k]=(DATA[k]||[]).map(t=>({...t,options:t.options.filter(o=>!o.legs.some(gone))})).filter(t=>t.options.length);
+  return before-DATA.matches.length;
+})();
 const LN=DATA.league_names||{};
 const LG=new Proxy({},{get:(_,k)=>(LN[k]||[k])[0]}), LGS=new Proxy({},{get:(_,k)=>(LN[k]||[k,k])[1]});
 const LOWC=new Set(DATA.low_confidence||[]);
@@ -339,7 +350,7 @@ const pick=l=>l.pick.replace(/^(.*?) (win|or draw|over|win to nil)/,(m,a,b)=>SHO
 const vs=l=>l.match.split(' v ').map(SHORT).join(' v ');
 
 const W0=new Date(DATA.window[0]+'T12:00:00'), W1=new Date(W0.getTime()+(DATA.window[1]-1)*864e5);
-$('dates').textContent=`${W0.getMonth()===W1.getMonth()?W0.getDate():W0.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}–${W1.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${DATA.matches.length} matches`;
+$('dates').textContent=`${W0.getMonth()===W1.getMonth()?W0.getDate():W0.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}–${W1.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${DATA.matches.length} matches to come${HIDDEN?` · ${HIDDEN} played, hidden`:''}`;
 $('gaps').textContent='Matches this season still without a result: '+Object.entries(DATA.missing_before_window||{}).map(([k,v])=>`${LGS[k]} ${v}`).join(', ')+'.';
 $('foot').textContent=`Refreshed every Thursday · built ${DATA.generated}`;
 
@@ -416,8 +427,8 @@ function card(t,i,eb){
   return `<article class="card"><div class="card-h"><div><div class="eb">${eb} · ${o.legs.length} legs</div><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p></div><div class="odds"><b>${o.fair.toFixed(2)}</b><span>wins ${pct(o.prob)}</span></div></div>
   ${legs}${rcheck(o)}<div class="card-f"><button class="btn" type="button" data-copy="${i}">Copy Picks</button>${alts?`<details class="alts"><summary>${t.options.length-1} more like this</summary>${alts}</details>`:''}</div></article>`;
 }
-$('formrail').innerHTML=FT.map((t,i)=>card(t,i,'Form')).join('');
-$('sliprail').innerHTML=MT.map((t,i)=>card(t,i+FT.length,'Model')).join('');
+$('formrail').innerHTML=FT.map((t,i)=>card(t,i,'Form')).join('')||'<div class="section-f">Every ready-made slip here has a leg that has already kicked off. Build your own from the matches still to come on the Build tab.</div>';
+$('sliprail').innerHTML=MT.map((t,i)=>card(t,i+FT.length,'Model')).join('')||'<div class="section-f">Every ready-made slip here has a leg that has already kicked off. Build your own from the matches still to come on the Build tab.</div>';
 function legRow(l){return `<div class="row">${legCrest(l)}<div class="grow"><div class="t1">${esc(pick(l))}</div><div class="t2"><span>${esc(vs(l))}</span><span>·</span><span>${day(l.date)}</span><span class="lg">${esc(LGS[l.league])}</span></div></div><div class="num" style="font:600 15px/1 var(--font);text-align:right">${pct(l.prob)}</div></div>`}
 function wildCard(t,i){
   const o=t.options[0], first=o.legs.slice(0,6), rest=o.legs.slice(6);
@@ -428,7 +439,7 @@ function wildCard(t,i){
   ${rcheck(o)}<div class="card-f"><button class="btn" type="button" data-copy="${i}">Copy All ${o.legs.length} Picks</button>${alts?`<details class="alts"><summary>${t.options.length-1} alternative${t.options.length>2?'s':''}</summary>${alts}</details>`:''}</div></article>`;
 }
 $('dhrail').innerHTML=DH.map((t,i)=>card(t,i+FT.length+MT.length+WT.length,'Double-header')).join('')||'<div class="section-f">No team is favourite in two games this week.</div>';
-$('wildrail').innerHTML=WT.map((t,i)=>wildCard(t,i+FT.length+MT.length)).join('')||'<div class="section-f">Not enough matches this week for wildcards.</div>';
+$('wildrail').innerHTML=WT.map((t,i)=>wildCard(t,i+FT.length+MT.length)).join('')||'<div class="section-f">No wildcard is still open: each has a leg already played.</div>';
 $('slipdots').innerHTML=MT.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
 $('sliprail').addEventListener('scroll',e=>{const r=e.target,c=r.querySelector('.card');if(!c)return;const i=Math.round(r.scrollLeft/(c.offsetWidth+12));[...$('slipdots').children].forEach((d,k)=>d.classList.toggle('on',k===i))},{passive:true});
 
@@ -521,7 +532,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r));
       const l10=r.last10?`<span class="t2">${shapeChip(r)}<span>${r.pos?ord(r.pos)+' · ':''}last 10: ${r.last10.w}-${r.last10.d}-${r.last10.l}, ${r.last10.gf}–${r.last10.ga} goals, ${r.last10.cs} clean sheet${r.last10.cs===1?'':'s'}</span></span>`:'';
       return `<button type="button" class="pick" id="pk-${esc(r.id).replace(/[^A-Za-z0-9]/g,'-')}" data-pick="${esc(r.id)}" aria-pressed="${on}"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${crest(r.team,36)}<span class="grow"><span class="t1" style="display:block">${esc(SHORT(r.team))}${mode==='safe'?' <span style="color:var(--label2)">or draw</span>':''}</span>
         <span class="t2">${lmark(r.league)}<span>${r.is_home?'vs':'at'} ${esc(SHORT(r.opponent))}</span><span>·</span><span>${day(r.date)}</span></span>${l10}${extra?`<span class="t2">${extra}</span>`:''}</span>
-        <span class="pill">${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></span></button>`}).join('')||'<div class="row"><div class="t2">No picks at 70% or better this week.</div></div>';
+        <span class="pill">${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></span></button>`}).join('')||'<div class="row"><div class="t2">No picks at 70% or better among the matches still to come.</div></div>';
     $('pickfoot').textContent=mode==='wins'?`Every match this week where the model gives one side at least 70% to win, strongest first (up to 30). Percentages are the model's; prices shown are fair odds.`:`The 30 strongest "win or draw" picks, between 70% and 92%. Safer legs, shorter prices.`;
   }
   function draw(){drawList();drawSlip()}
@@ -552,7 +563,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r));
     $('lblist').innerHTML=rows+more; const b=$('lbmore'); if(b) b.onclick=()=>{all=!all;drawLB()};
   }
   $('lbcount').textContent=`${LB.length} leagues`; drawLB();
-  $('worldrail').innerHTML=WD.map(t=>card(t,ALL.indexOf(t),'Winners')).join('');
+  $('worldrail').innerHTML=WD.map(t=>card(t,ALL.indexOf(t),'Winners')).join('')||'<div class="section-f">Every ready-made slip here has a leg that has already kicked off. Build your own from the matches still to come on the Build tab.</div>';
   $('mmlist').innerHTML=MM.slice(0,10).map((r,i)=>`<div class="row indent crestrow"><div class="rank">${i+1}</div>${crest(r.team,36)}<div class="grow"><div class="t1">${esc(SHORT(r.team))} <span style="color:var(--label2)">over</span> ${esc(SHORT(r.opponent))}</div>
     <div class="t2">${lmark(r.league)}<span>${esc(LGS[r.league])}</span><span>·</span><span>${day(r.date)}</span><span>·</span><span>${esc(SHORT(r.opponent))} win ${pct(r.loser_prob)}</span>${r.capped?'<span class="lg">even league</span>':''}</div>${wplayers(r)}</div>
     <div class="pill">${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></div></div>`).join('');

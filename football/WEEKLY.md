@@ -10,7 +10,15 @@ pushes to this branch, so always `git pull --rebase` before pushing.
 The session must run in the **solalerts** cloud environment, which allows `site.api.espn.com`.
 That host is the data source for fixtures, results and team colours.
 
+The page hides every match once it has kicked off, using the viewer's clock, and drops any
+ready-made slip with a leg already played. So a card thins out through the week until the next run.
+
+The scheduled session cannot push to GitHub (the repo is not in its authorized set), so it only
+publishes the page. Cards are build outputs and need not be committed.
+
 ## Steps
+
+0. **Set up.** `python3 -m pip install -q requests numpy` (a fresh container lacks `requests`).
 
 1. **Build the card.** This fetches ESPN results and fixtures, fits each league and builds the slips.
    ```
@@ -27,8 +35,7 @@ That host is the data source for fixtures, results and team colours.
    `url: https://claude.ai/artifact/4j98Go6HigD8VvHx9qbFWP` (read the artifact first, as the
    tool requires) so the link stays the same.
 
-4. **Commit and push** the card folder and any news files:
-   `git pull --rebase origin claude/solana-token-alerts-mYL5N && git push`.
+4. **Do not commit or push.** The push is refused in scheduled sessions; skip it.
 
 5. **Report.** Give the World five-fold, the form treble, the core treble, the number of matches and leagues, and
    anything that failed.
