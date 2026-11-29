@@ -6616,3 +6616,26 @@ alert2:
 
 # 6H REVIEW 2026-11-29 18:33 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (132nd review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 123 (2026-11-29 18:48 UTC): health + baseline refresh + 2 candidate
+#   tests, no deployment. Live conditions match memory (edits 6/8/3).
+#   152 72h n=148, 2x+ 53.4%, 10x+ 20, ev +0.149 / ev_lcb -0.030 (ok - mean positive)
+#   155 72h n=78, 2x+ 52.6%, 10x+ 12, ev +0.228 / ev_lcb -0.021 (ok - mean positive)
+#   154 168h n=1 (WATT 2.34x).
+#   Baselines (168h, ladder_3_10): 152 n=483 ev_lcb +0.039 PASS (from +0.092) | 155 n=270
+#     ev_lcb +0.010 PASS - barely (from +0.035) | 154 336h n=4 FAIL (19th).
+#   Volume at a weekly low: 24h sends 152 31, 155 19.
+#   candidates.py proposed 3 neighbours for 155 (the 14-day test cooldown has expired):
+#     plain_v4:top:down (top_maker < 30): 168h n=234 ev_lcb +0.037 (+0.027 vs live +0.010);
+#       72h n=68, 10x+ 12. Below the +0.05 margin -> no.
+#     plain_v4:pred:clean_dev (dev_funder_devs NULL or 0): 168h matched EXACTLY the same 270
+#       tokens as live 155 in every bucket (no-op on this stream) -> no. Its recent half
+#       reuses live 155's 72h result for that reason.
+#     plain_v4:pred:low_tax: NOT RUN. creator_tax_bps reads NULL on every plain v4 token
+#       looked up (OCULON, FEM, TEXEL, ASCODE, MoonBoy), so with its NULL guard it matches
+#       exactly what live 155 matches.
+#   ledger eval runs/2026-11-29-18.json: NO DEPLOYMENT (no candidate cleared every gate).
+#   Watch: 155's weekly lower bound has fallen 3 refreshes running (+0.088 -> +0.035 ->
+#     +0.010). If it fails at c126 and again at c129, the REPLACE-ME rule applies. The best
+#     challenger today, top_maker < 30, would clear a smaller margin.
+#   RH backtests: 9 (17 today).
