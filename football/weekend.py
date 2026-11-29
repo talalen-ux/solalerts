@@ -53,6 +53,13 @@ LOW_CONFIDENCE = {"CHAMPIONSHIP", "BUNDESLIGA2", "LALIGA2", "SERIEB", "LIGUE2", 
 LOW_CONFIDENCE_CAP = 0.80
 
 
+def kickoff(m) -> str:
+    """Kick-off as an ISO UTC timestamp, so the page can hide matches once they have started.
+    Feeds without a time (openfootball) count as the end of the match day."""
+    t = (m.time or "").replace(" UTC", "")
+    return f"{m.date.isoformat()}T{t}:00Z" if len(t) == 5 and t[2] == ":" else f"{m.date.isoformat()}T23:59:00Z"
+
+
 def league_spread(legs, n_legs, base=1):
     """Legs allowed per competition: `base` when enough competitions are on the card, more when
     there are too few to fill the slip (e.g. a single-league card)."""
@@ -102,7 +109,7 @@ def form_winners(preds, states):
             if m.league in LOW_CONFIDENCE and p.probs[code] > LOW_CONFIDENCE_CAP:
                 continue
             rows.append({"team": team, "opponent": opp, "home": side == "home", "league": m.league,
-                         "date": m.date.isoformat(), "wins": wins, "form": "".join(x["r"] for x in f),
+                         "date": m.date.isoformat(), "ko": kickoff(m), "wins": wins, "form": "".join(x["r"] for x in f),
                          "prob": round(p.probs[code], 4), "fair": round(1 / p.probs[code], 2)})
             legs.append(Leg(p, (code,), p.probs[code], p.probs[code]))
     rows.sort(key=lambda r: -r["prob"])
@@ -173,7 +180,7 @@ def winners_by_league(preds, states, min_prob=0.50):
         st = states[m.league]
         leg = Leg(p, (code,), prob, prob)
         rows.append({"leg": leg, "team": winner, "opponent": loser, "home": code == "H",
-                     "league": m.league, "date": m.date.isoformat(), "prob": round(prob, 4),
+                     "league": m.league, "date": m.date.isoformat(), "ko": kickoff(m), "prob": round(prob, 4),
                      "fair": round(1 / prob, 2), "loser_prob": round(p.probs["A" if code == "H" else "H"], 4),
                      "draw_prob": round(p.probs["D"], 4),
                      "form": "".join(x["r"] for x in form_string(st.matches, winner, m.date)),
@@ -297,7 +304,7 @@ def wildcard_accas(preds, sizes=WILDCARD_SIZES, alternatives=2):
 
 def leg_json(l):
     m = l.pred.match
-    return {"league": m.league, "date": m.date.isoformat(), "match": l.pred.title,
+    return {"league": m.league, "date": m.date.isoformat(), "ko": kickoff(m), "match": l.pred.title,
             "home": m.home, "away": m.away,
             "pick": l.describe(), "code": l.code, "prob": round(l.prob, 4), "fair": round(l.fair_odds, 2)}
 
@@ -375,7 +382,7 @@ def main(argv=None):
         st = states[m.league]
         km = distance_km(m.home, m.away)
         matches.append({
-            "league": m.league, "league_name": league_name(m.league), "date": m.date.isoformat(),
+            "league": m.league, "league_name": league_name(m.league), "date": m.date.isoformat(), "ko": kickoff(m),
             "time": m.time, "home": m.home, "away": m.away,
             "xg": [round(x, 2) for x in p.xg],
             "base_xg": [round(x, 2) for x in p.notes.get("base_xg", p.xg)],
