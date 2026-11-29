@@ -6598,3 +6598,15 @@ alert2:
 #     immaterial (fine to drop); 154 keep or pause (18 baseline fails, 1 alert in 7 days:
 #     WATT 2.34x); token_history pre-approval (calibration); mcp-rh.defirobot.org downloads.
 #   Next weekly review: 2026-12-06.
+
+# STRATEGY AGENT CYCLE 122 (2026-11-29 10:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=176, 2x+ 51.7%, 10x+ 21, 20x+ 4, ev +0.110 / ev_lcb -0.050 (ok - mean positive)
+#   155 72h n=93, 2x+ 53.8%, 10x+ 10, ev +0.120 / ev_lcb -0.087 (ok - mean positive; up
+#     from -0.134 at c121)
+#   154: 0 sends in 24h.
+#   Volume still falling: 72h n down to 176/93 (259/149 on 11-26/27); 24h sends 152 48,
+#     155 29. Only 2 plain movers with 100+ buyers in 6h (HMM 9.6x, GHOST 5.8x, both from
+#     about $16.1-16.3k launches - the template is still running, at a slower pace).
+#   candidates.py: []. RH backtests: 2 (8 today). Next: c123 baseline refresh (watch 155's
+#     168h lower bound, +0.035 at c120).
