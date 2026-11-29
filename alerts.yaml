@@ -6522,3 +6522,6 @@ alert2:
 #   Watch: one more cycle with 155's 72h mean <= 0 AND lower bound < 0 is the first alarm;
 #     two in a row trigger the rollback check (same-window test of the previous condition).
 #   candidates.py: []. RH backtests: 2 (2 today).
+
+# 6H REVIEW 2026-11-29 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (130th review in a row). No changes.
