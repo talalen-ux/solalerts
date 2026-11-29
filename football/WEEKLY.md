@@ -105,6 +105,22 @@ Champions League night, then the league). The card also lists the top "team ×2"
 are multiplied as independent: short rest and a previous win made no measurable difference over
 2024-26 (`football/research/short_rest.py`).
 
+## Playing style (pressing and pace)
+
+`football/style.py` computes two indices per team from the match stats in ESPN summaries, over
+its last 10 matches, as percentiles within its league: pressing (opponent passes per tackle,
+interception or foul; an approximation of PPDA) and pace (shots per match, both sides).
+
+Tested over a year in 11 leagues (`research/style_test.py`, `style_followup.py`,
+`goal_level_and_press.py`):
+- Favourites that press hard won 6.7 points more than predicted, in both half-years and
+  separately from recent shape. A small tilt toward the harder-pressing side (`PRESS_TILT = 0.06`)
+  improved 1X2 log loss out of sample in both directions, so it is applied to league matches.
+- Pace did not add to goals or results beyond the model.
+- "Under" goal legs were overconfident (Under 3.5 at 70%+: 77.1% predicted, 73.6% won) in both
+  half-years. Slips price Under 2.5 and Under 3.5 legs 3 points lower (`TOTALS_OFFSETS`). A
+  goal-level factor and a totals reweighting were tested and rejected (too small / unstable).
+
 ## Reviewing a card
 
 `PYTHONPATH=. python3 football/research/review.py <card.json>` scores a past card against the

@@ -113,8 +113,11 @@ def _blend(model_p: float, market_p: float | None, weight: float) -> float:
 
 def candidate_legs(preds: list[MatchPrediction], codes=None, min_leg_prob=0.55,
                    max_leg_prob=0.90, sgp=False, model_weight=0.6, require_odds=False,
-                   min_edge=0.0, per_match=None) -> list[Leg]:
+                   min_edge=0.0, per_match=None, offsets=None) -> list[Leg]:
+    """offsets: {selection code: points to add} applied to legs that contain that selection,
+    e.g. {"U3.5": -0.03} where a market has been measured as overconfident."""
     codes = codes or DEFAULT_CODES
+    offsets = offsets or {}
     out = []
     for p in preds:
         implied = markets.implied_probs(p.odds) if p.odds else {}
@@ -133,6 +136,7 @@ def candidate_legs(preds: list[MatchPrediction], codes=None, min_leg_prob=0.55,
             if require_odds and o is None:
                 continue
             prob = _blend(mp, implied.get(key) if len(combo) == 1 else None, model_weight)
+            prob = min(max(prob + sum(offsets.get(c, 0.0) for c in combo), 0.0), 1.0)
             if not (min_leg_prob <= prob <= max_leg_prob):
                 continue
             leg = Leg(p, combo, mp, prob, o)

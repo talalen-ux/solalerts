@@ -331,3 +331,20 @@ def test_teamstats_table_last10_h2h_shape():
     assert teamstats.shape({"played": 10, "cs": 1, "gd": 5}) == "shaky" and teamstats.shape({"played": 10, "cs": 3, "gd": 2}) is None
     h = teamstats.head_to_head(idx["A"], "A", "B", date(2027, 1, 1), 2026)
     assert len(h["this_season"]) == 5 and len(h["last_season"]) == 1 and (h["home_w"], h["draws"], h["away_w"]) == (5, 1, 0)
+
+
+def test_style_indices_and_offsets():
+    from football import style
+    stats = {"A": {"totalPasses": 500, "totalTackles": 20, "interceptions": 10, "foulsCommitted": 10, "totalShots": 15},
+             "B": {"totalPasses": 300, "totalTackles": 10, "interceptions": 5, "foulsCommitted": 5, "totalShots": 5}}
+    a, b = style.match_style(stats, "A", "B"), style.match_style(stats, "B", "A")
+    assert a["ppda"] == pytest.approx(300 / 40) and b["ppda"] == pytest.approx(500 / 20) and a["pace"] == 20
+    assert style.match_style(stats, "A", "C") is None and style.team_style([a] * 4) is None
+    grp = style.percentiles({t: {"ppda": p, "pace": q} for t, p, q in (("W", 6, 30), ("X", 9, 26), ("Y", 12, 22), ("Z", 15, 18))})
+    assert grp["W"]["press_pct"] == 100 and grp["Z"]["press_pct"] == 0 and grp["W"]["pace_pct"] == 100
+    assert grp["W"]["quadrant"] == "High pace · high press" and grp["Z"]["quadrant"] == "Low pace · low press"
+    preds = _preds()
+    base = {l.code: l.prob for l in candidate_legs(preds[:1], codes=["U3.5", "O1.5"], min_leg_prob=0, max_leg_prob=1)}
+    adj = {l.code: l.prob for l in candidate_legs(preds[:1], codes=["U3.5", "O1.5"], min_leg_prob=0, max_leg_prob=1,
+                                                  offsets={"U3.5": -0.03})}
+    assert adj["U3.5"] == pytest.approx(base["U3.5"] - 0.03) and adj["O1.5"] == pytest.approx(base["O1.5"])

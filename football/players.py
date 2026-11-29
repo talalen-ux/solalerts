@@ -35,8 +35,28 @@ def _code(league_key: str) -> str:
     return (espn.LEAGUES.get(league_key) or espn.CUPS[league_key])[0]
 
 
-def _compact(payload: dict) -> dict:
+TEAM_STATS = ("totalPasses", "totalTackles", "interceptions", "foulsCommitted", "totalShots", "shotsOnTarget",
+              "possessionPct", "totalLongBalls", "wonCorners")
+
+
+def _team_stats(payload: dict) -> dict:
     out = {}
+    for t in (payload.get("boxscore") or {}).get("teams", []) or []:
+        name = (t.get("team") or {}).get("displayName")
+        st = {}
+        for x in t.get("statistics", []) or []:
+            if x.get("name") in TEAM_STATS:
+                try:
+                    st[x["name"]] = float(x.get("displayValue"))
+                except (TypeError, ValueError):
+                    pass
+        if name and st:
+            out[name] = st
+    return out
+
+
+def _compact(payload: dict) -> dict:
+    out = {"_team": _team_stats(payload)}
     for side in payload.get("rosters", []):
         team = side.get("team", {}).get("displayName")
         rows = []
@@ -56,7 +76,9 @@ def summary(league_key: str, event_id: str) -> dict | None:
     """Compact line-ups for one match, cached for good (only the fields above are kept)."""
     path = CACHE / _code(league_key) / f"{event_id}.json"
     if path.exists():
-        return json.loads(path.read_text())
+        cached = json.loads(path.read_text())
+        if "_team" in cached:            # older cache files lack team stats: fetch those again
+            return cached
     for attempt in range(3):
         try:
             r = requests.get(URL.format(code=_code(league_key), eid=event_id), timeout=40)
@@ -173,3 +195,25 @@ def brief(p: dict) -> dict:
             "cold": [{**line(x), "shots": x["shots"]} for x in p["cold"]],
             "missed_last": [line(x) for x in p["missed_last"]],
             "counts": p.get("counts", {}), "star_goal_share": p.get("star_goal_share", 0)}
+
+
+def style_logs(teams, all_matches, before, n: int = 10, workers: int = 12) -> dict:
+    """{team: [per-match style dicts]} from the last n matches (see style.py)."""
+    from . import style
+    by_team = {}
+    for m in all_matches:
+        if m.played and m.date < before and m.extra.get("espn_id"):
+            by_team.setdefault(m.home, []).append(m)
+            by_team.setdefault(m.away, []).append(m)
+    plan = {t: sorted(by_team.get(t, []), key=lambda m: m.date)[-n:] for t in teams}
+    keys = list({(m.league, m.extra["espn_id"]) for ms in plan.values() for m in ms})
+    with ThreadPoolExecutor(workers) as ex:
+        got = dict(zip(keys, ex.map(lambda k: summary(*k), keys)))
+    out = {}
+    for t, ms in plan.items():
+        logs = []
+        for m in ms:
+            ts = (got.get((m.league, m.extra["espn_id"])) or {}).get("_team") or {}
+            logs.append(style.match_style(ts, t, m.away if m.home == t else m.home))
+        out[t] = logs
+    return out
