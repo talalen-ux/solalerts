@@ -6506,3 +6506,19 @@ alert2:
 
 # 6H REVIEW 2026-11-29 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (129th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 121 (2026-11-29 02:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=192, 2x+ 51.6%, 10x+ 23, 20x+ 4, ev +0.110 / ev_lcb -0.043 (ok - mean positive;
+#     from +0.026 at c120)
+#   155 72h n=103, 2x+ 50.5%, 10x+ 10, 0 at 20x+, ev +0.055 / ev_lcb -0.134 (ok - mean still
+#     positive; weakest 155 72h reading since c111)
+#   154: 0 sends in 24h.
+#   Weaker market: the plain template is producing fewer and smaller runners. In 8h the
+#     best are Dog Wif Beanie 0x4211 10.8x (back at 1.00x) and Fortnite2 10.5x; new 152/155
+#     catch SCRPT 20.5x / 17.5x. High-launch drainers keep coming (KarenBench $82.8k,
+#     Dog Wif Beanie x2 at $61.2k, KLM $108k, nelson $136k - all 0.01-0.03x now). As
+#     verified at c118 and in the 11-28 daily ops, they do not reach 152/155.
+#   Watch: one more cycle with 155's 72h mean <= 0 AND lower bound < 0 is the first alarm;
+#     two in a row trigger the rollback check (same-window test of the previous condition).
+#   candidates.py: []. RH backtests: 2 (2 today).
