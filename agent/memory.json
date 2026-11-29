@@ -465,7 +465,8 @@
   "[2026-11-23] [2026-11-23] Exit style flips with the regime: 155's best exit was scalp_2 on 168h (+0.122, ladders negative) but ladder_3_10 on the latest 72h (+0.17..+0.18); 152 favours ladder_3_10 on both. Do not present one exit as settled; quote the window. Unique-ticker 152 slice reversed (11-23: unique ev_lcb -0.017 n=50 vs copies +0.093 n=618), closing that backlog item.",
   "[2026-11-26] 11-26: the 72h alert-volume jump is ONE launch template (launch_mc ~16.4-16.9k, ETH-quoted, 0 socials, deployer_launches 1) = 82% of 152's 72h alerts (n=202, ev_lcb -0.048) vs other launches n=45 ev_lcb -0.049; it holds the best runners. If it stops, 152 volume falls - read that as a template change, not a filter fault. Misses OCULON 0x8a49 / FEM were the 5x buy/sell wall (caught at 2x); ratio:down already tested, not re-queued.",
   "[2026-11-27] 11-27: the plain launch template is ETH-quoted, so its USD launch_mc drifts with the ETH price (16.4-16.9k on 11-25/26, 17.25-17.56k on 11-27). Never hard-code a USD launch_mc band for it; re-derive it from current mooners before any split.",
-  "[2026-11-27] 11-27 c117: new scam class 'high-launch wash spike then drain' - plain v4, launch_mc 60-290k, ~250-276 buyers, ATH 0.8-2.6M within hours, drained to ~1.7k (now_x 0.01-0.03), names copied from current runners. 152 did not alert on them while pumping (1 unidentified post-ATH match). If 152 post_ath keeps rising (7->11 over c113-c117), test 'AND launch_mc < 45000' or an age floor on the post-ATH set."
+  "[2026-11-27] 11-27 c117: new scam class 'high-launch wash spike then drain' - plain v4, launch_mc 60-290k, ~250-276 buyers, ATH 0.8-2.6M within hours, drained to ~1.7k (now_x 0.01-0.03), names copied from current runners. 152 did not alert on them while pumping (1 unidentified post-ATH match). If 152 post_ath keeps rising (7->11 over c113-c117), test 'AND launch_mc < 45000' or an age floor on the post-ATH set.",
+  "[2026-11-29] 11-29 weekly: 152 $45-100k band law changed - 6th measurement n=15 (from ~170/wk), ladder mean +0.143 = rest of 152 +0.144; still 0 at 10x (6/6). The held mc<45k cap (64a4f9ae1b4b) is now immaterial; leave it held for the user but stop recommending it."
  ],
  "held": [
   "f442cb1e1265",
@@ -868,6 +869,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-11-29T02:48:11Z",
+ "updated": "2026-11-29T07:08:10Z",
  "version": 1
 }

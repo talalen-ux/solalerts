@@ -6525,3 +6525,76 @@ alert2:
 
 # 6H REVIEW 2026-11-29 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (130th review in a row). No changes.
+
+# DAILY OPS 2026-11-29 (07:06 UTC) + WEEKLY LAW REVIEW:
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again. No
+#   Solana changes.
+# 2) Top-10 mooners (24h, buyers >= 100):
+#   - Plain catches: SCRPT 0x629c 28.4x from a $17.0k launch, still at its high (152 caught
+#     it at $23.5k for 20.5x, 155 at $27.5k for 17.5x). TEXEL 0x0f11 20.6x, back at 1.00x
+#     (152 caught it at $29.1k for 11.7x).
+#   - High-launch drainers (c117 class), not alerted: RWA 0x3b57 ($42.8k launch, 47.1x,
+#     0.04x now) and FI 0xb1d3 ($61.2k, 24.8x, 0.03x).
+#   - MRCPT 77.2x ($16.8k, 2,234 buyers), KORYFI 30.5x, John 30.2x, MARS 25.9x, BITCOINU
+#     21.6x and STEADY 19.8x do not appear in the plain-v4 list, so they are hooked or on
+#     another venue (inferred, not checked this run); MRCPT/MARS/BITCOINU/STEADY fit the
+#     $17-21k, ~1,000-2,200-buyer honeypot template.
+#   - Other 152 catches: ZLVOX 12.3x, RESIDE 9.1x (now 1.00x), TEXEL 0xe5b6 9.0x, SCRPT
+#     0x30e6 8.9x, TFEX 0xd964 8.4x.
+#   - Possible plain misses: YYDS 10.7x (launched at $13.2k) and Fortnite2 10.5x (now
+#     1.01x) are not in 152's top 10. The wall is unidentified without token_history.
+#   - MoonBoy 0x2977 matched 152 in the $45-100k band at $60.2k (4.9x). get_token: launched
+#     at $20.7k with 30 buyers and is still trading at its high, so it is a same-name copy,
+#     NOT one of the high-launch MoonBoy drainers.
+#   152 24h: n=47 (lowest this week), 2x+ 42.6%, 10x+ 3, ev -0.114 / ev_lcb -0.333.
+#   155 24h: n=27, 2x+ 48.1%, 10x+ 1, ev -0.076 / ev_lcb -0.320. The weakest day of the
+#     week on both slots (market-wide; young samples). The 72h means were still positive at
+#     c121.
+# 3) Watchlist: TEXEL (2 more plain contracts), SCRPT x2, Dog Wif Beanie (plain + 2
+#   drainers), MoonBoy (drainers + 1 genuine copy), Fortnite2 x2.
+# 4) EXPERIMENT - 6th measurement of the 152 $45-100k band law (168h, 2 backtests):
+#     152 with mc < 45k (the held cap candidate): n=482, 10x+ 64, ladder_3_10 ev +0.144 /
+#       ev_lcb +0.041
+#     152 $45-100k band slice:                    n=15, 2x+ 80%, 3x+ 67%, 0 at 10x+,
+#       ladder_3_10 ev +0.143 / ev_lcb -0.114 (scalp_2 +0.325 / +0.066)
+#   FINDING: the band shrank from about 170 entries a week to 15 (3% of 152). Its ladder
+#   mean is now the same as the rest of 152 (+0.143 vs +0.144), so the band is no longer
+#   a loss for the first time in 6 measurements. It still produces no 10x tokens (6 of 6).
+#   The held mc < 45k cap would now change almost nothing. Downgrading it from
+#   "recommended" to "immaterial". It stays on the held list because the user owns that
+#   decision.
+#   RH backtests: 4 (6 today).
+# 5) WEEKLY LAW REVIEW (11-23..11-29):
+#   HELD:
+#     - Round-trip law, at its strongest: about 15 plain runners went back to 0.98-1.01x
+#       within hours (CHRONARK, SPARE x2, RIG x2, HYENA, COWL, PYRA, TESSEL, STAGEKIN,
+#       OPTRA, TEXEL, RESIDE, Dog Wif Beanie, Fortnite2). The 3x/10x ladder is the only
+#       exit that stayed positive all week on both slots.
+#     - Regime law: the c111-c113 dip was market-wide on both slots and recovered by c117
+#       with no change. Today's negative 24h is again on both slots together.
+#     - Hooked sell-test law: every big hooked mover (PNCEO, MEDIC, BSKBT, JIMMY, UHI,
+#       FalconMargin, Rizzmas, CINU, PNAVL, GROKIRA, Fluxora) read rtb < 0.6 or NULL.
+#     - Repeat-name law: not a gate. Names are reused across plain, hooked, pons and
+#       drainer contracts (TEXEL, GREM, RIG, OPTRA, "2", MoonBoy).
+#   CHANGED:
+#     - 152 $45-100k band: from "negative 5 of 5" to "no 10x in 6 of 6, mean now equal".
+#     - 155 exit style: its 2x-scalp edge is gone; ladder_3_10 now leads on 168h too.
+#   NEW:
+#     - Launch-template law: ETH-quoted, 0 socials, first-time deployers, launching at a
+#       fixed ETH value (USD $16.4-17.6k, drifting with ETH). It was 82-88% of 152/155 flow
+#       on 11-26/27 and slowed from 11-28. Both slots' volume follows it.
+#     - Scam class "high-launch wash spike then drain": launch $43-291k, about 260 buyers,
+#       peak $0.5-2.6M within hours, then drained to about $1.65k. 152 and 155 exclude it
+#       by structure: 2 of 536 152 alerts in a week launched at $30k or more.
+#     - Hooked honeypots also launch at the template's level (GROKIRA, Fluxora), so the
+#       launch level does not mean a token can be sold. NOT hooked still decides.
+#   BROKE: nothing.
+#   PROCESS: no worker outages this week; every scheduled run executed. Workflow was not
+#     used in unattended runs, per the PLAYBOOK rule. One log correction (c115
+#     hooked/plain attribution), made after a partition check. Rule kept: check the
+#     partition before attributing.
+#   UNTESTED: all Solana laws (connector refused since 11-17; 130 reviews skipped).
+#   OPEN FOR USER: Solana re-auth (claude.ai connector settings); 152 mc < 45k cap, now
+#     immaterial (fine to drop); 154 keep or pause (18 baseline fails, 1 alert in 7 days:
+#     WATT 2.34x); token_history pre-approval (calibration); mcp-rh.defirobot.org downloads.
+#   Next weekly review: 2026-12-06.
