@@ -105,6 +105,22 @@ Champions League night, then the league). The card also lists the top "team ×2"
 are multiplied as independent: short rest and a previous win made no measurable difference over
 2024-26 (`football/research/short_rest.py`).
 
+## Reviewing a card
+
+`PYTHONPATH=. python3 football/research/review.py <card.json>` scores a past card against the
+results: every slip, every favourite call, and the misses at 60%+ with what happened in each.
+`football/research/miss_factors.py` gives the year-long picture (12 leagues, 1,832 favourites):
+
+- A red card for the favourite cut its win rate from 61% predicted to 42%; one for the opponent
+  raised it to 78%. Reds happen in about 9% of team-matches and are barely predictable (a team's
+  rate in one half-year correlates 0.2 with the next).
+- Favourites that were behind on shots on target won 33%; ahead by 3 or more, 80%.
+- Stars starting or not, rotation, and home v away favourite made no reliable difference to
+  whether favourites won.
+- Draws were predicted at 21.6% and came in at 21.9%.
+
+First review, card of 23 Nov 2026 (279 matches played): favourites predicted 61%, won 64%.
+
 ## Fallback
 
 If ESPN becomes unavailable, `python3 -m football.weekly card --source openfootball` still covers
