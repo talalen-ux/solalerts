@@ -6610,3 +6610,6 @@ alert2:
 #     about $16.1-16.3k launches - the template is still running, at a slower pace).
 #   candidates.py: []. RH backtests: 2 (8 today). Next: c123 baseline refresh (watch 155's
 #     168h lower bound, +0.035 at c120).
+
+# 6H REVIEW 2026-11-29 12:33 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (131st review in a row). No changes.
