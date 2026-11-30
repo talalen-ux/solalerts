@@ -37,6 +37,12 @@ SCOPE AND HARD LIMITS
   approval blocked the 11-20 daily ops ~3.5h). After a worker outage, run ONE catch-up
   cycle on current windows instead of replaying the missed runs, and log the gap.
   (Added at c105.)
+- Exception: update_filter_condition / rename_filter / restore_filter on DEPLOY ADVICE do
+  wait on the user's approval prompt - that prompt IS the user's gate, so call them anyway.
+  If the prompt goes unanswered (the run ends or the worker restarts), the change did NOT
+  happen: confirm with list_filters, log "deploy pending user approval", and re-attempt at
+  most once, at the next cycle, after a same-window recheck that still clears the margin.
+  (Added after c125.)
 
 THE RUN (do in order)
 0. Work in /home/user/solalerts/agent (the repo is already checked out).

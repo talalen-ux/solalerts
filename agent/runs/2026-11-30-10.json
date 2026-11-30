@@ -1,0 +1,99 @@
+{
+ "long_hours": 168,
+ "results": [
+  {
+   "id": "q-155-top30-r4",
+   "slot": "155",
+   "family": "plain_v4",
+   "arm": "queue:155_top30_ratio4",
+   "params": {
+    "buyers": 25,
+    "mc_max": 45000,
+    "mc_min": 15000,
+    "ratio": 4,
+    "top": 30
+   },
+   "preds": [],
+   "hash": "57196d36164c",
+   "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 4 * sell_volume_usd AND top_maker_pct < 30 AND mc > 15000 AND mc < 45000",
+   "long_hours": 168,
+   "recent_hours": 72,
+   "long": {
+    "window_hours": 168,
+    "matched": 225,
+    "scored": 225,
+    "reached": [
+     {
+      "at_least_x": 100,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 50,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 20,
+      "tokens": 4
+     },
+     {
+      "at_least_x": 10,
+      "tokens": 31
+     },
+     {
+      "at_least_x": 5,
+      "tokens": 69
+     },
+     {
+      "at_least_x": 3,
+      "tokens": 97
+     },
+     {
+      "at_least_x": 2,
+      "tokens": 127
+     }
+    ],
+    "post_ath": {
+     "tokens": 5
+    }
+   },
+   "recent": {
+    "window_hours": 72,
+    "matched": 62,
+    "scored": 62,
+    "reached": [
+     {
+      "at_least_x": 100,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 50,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 20,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 10,
+      "tokens": 9
+     },
+     {
+      "at_least_x": 5,
+      "tokens": 22
+     },
+     {
+      "at_least_x": 3,
+      "tokens": 27
+     },
+     {
+      "at_least_x": 2,
+      "tokens": 36
+     }
+    ],
+    "post_ath": {
+     "tokens": 2
+    }
+   }
+  }
+ ]
+}

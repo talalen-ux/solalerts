@@ -6713,3 +6713,22 @@ alert2:
 #   Prediction: 155 sends about 11% fewer alerts (the top_maker 30-40 slice is dropped;
 #     buy/sell 4-5x tokens are added). 168h ev_lcb about +0.05-0.07 at the next baselines
 #     (c126, c129) if the market holds.
+
+# STRATEGY AGENT CYCLE 125 (2026-11-30 10:48 UTC) - OUTCOME: DEPLOY NOT EXECUTED.
+#   Health: 152 72h n=123, 2x+ 52.8%, 10x+ 18, ev +0.155 / ev_lcb -0.043 (ok); 155 72h n=70,
+#     2x+ 54.3%, 10x+ 10, ev +0.187 / ev_lcb -0.066 (ok); 154 0 sends. Live conditions
+#     matched memory (edits 6/8/3).
+#   ledger eval runs/2026-11-30-10.json printed DEPLOY ADVICE for slot 155 <- q-155-top30-r4
+#     (ev_lcb +0.061 vs champion +0.0099; same-window live +0.006). validate_condition ok
+#     (parses; 3 of 4,023 recent tokens match). update_filter_condition(155) asked for the
+#     user's approval, the prompt was still unanswered when the worker restarted, and the
+#     call did NOT run. Verified at 12:32 with list_filters: 155 is unchanged (edits 3, old
+#     condition). ledger adopt was not run.
+#   STATUS: deploy pending user approval. The next strategy cycle (c126, ~18:48) rechecks the
+#     candidate against live 155 on the same windows. If it still clears the +0.05 margin, it
+#     re-attempts the update once. That approval prompt is the user's gate. PLAYBOOK updated
+#     with this rule.
+#   RH backtests: 6 (20 today).
+
+# 6H REVIEW 2026-11-30 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (135th review in a row). No changes.

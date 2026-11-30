@@ -143,6 +143,11 @@
    "tests": 1,
    "wins": 0
   },
+  "queue:155_top30_ratio4": {
+   "sum_delta": 0.0511,
+   "tests": 1,
+   "wins": 1
+  },
   "queue:broad_buyers10": {
    "sum_delta": -0.0367,
    "tests": 1,
@@ -416,6 +421,12 @@
    "passed": 0,
    "run": "runs/2026-11-30-02.json",
    "tested": 3
+  },
+  {
+   "at": "2026-11-30T10:48:37Z",
+   "passed": 1,
+   "run": "runs/2026-11-30-10.json",
+   "tested": 1
   }
  ],
  "facts": [
@@ -480,21 +491,14 @@
   "[2026-11-27] 11-27 c117: new scam class 'high-launch wash spike then drain' - plain v4, launch_mc 60-290k, ~250-276 buyers, ATH 0.8-2.6M within hours, drained to ~1.7k (now_x 0.01-0.03), names copied from current runners. 152 did not alert on them while pumping (1 unidentified post-ATH match). If 152 post_ath keeps rising (7->11 over c113-c117), test 'AND launch_mc < 45000' or an age floor on the post-ATH set.",
   "[2026-11-29] 11-29 weekly: 152 $45-100k band law changed - 6th measurement n=15 (from ~170/wk), ladder mean +0.143 = rest of 152 +0.144; still 0 at 10x (6/6). The held mc<45k cap (64a4f9ae1b4b) is now immaterial; leave it held for the user but stop recommending it.",
   "[2026-11-29] 11-29 c123: dev_funder_devs (clean_dev) and creator_tax_bps (low_tax) are no-ops on plain v4 streams - dev_funder_devs matched 155 token-for-token over 168h and creator_tax_bps reads NULL on plain v4. Skip both predicates for plain_v4 families.",
-  "[2026-11-30] 11-30 c124: for 155 the mc_min 10k floor is a no-op (template launches >= $16k, so no 155 token first matches below $15k). Best 155 challengers in the current market: top_maker < 30 (+0.027, c123) and ratio > 4x (+0.020, c124); both below the +0.05 margin; candidates if REPLACE-ME triggers."
+  "[2026-11-30] 11-30 c124: for 155 the mc_min 10k floor is a no-op (template launches >= $16k, so no 155 token first matches below $15k). Best 155 challengers in the current market: top_maker < 30 (+0.027, c123) and ratio > 4x (+0.020, c124); both below the +0.05 margin; candidates if REPLACE-ME triggers.",
+  "[2026-11-30] c125: DEPLOY ADVICE 155 <- q-155-top30-r4 (ev_lcb +0.061) NOT executed - approval prompt unanswered at worker restart; 155 verified unchanged. c126: same-window recheck, then re-attempt update_filter_condition once if it still clears the margin, then ledger adopt runs/2026-11-30-10.json q-155-top30-r4."
  ],
  "held": [
   "f442cb1e1265",
   "64a4f9ae1b4b"
  ],
- "queue": [
-  {
-   "arm": "queue:155_top30_ratio4",
-   "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 4 * sell_volume_usd AND top_maker_pct < 30 AND mc > 15000 AND mc < 45000",
-   "family": "plain_v4",
-   "id": "q-155-top30-r4",
-   "slot": "155"
-  }
- ],
+ "queue": [],
  "slots": {
   "152": {
    "alarms": 0,
@@ -655,6 +659,15 @@
    "n": 46,
    "pass": false,
    "slot": "154"
+  },
+  "57196d36164c": {
+   "arm": "queue:155_top30_ratio4",
+   "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 4 * sell_volume_usd AND top_maker_pct < 30 AND mc > 15000 AND mc < 45000",
+   "date": "2026-11-30T10:48:37Z",
+   "ev_lcb": 0.061,
+   "n": 225,
+   "pass": true,
+   "slot": "155"
   },
   "58cec9b88e6e": {
    "arm": "plain_v4:mc_max:down",
@@ -891,6 +904,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-11-30T07:08:17Z",
+ "updated": "2026-11-30T12:33:20Z",
  "version": 1
 }
