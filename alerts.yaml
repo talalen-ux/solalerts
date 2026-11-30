@@ -6661,3 +6661,6 @@ alert2:
 #     the market (template slowdown), not 155's clauses. Two neighbour tweaks are worth
 #     keeping in view if REPLACE-ME triggers: top < 30 and ratio > 4.
 #   RH backtests: 9 (9 today).
+
+# 6H REVIEW 2026-11-30 06:33 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (134th review in a row). No changes.
