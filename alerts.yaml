@@ -6642,3 +6642,22 @@ alert2:
 
 # 6H REVIEW 2026-11-30 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (133rd review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 124 (2026-11-30 02:48 UTC): health + 3 candidate tests, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=141, 2x+ 54.6%, 10x+ 18, ev +0.136 / ev_lcb -0.044 (ok - mean positive)
+#   155 72h n=78, 2x+ 53.8%, 10x+ 10, ev +0.146 / ev_lcb -0.087 (ok - mean positive)
+#   154: 0 sends in 24h. Sends in 24h: 152 29, 155 16 (lowest of the run).
+#   Same-window control: live 155 168h n=263, ev_lcb +0.011.
+#   candidates.py (155 neighbours), 168h / 72h:
+#     ratio:down (buy/sell > 4x): n=272 ev_lcb +0.030 (+0.020); 72h n=79 -> below the +0.05
+#       margin. Second-best 155 challenger after c123's top < 30 (+0.027).
+#     buyers:down (>= 20): n=278 ev_lcb +0.010 (+0.000) - the extra 15 tokens add nothing.
+#     mc_min:down ($10k floor): n=263, IDENTICAL to live 155 in every bucket on both windows
+#       (no 155 token first matches at $10-15k; the plain template launches at $16k+).
+#     low_tax: skipped again (creator_tax_bps is NULL on plain v4; c123 note).
+#   ledger eval runs/2026-11-30-02.json: NO DEPLOYMENT.
+#   The 155 challengers all sit +0.00 to +0.03 above the champion's +0.011. The weakness is
+#     the market (template slowdown), not 155's clauses. Two neighbour tweaks are worth
+#     keeping in view if REPLACE-ME triggers: top < 30 and ratio > 4.
+#   RH backtests: 9 (9 today).

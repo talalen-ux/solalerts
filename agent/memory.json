@@ -49,8 +49,8 @@
    "wins": 0
   },
   "plain_v4:buyers:down": {
-   "sum_delta": -0.0188,
-   "tests": 2,
+   "sum_delta": -0.0183,
+   "tests": 3,
    "wins": 0
   },
   "plain_v4:buyers:up": {
@@ -70,8 +70,8 @@
    "wins": 0
   },
   "plain_v4:mc_min:down": {
-   "sum_delta": -0.0211,
-   "tests": 2,
+   "sum_delta": -0.0205,
+   "tests": 3,
    "wins": 0
   },
   "plain_v4:mc_min:up": {
@@ -123,8 +123,8 @@
    "wins": 0
   },
   "plain_v4:ratio:down": {
-   "sum_delta": -0.0194,
-   "tests": 2,
+   "sum_delta": 0.0008,
+   "tests": 3,
    "wins": 0
   },
   "plain_v4:ratio:up": {
@@ -410,6 +410,12 @@
    "passed": 0,
    "run": "runs/2026-11-29-18.json",
    "tested": 2
+  },
+  {
+   "at": "2026-11-30T02:49:31Z",
+   "passed": 0,
+   "run": "runs/2026-11-30-02.json",
+   "tested": 3
   }
  ],
  "facts": [
@@ -473,7 +479,8 @@
   "[2026-11-27] 11-27: the plain launch template is ETH-quoted, so its USD launch_mc drifts with the ETH price (16.4-16.9k on 11-25/26, 17.25-17.56k on 11-27). Never hard-code a USD launch_mc band for it; re-derive it from current mooners before any split.",
   "[2026-11-27] 11-27 c117: new scam class 'high-launch wash spike then drain' - plain v4, launch_mc 60-290k, ~250-276 buyers, ATH 0.8-2.6M within hours, drained to ~1.7k (now_x 0.01-0.03), names copied from current runners. 152 did not alert on them while pumping (1 unidentified post-ATH match). If 152 post_ath keeps rising (7->11 over c113-c117), test 'AND launch_mc < 45000' or an age floor on the post-ATH set.",
   "[2026-11-29] 11-29 weekly: 152 $45-100k band law changed - 6th measurement n=15 (from ~170/wk), ladder mean +0.143 = rest of 152 +0.144; still 0 at 10x (6/6). The held mc<45k cap (64a4f9ae1b4b) is now immaterial; leave it held for the user but stop recommending it.",
-  "[2026-11-29] 11-29 c123: dev_funder_devs (clean_dev) and creator_tax_bps (low_tax) are no-ops on plain v4 streams - dev_funder_devs matched 155 token-for-token over 168h and creator_tax_bps reads NULL on plain v4. Skip both predicates for plain_v4 families."
+  "[2026-11-29] 11-29 c123: dev_funder_devs (clean_dev) and creator_tax_bps (low_tax) are no-ops on plain v4 streams - dev_funder_devs matched 155 token-for-token over 168h and creator_tax_bps reads NULL on plain v4. Skip both predicates for plain_v4 families.",
+  "[2026-11-30] 11-30 c124: for 155 the mc_min 10k floor is a no-op (template launches >= $16k, so no 155 token first matches below $15k). Best 155 challengers in the current market: top_maker < 30 (+0.027, c123) and ratio > 4x (+0.020, c124); both below the +0.05 margin; candidates if REPLACE-ME triggers."
  ],
  "held": [
   "f442cb1e1265",
@@ -554,9 +561,9 @@
   "0549c51148fd": {
    "arm": "plain_v4:buyers:down",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 20 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "date": "2026-11-15T18:48:25Z",
-   "ev_lcb": 0.1348,
-   "n": 704,
+   "date": "2026-11-30T02:49:31Z",
+   "ev_lcb": 0.0104,
+   "n": 278,
    "pass": false,
    "slot": "155"
   },
@@ -581,9 +588,9 @@
   "2ca6fd2f2c28": {
    "arm": "plain_v4:ratio:down",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 4 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "date": "2026-11-15T18:48:25Z",
-   "ev_lcb": 0.1268,
-   "n": 691,
+   "date": "2026-11-30T02:49:31Z",
+   "ev_lcb": 0.0301,
+   "n": 272,
    "pass": false,
    "slot": "155"
   },
@@ -761,9 +768,9 @@
   "d0600ef24695": {
    "arm": "plain_v4:mc_min:down",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 10000 AND mc < 45000",
-   "date": "2026-11-15T18:48:25Z",
-   "ev_lcb": 0.1268,
-   "n": 691,
+   "date": "2026-11-30T02:49:31Z",
+   "ev_lcb": 0.0105,
+   "n": 263,
    "pass": false,
    "slot": "155"
   },
@@ -876,6 +883,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-11-29T18:49:19Z",
+ "updated": "2026-11-30T02:49:46Z",
  "version": 1
 }
