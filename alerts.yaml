@@ -6664,3 +6664,39 @@ alert2:
 
 # 6H REVIEW 2026-11-30 06:33 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (134th review in a row). No changes.
+
+# DAILY OPS 2026-11-30 (07:07 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again. No
+#   Solana changes.
+# 2) Top-10 mooners (24h, buyers >= 100): ALL 10 are hooked with rtb < 0.6 or NULL (partition
+#   query checked, not inferred). All correctly blocked. RPET 51.5x, ELON6900 50.6x, MoonDoge
+#   50.0x ($20.1k, 1,826 buyers), BRKEX 46.7x, Dogetimus 38.9x, SIS 37.9x, reee 33.1x,
+#   TENDRPLAB 30.0x, LINEAGTAVI 28.3x, fuck 25.9x. Most fit the $17-21k honeypot template.
+#   Plain movers (launch < $30k): HMM 21.6x, PLIM 21.2x, MERX 19.3x, GHOST 18.4x, CHOP 0xc3b3
+#     15.8x, GRINDING x2 15.2x/14.9x. HMM, PLIM, GHOST and GRINDING 0xf6a5 are back at
+#     0.99-1.03x. 152 caught all of the top plain ones: GHOST 16.2x, HMM 15.5x, PLIM 13.8x,
+#     CHOP 12.2x, GRINDING 11.0x, MERX 11.0x. 155 caught PLIM 12.8x, GHOST 12.8x, HMM 12.2x.
+#     No plain miss in the top list.
+#   152 24h: n=28 (lowest yet), 2x+ 71.4%, 10x+ 6, ev +0.492 / ev_lcb +0.057.
+#   155 24h: n=18, 2x+ 61.1%, 10x+ 3, ev +0.302 / ev_lcb -0.159. A good day on tiny samples.
+#   Total 24h snapshots fell to 2,023 (3,000-3,500 on earlier days), so fewer tokens are
+#     trading overall. That is the volume drop seen since 11-28; market-wide.
+# 3) Watchlist: GRINDING x2, MERX x2 (plain); CHOP (name reused from the 11-21 runner);
+#   STEADY again (hooked).
+# 4) EXPERIMENT - combine the two best 155 neighbours (c123 top < 30, c124 ratio > 4):
+#     155 with buy/sell > 4x AND top_maker < 30 (168h): n=232, 2x+ 56.5%, 10x+ 32, 20x+ 4,
+#       ladder_3_10 ev +0.212 / ev_lcb +0.063
+#       72h: n=66, 10x+ 9, ev +0.218 / ev_lcb -0.041
+#     live 155, SAME 168h window: n=260, ev +0.145 / ev_lcb +0.010
+#   FINDING: the combination beats live 155 by +0.053 at the lower bound, clearing the
+#   +0.05 margin that neither single change cleared (+0.027, +0.020). score.py's dry-run
+#   verdict against the +0.0099 champion is pass=True. NOT deployed: daily ops does not
+#   deploy. It is queued for the strategy agent (memory queue id q-155-top30-r4), whose
+#   next cycle (c125, ~10:48) retests it on fresh windows. A deployment is allowed only if
+#   ledger.py prints DEPLOY ADVICE, and the permission prompt is the user's gate.
+#   Coupling to note: 152's NOT clause still excludes 155's OLD conjunction, so tokens with
+#   top_maker 30-40 (and buy/sell > 5x, buyers >= 25, under $45k) would leave 155 and stay
+#   excluded from 152. That is the slice the change is meant to drop (it is included in the
+#   measurement above). Tokens with buy/sell 4-5x are new to 155 and do not overlap 152 (152
+#   needs > 5x). No duplication.
+#   RH backtests: 5 (14 today).
