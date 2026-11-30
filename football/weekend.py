@@ -53,6 +53,22 @@ LOW_CONFIDENCE = {"CHAMPIONSHIP", "BUNDESLIGA2", "LALIGA2", "SERIEB", "LIGUE2", 
 LOW_CONFIDENCE_CAP = 0.80
 
 
+# Measured in research/goal_level_and_press.py and style_followup.py (11 leagues, 2025-26):
+# - favourites that press harder than their opponent win more than the goal model says; a tilt of
+#   this size improved 1X2 log loss out of sample in both half-years (fitted 0.06 and 0.14).
+PRESS_TILT = 0.06
+# - "under" legs were overconfident in both half-years (Under 3.5 at 70%+: 77.1% predicted, 73.6%
+#   won), so slips price them 3 points lower. A full reweighting of totals was unstable and is not used.
+TOTALS_OFFSETS = {"U2.5": -0.03, "U3.5": -0.03}
+
+
+def _style_brief(s):
+    if not s or "press_pct" not in s:
+        return None
+    return {"press": s["press_pct"], "pace": s["pace_pct"], "ppda": round(s["ppda"], 1),
+            "shots": round(s["pace"], 1), "quadrant": s["quadrant"]}
+
+
 def kickoff(m) -> str:
     """Kick-off as an ISO UTC timestamp, so the page can hide matches once they have started.
     Feeds without a time (openfootball) count as the end of the match day."""
@@ -268,7 +284,8 @@ def wildcard_accas(preds, sizes=WILDCARD_SIZES, alternatives=2):
     simply the N strongest per-match legs, so this is greedy. Alternatives swap the weakest legs
     for the next-best matches.
     """
-    legs = capped(candidate_legs(preds, codes=CARD_CODES, min_leg_prob=0.60, max_leg_prob=WILDCARD_MAX_LEG))
+    legs = capped(candidate_legs(preds, codes=CARD_CODES, min_leg_prob=0.60, max_leg_prob=WILDCARD_MAX_LEG,
+                                 offsets=TOTALS_OFFSETS))
     best = {}
     for l in legs:
         k = id(l.pred)
@@ -376,6 +393,32 @@ def main(argv=None):
             team_stats[t] = {"last10": l10, "table": domestic.get(t), "shape": teamstats.shape(l10)}
         h2h_for = lambda m: teamstats.head_to_head(idx.get(m.home, []), m.home, m.away, a.start, m.extra.get("season"))
 
+    team_style = {}
+    if a.source == "espn":
+        from . import style as style_mod
+        raw = {t: style_mod.team_style(l) for t, l in players.style_logs(
+            {t for p in preds for t in (p.match.home, p.match.away)}, allm, a.start).items()}
+        groups = {}
+        for t, sty in raw.items():
+            if sty:
+                groups.setdefault((domestic.get(t) or {}).get("league"), {})[t] = sty
+        for lg, grp in groups.items():
+            if lg:
+                team_style.update(style_mod.percentiles(grp))
+        for p in preds:                     # pressing tilt: league matches only, same-league percentiles
+            m = p.match
+            sh, sa = team_style.get(m.home), team_style.get(m.away)
+            if m.league in espn.CUPS or not sh or not sa or "press_pct" not in sh or "press_pct" not in sa:
+                continue
+            if (domestic.get(m.home) or {}).get("league") != m.league or (domestic.get(m.away) or {}).get("league") != m.league:
+                continue
+            e = PRESS_TILT * (sh["press_pct"] - sa["press_pct"]) / 100
+            lam, mu = p.xg[0] * math.exp(e), p.xg[1] * math.exp(-e)
+            p.notes.setdefault("base_xg", p.xg)
+            p.matrix = states[m.league].model.matrix_from_rates(lam, mu)
+            p.xg = (lam, mu)
+            p.probs = markets.all_probs(p.matrix)
+
     matches = []
     for p in preds:
         m = p.match
@@ -396,12 +439,14 @@ def main(argv=None):
             "km": round(km) if km is not None else None,
             "home_players": team_players.get(m.home), "away_players": team_players.get(m.away),
             "home_stats": team_stats.get(m.home), "away_stats": team_stats.get(m.away), "h2h": h2h_for(m),
+            "home_style": _style_brief(team_style.get(m.home)), "away_style": _style_brief(team_style.get(m.away)),
         })
 
     season_start = date(season_start_year(a.start), 7, 1)
     tiers = []
     for name, n, odds, sgp, note in TIERS:
-        legs = capped(candidate_legs(preds, codes=CARD_CODES, min_leg_prob=0.55, max_leg_prob=0.90, sgp=sgp))
+        legs = capped(candidate_legs(preds, codes=CARD_CODES, min_leg_prob=0.55, max_leg_prob=0.90, sgp=sgp,
+                                     offsets=TOTALS_OFFSETS))
         ps = build_parlays(legs, n, mode="safe", top=3, min_fair_odds=odds,
                            max_per_league=league_spread(legs, n))
         tiers.append({"name": name, "note": note, "legs_n": n, "target": odds,
@@ -423,12 +468,14 @@ def main(argv=None):
         for r in rows:
             ts = team_stats.get(r["team"]) or {}
             r["shape"], r["pos"] = ts.get("shape"), (ts.get("table") or {}).get("pos")
+            r["press"] = (team_style.get(r["team"]) or {}).get("press_pct")
             l10 = ts.get("last10") or {}
             r["last10"] = {k: l10.get(k) for k in ("w", "d", "l", "gf", "ga", "cs")} if l10 else None
     wildcards = wildcard_accas(preds)
     doubles = double_headers(preds)
 
-    singles = sorted(capped(candidate_legs(preds, codes=CARD_CODES, min_leg_prob=0.60, max_leg_prob=0.92)),
+    singles = sorted(capped(candidate_legs(preds, codes=CARD_CODES, min_leg_prob=0.60, max_leg_prob=0.92,
+                                            offsets=TOTALS_OFFSETS)),
                      key=lambda l: -l.prob)
     card = {"generated": date.today().isoformat(), "window": [a.start.isoformat(), a.days],
             "results_added": n_results, "teams_with_news": len(news),
