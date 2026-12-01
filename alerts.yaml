@@ -6789,3 +6789,6 @@ alert2:
 #     three measurements) is only just above that band. Its value is real but small, which
 #     is why it stays the user's call rather than a strong recommendation.
 #   RH backtests: 3 (3 today).
+
+# 6H REVIEW 2026-12-01 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (138th review in a row). No changes.
