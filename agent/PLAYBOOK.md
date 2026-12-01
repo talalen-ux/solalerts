@@ -43,6 +43,11 @@ SCOPE AND HARD LIMITS
   happen: confirm with list_filters, log "deploy pending user approval", and re-attempt at
   most once, at the next cycle, after a same-window recheck that still clears the margin.
   (Added after c125.)
+- Before acting on DEPLOY ADVICE, run the candidate and the live slot on the 720h window
+  (2 extra backtests). Deploy only if the candidate is at least as good there on the
+  ladder_3_10 lower bound (no worse than -0.01). A 7-day edge that vanishes over 30 days is
+  regime noise (12-01: the 155 top<30 & ratio>4 change led by +0.055 on 168h and lost by
+  0.006 on 720h). (Added 12-01.)
 
 THE RUN (do in order)
 0. Work in /home/user/solalerts/agent (the repo is already checked out).
