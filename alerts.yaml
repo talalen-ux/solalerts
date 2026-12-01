@@ -6774,3 +6774,18 @@ alert2:
 
 # 6H REVIEW 2026-12-01 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (137th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 127 (2026-12-01 02:48 UTC): health + 1 candidate test, no deployment.
+#   Live conditions match memory (edits 6/8/3); 155 still runs its old condition (the
+#   top<30 & ratio>4 change is held for the user).
+#   152 72h n=121, 2x+ 52.1%, 10x+ 16, ev +0.096 / ev_lcb -0.096 (ok - mean positive)
+#   155 72h n=67, 2x+ 53.7%, 10x+ 7, ev +0.092 / ev_lcb -0.141 (ok - mean positive)
+#   154: 0 sends. 24h sends: 152 34, 155 18.
+#   candidates.py: 155 ratio:up (buy/sell > 6x): 168h n=193, ev +0.196 / ev_lcb +0.036 (vs
+#     live ~0.00 at c126) -> below the 0.0497 bar; recent not run. low_tax skipped (no-op).
+#   HONESTY NOTE: in this weak market, single-clause 155 neighbours in BOTH directions beat
+#     live 155 by +0.02 to +0.04 (ratio 4x +0.020, ratio 6x +0.036, top < 30 +0.027). Gains
+#     of that size are within noise. The held top<30 & ratio>4 candidate (+0.055 to +0.059 in
+#     three measurements) is only just above that band. Its value is real but small, which
+#     is why it stays the user's call rather than a strong recommendation.
+#   RH backtests: 3 (3 today).
