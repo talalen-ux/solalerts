@@ -513,10 +513,10 @@
   "152": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.0399,
+    "ev_lcb": 0.1039,
     "hours": 168.0,
-    "n": 435,
-    "source": "2026-11-30T18:48:30Z"
+    "n": 413,
+    "source": "2026-12-01T18:48:00Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
@@ -532,11 +532,11 @@
     "ev_lcb": 0.0797,
     "hours": 336.0,
     "n": 2,
-    "source": "2026-11-30T18:48:30Z"
+    "source": "2026-12-01T18:48:00Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 20,
+   "failures": 21,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -552,13 +552,13 @@
   "155": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": -0.0003,
+    "ev_lcb": 0.0353,
     "hours": 168.0,
-    "n": 242,
-    "source": "2026-11-30T18:48:30Z"
+    "n": 233,
+    "source": "2026-12-01T18:48:00Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 1,
+   "failures": 0,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -914,6 +914,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-01T10:47:48Z",
+ "updated": "2026-12-01T18:48:00Z",
  "version": 1
 }
