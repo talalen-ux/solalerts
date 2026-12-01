@@ -6828,3 +6828,13 @@ alert2:
 #   155's best exit (lower bound +0.133), while the 3x/10x ladder is negative. That is the
 #   exit-style law again: in the last week the ladder led, over the month the 2x exit leads.
 #   RH backtests: 5 (8 today).
+
+# STRATEGY AGENT CYCLE 128 (2026-12-01 10:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=108, 2x+ 57.4%, 10x+ 17, ev +0.233 / ev_lcb +0.017 (ok - back above zero)
+#   155 72h n=64, 2x+ 57.8%, 10x+ 10, ev +0.286 / ev_lcb +0.011 (ok - back above zero)
+#   154: 0 sends. New catch: LTNS 0x2875 (152 16.6x at $28.4k, 155 13.3x at $35.4k).
+#   candidates.py: ratio:up (measured 8h ago at c127: +0.036, below the bar) and low_tax
+#     (a no-op on plain v4) - both skipped, not re-run. Any future 155/152 candidate also needs
+#     the 720h non-inferiority check (PLAYBOOK, 12-01).
+#   RH backtests: 2 (10 today).
