@@ -6838,3 +6838,6 @@ alert2:
 #     (a no-op on plain v4) - both skipped, not re-run. Any future 155/152 candidate also needs
 #     the 720h non-inferiority check (PLAYBOOK, 12-01).
 #   RH backtests: 2 (10 today).
+
+# 6H REVIEW 2026-12-01 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (139th review in a row). No changes.
