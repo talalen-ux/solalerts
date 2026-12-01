@@ -500,7 +500,8 @@
   "[2026-11-30] 11-30 c124: for 155 the mc_min 10k floor is a no-op (template launches >= $16k, so no 155 token first matches below $15k). Best 155 challengers in the current market: top_maker < 30 (+0.027, c123) and ratio > 4x (+0.020, c124); both below the +0.05 margin; candidates if REPLACE-ME triggers.",
   "[2026-11-30] c125: DEPLOY ADVICE 155 <- q-155-top30-r4 (ev_lcb +0.061) NOT executed - approval prompt unanswered at worker restart; 155 verified unchanged. c126: same-window recheck, then re-attempt update_filter_condition once if it still clears the margin, then ledger adopt runs/2026-11-30-10.json q-155-top30-r4.",
   "[2026-12-01] c126: 155 <- top<30 & ratio>4 (hash in held) got DEPLOY ADVICE twice (c125 +0.061, c126 +0.059 vs live ~0.00) but both approval prompts went unanswered (worker restarts). Retry allowance used; it is now held for the user. Do not re-attempt automatically; at c129 report REPLACE-ME status if 155's baseline fails again.",
-  "[2026-12-01] 12-01 c127: 155 one-clause neighbours beat live by +0.02..+0.04 in both directions (ratio 4x and 6x, top<30) - treat deltas < 0.05 on 155 as noise in this market."
+  "[2026-12-01] 12-01 c127: 155 one-clause neighbours beat live by +0.02..+0.04 in both directions (ratio 4x and 6x, top<30) - treat deltas < 0.05 on 155 as noise in this market.",
+  "[2026-12-01] 12-01: 1-month check (720h) - held 155 candidate top<30&ratio>4 is NOT better than live 155 (ladder lcb -0.035 vs -0.029; scalp_2 +0.143 vs +0.133). 7-day edge was regime noise; recommendation withdrawn. Rule: require a 720h non-inferiority check before recommending any 155/152 change to the user."
  ],
  "held": [
   "f442cb1e1265",
@@ -913,6 +914,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-01T02:48:37Z",
+ "updated": "2026-12-01T07:07:38Z",
  "version": 1
 }

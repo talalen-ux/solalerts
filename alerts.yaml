@@ -6792,3 +6792,39 @@ alert2:
 
 # 6H REVIEW 2026-12-01 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (138th review in a row). No changes.
+
+# DAILY OPS 2026-12-01 (07:07 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again. No
+#   Solana changes.
+# 2) Top-10 mooners (24h, buyers >= 100):
+#   - BENI 0xda72 plain v4, 440.9x from a $1.7k launch (618 buyers), now 0.98x. MISSED by 152:
+#     it is not among 152's top-8 entries, and any band entry ($15-100k) would show >= 7.6x.
+#     A "too fast for the band" low launch; the wall is unidentified without token_history.
+#   - pons_v2, no slot: BENI 0x9eca 134.7x, LTNS 36.7x.
+#   - Not in the plain-v4 list, so hooked or another venue (inferred, not checked this run):
+#     INFINITE 0xa2fd 52.1x (now 1.02x), BENI 0x9b09 44.0x, QKRUPT 40.4x ($16.8k, 1,288
+#     buyers, still at its peak), GROKTIMUS 36.3x, INFINITE 0x28d8 34.3x, BIDBUN 33.4x. Most
+#     fit the $17-21k honeypot template.
+#   - RAM 0x50eb plain: 152 caught it at $22.3k for 28.5x, 155 at $26.8k for 23.7x. Now 0.95x.
+#   - Other 152 catches: BENI 0x9e80 15.9x, RAM 0xb3c1 14.1x, PALS 12.2x (now 0.77x), INFINITE
+#     0xafb4 12.2x (0.83x), WINSTON 0xe33a 11.0x (0.89x), BENI 0x689a 10.7x.
+#   - Possible misses: FOREVER 24.8x ($16.5k launch, now 0.99x) is not in 152's top 8. RAM
+#     0xd60f 14.9x is only 2h old.
+#   152 24h: n=33, 2x+ 63.6%, 10x+ 7, ev +0.395 / ev_lcb -0.002.
+#   155 24h: n=18, 2x+ 66.7%, 10x+ 4, ev +0.512 / ev_lcb -0.011. A good day on small samples.
+# 3) Watchlist: BENI x6 (plain, pons and hooked), RAM x4, INFINITE x3 (plain + hooked);
+#   WINSTON and FOREVER again.
+# 4) EXPERIMENT - test the held 155 change on the 1-MONTH window (720h; 2 backtests, run
+#   one after the other after a "one at a time" refusal):
+#     held candidate (top<30, ratio>4): n=2,021, 2x+ 67.1%, 10x+ 161
+#       ladder_3_10 +0.011/-0.035 | ladder_2_5_20 +0.086/+0.050 | scalp_2 +0.165/+0.143
+#     live 155:                         n=2,182, 2x+ 66.2%, 10x+ 175
+#       ladder_3_10 +0.015/-0.029 | ladder_2_5_20 +0.080/+0.045 | scalp_2 +0.154/+0.133
+#   FINDING: over 30 days the candidate is NO better than live 155: -0.006 on the ladder,
+#   +0.005 to +0.010 on the other exits. Its +0.055-0.059 edge on the 7-day window was this
+#   week's market (c127's noise note), not a durable improvement. RECOMMENDATION
+#   WITHDRAWN: keep 155 as it is. The candidate stays on the held list only so it is not
+#   re-proposed; the user does not need to act. Second finding: over 30 days the 2x scalp is
+#   155's best exit (lower bound +0.133), while the 3x/10x ladder is negative. That is the
+#   exit-style law again: in the last week the ladder led, over the month the 2x exit leads.
+#   RH backtests: 5 (8 today).
