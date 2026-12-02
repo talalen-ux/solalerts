@@ -6861,3 +6861,19 @@ alert2:
 
 # 6H REVIEW 2026-12-02 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (141st review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 130 (2026-12-02 02:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=109, 2x+ 67.0%, 10x+ 21, ev +0.431 / ev_lcb +0.197 (ok - new two-week high)
+#   155 72h n=60, 2x+ 65.0%, 10x+ 10, ev +0.349 / ev_lcb +0.059 (ok)
+#   Learn (24h mooners): the top organic runners SICLA 36.6x, FI 34.6x, JIMMY 32.2x and SI
+#     (0x26ab) 110x are all HOOKED uniswap_v4. This is a new hooked template: WETH-quoted (not
+#     ETH), launch $17.7-20.6k, first-time deployers, 0 socials, 1000-1850 buyers, ATH
+#     $570-714k. SICLA/FI/JIMMY read round_trip_back < 0.6 and SI reads NULL and drained to
+#     0.08x. The hooked sell-test law holds: these pools could not be sold, so they are not
+#     misses.
+#     The plain-v4 slots caught the plain copies they could: HEDGE x2 (12.96x, 10.82x),
+#     BUFFETT x2 (7.51x, 7.21x), SHROOMS 4.76x, BAG 1.36x.
+#   Candidates: candidates.py --k 4 proposed only 155 ratio:up and low_tax. Both are known
+#     no-ops or noise (<0.05 on 155), so neither was tested and nothing was queued.
+#   RH backtests: 4 (4 today).
