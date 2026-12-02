@@ -6934,3 +6934,21 @@ alert2:
 
 # 6H REVIEW 2026-12-02 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (144th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 132 (2026-12-02 18:48 UTC): health + baseline refresh, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=118, 2x+ 63.6%, 10x+ 18, ev +0.333 / ev_lcb +0.123 (ok)
+#   155 72h n=63, 2x+ 73.0%, 10x+ 9, ev +0.328 / ev_lcb +0.117 (ok - best 155 2x+ rate in
+#     two weeks)
+#   Baselines (168h, ladder_3_10): 152 n=359 ev_lcb +0.118 PASS (from +0.104) | 155 n=191
+#     ev_lcb +0.088 PASS (from +0.035) | 154 336h n=1 (WATT 2.48x) FAIL, 22nd in a row.
+#     The 154 168h file was not run: it reuses the 336h result, because WATT's entry falls
+#     inside 168h and 168h is a subset, so n <= 1 either way. One backtest saved.
+#   Exit style over 168h: the 3x/10x ladder leads on both slots (152 +0.117 vs scalp_2
+#     -0.009; 155 +0.088 vs scalp_2 +0.013). The 7d market still favours the ladder.
+#   154 REPLACE-ME status is unchanged. No hooked challenger passes the gates (round_trip_back
+#     coverage; the hooked runners read rtb < 0.6 and cannot be sold). The agent may not
+#     disable a filter, so keeping or pausing 154 stays the user's call.
+#   New 72h top catches: WOLVERINU (152 26.2x at $17.3k, 155 25.2x), WARREN 0x0f42 (152
+#     17.4x, 155 14.2x).
+#   candidates.py: unchanged (155 low_tax / ratio:up), not tested. RH backtests: 5 (17 today).
