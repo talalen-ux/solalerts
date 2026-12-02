@@ -6916,3 +6916,15 @@ alert2:
 #   Nothing to change in the filters. A lower mc floor cannot catch tokens with no snapshots
 #   (and the 11-30 c124 test found mc_min 10k a no-op).
 #   RH backtests: 6 (10 today).
+
+# STRATEGY AGENT CYCLE 131 (2026-12-02 10:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=108, 2x+ 66.7%, 10x+ 20, ev +0.406 / ev_lcb +0.174 (ok)
+#   155 72h n=60, 2x+ 66.7%, 10x+ 10, ev +0.370 / ev_lcb +0.078 (ok - best 155 reading in
+#     two weeks)
+#   154: 0 sends in 24h. New 152 catch: WARREN 0x0f42 at $30.5k, 15.5x. This is a copy of the
+#     83x WARREN 0x2cd8, which has no snapshot (see the 12-02 daily).
+#   Learn: skipped. The 07:07 daily ops already did the 24h mooner attribution (8/10 plain
+#     caught; the hooked top movers are unsellable).
+#   Candidates: again only 155 low_tax and ratio:up (known no-op / noise), so none tested.
+#   RH backtests: 2 (12 today).
