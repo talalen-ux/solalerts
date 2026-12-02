@@ -502,7 +502,8 @@
   "[2026-12-01] c126: 155 <- top<30 & ratio>4 (hash in held) got DEPLOY ADVICE twice (c125 +0.061, c126 +0.059 vs live ~0.00) but both approval prompts went unanswered (worker restarts). Retry allowance used; it is now held for the user. Do not re-attempt automatically; at c129 report REPLACE-ME status if 155's baseline fails again.",
   "[2026-12-01] 12-01 c127: 155 one-clause neighbours beat live by +0.02..+0.04 in both directions (ratio 4x and 6x, top<30) - treat deltas < 0.05 on 155 as noise in this market.",
   "[2026-12-01] 12-01: 1-month check (720h) - held 155 candidate top<30&ratio>4 is NOT better than live 155 (ladder lcb -0.035 vs -0.029; scalp_2 +0.143 vs +0.133). 7-day edge was regime noise; recommendation withdrawn. Rule: require a 720h non-inferiority check before recommending any 155/152 change to the user.",
-  "[2026-12-02] 12-02 c130: a second hooked template is running - WETH-quoted, launch $17.7-20.6k, 1000-1850 buyers, ATH $570-714k (SICLA, FI, JIMMY, SI 0x26ab). All read round_trip_back < 0.6 or NULL, so they are unsellable, not misses. The hooked sell-test law holds. Do not queue a hooked-rtb loosening because of them."
+  "[2026-12-02] 12-02 c130: a second hooked template is running - WETH-quoted, launch $17.7-20.6k, 1000-1850 buyers, ATH $570-714k (SICLA, FI, JIMMY, SI 0x26ab). All read round_trip_back < 0.6 or NULL, so they are unsellable, not misses. The hooked sell-test law holds. Do not queue a hooked-rtb loosening because of them.",
+  "[2026-12-02] 12-02 daily: WARREN 83x ($3.7k launch) and BENI 0xda72 440x have NO priced snapshot in the backtest data (not even buyers>=5, no mc bound). Sub-$5k launches that jump fast are a data-coverage gap, not a clause wall - do not chase them with lower mc floors. RAM 0x73b3 21.9x is the third named ratio-5 wall case (after OCULON and FEM)."
  ],
  "held": [
   "f442cb1e1265",
@@ -915,6 +916,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-02T02:50:41Z",
+ "updated": "2026-12-02T07:08:16Z",
  "version": 1
 }

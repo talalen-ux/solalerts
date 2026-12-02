@@ -6880,3 +6880,39 @@ alert2:
 
 # 6H REVIEW 2026-12-02 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (142nd review in a row). No changes.
+
+# DAILY OPS 2026-12-02 (07:07 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32). No
+#   Solana changes.
+# 2) Top-10 mooners (24h, buyers >= 100): 7 of the 10 are HOOKED uniswap_v4: SI 0x26ab 110x
+#   (now 0.08x), HEDGE 0x8a91 51x, BAG 43.6x (0.96x), BUFFETT 0x1d44 38x, SICLA 36.7x, FI
+#   34.6x, JIMMY 32.2x, RightsLayer 31.7x. NONE of the hooked top movers (FROST and SHROOMS
+#   0xf691 included) reads round_trip_back >= 0.85, so they were unsellable or untested
+#   (hooked sell-test law), not misses.
+#   Plain v4 top 10 - 8 caught, 2 walled:
+#   - Caught: BUFFETT 0x4d2e (155 at $15.0k, 7.8x; launched at $1.7k), LTNS (152 16.6x,
+#     155 13.3x), BENI 0x0630 (152 16.4x, 155 13.1x), SONP 0x1193 (152 11.0x, now 0.95x),
+#     TTEQ (152 10.7x), HEDGE 0xb93a (152 10.8x, 155 9.1x, now 0.93x), HOOJA 0xcc68 (152
+#     6.9x), MI (152 5.6x, now 1.19x).
+#   - Walled: RAM 0x73b3 21.9x and WARREN 83.4x - see the experiment.
+#   152 24h: n=50, 2x+ 62%, 10x+ 8, ladder ev +0.377 / ev_lcb +0.065.
+#   155 24h: n=27, 2x+ 66.7%, 10x+ 4, ladder ev +0.344 / ev_lcb -0.046 (small sample).
+# 3) Watchlist: BENI (5 plain catches plus copies), RAM x6, BUFFETT x5 plain plus 1 hooked,
+#   HEDGE (2 plain plus 1 hooked), HOOJA x3, SONP x2, SI (hooked + plain copies), SHROOMS
+#   (plain, hooked and pons). New names: BUFFETT, HOOJA, SONP, WARREN.
+# 4) EXPERIMENT - wall attribution for the plain movers the slots missed (backlog from
+#   12-01's BENI 440x; 4 backtests):
+#   - RAM 0x73b3 21.9x: inside the band at $25.3k with buyers >= 15 and top < 50, so a
+#     ladder entry would have shown 14.5x. Walled by the 5x buy/sell clause. This is the
+#     known cost of the 10-28 ratio-5 change (OCULON, FEM, now RAM). No change: earlier
+#     tests found the 5x clause better on balance, and 4x loosening on 155 is noise (c127).
+#   - WARREN 0x2cd8 83.4x ($3.7k launch, 970 buyers, still at 63x): it has NO priced
+#     snapshot in the backtest data, not even for buyers >= 5 with no mc bounds. No condition
+#     could have alerted on it there. BENI 0xda72 (440x on 12-01) is also absent from the
+#     48h band-only list. This is a coverage gap in the data for sub-$5k launches that jump
+#     fast, not a clause wall. Note that BUFFETT 0x4d2e ($1.7k launch) first appears priced
+#     at $15.0k, right at 155's floor.
+#   FINDING: of 10 plain-v4 runners, 8 were caught, 1 was the ratio wall and 1 had no data.
+#   Nothing to change in the filters. A lower mc floor cannot catch tokens with no snapshots
+#   (and the 11-30 c124 test found mc_min 10k a no-op).
+#   RH backtests: 6 (10 today).
