@@ -6877,3 +6877,6 @@ alert2:
 #   Candidates: candidates.py --k 4 proposed only 155 ratio:up and low_tax. Both are known
 #     no-ops or noise (<0.05 on 155), so neither was tested and nothing was queued.
 #   RH backtests: 4 (4 today).
+
+# 6H REVIEW 2026-12-02 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (142nd review in a row). No changes.
