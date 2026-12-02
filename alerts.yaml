@@ -6858,3 +6858,6 @@ alert2:
 #     itself, which supports the 12-01 finding: the candidate's edge was this week's market,
 #     not 155's clauses.
 #   candidates.py not re-run (no new arms since c128). RH backtests: 6 (16 today).
+
+# 6H REVIEW 2026-12-02 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (141st review in a row). No changes.
