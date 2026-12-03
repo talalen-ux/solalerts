@@ -6952,3 +6952,6 @@ alert2:
 #   New 72h top catches: WOLVERINU (152 26.2x at $17.3k, 155 25.2x), WARREN 0x0f42 (152
 #     17.4x, 155 14.2x).
 #   candidates.py: unchanged (155 low_tax / ratio:up), not tested. RH backtests: 5 (17 today).
+
+# 6H REVIEW 2026-12-03 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (145th review in a row). No changes.
