@@ -7025,3 +7025,6 @@ alert2:
 #     overall top 10 hooked and unsellable, 3 pons).
 #   candidates.py: [] (empty after c133's retirements and cooldown). Nothing to test.
 #   RH backtests: 2 (8 today).
+
+# 6H REVIEW 2026-12-03 12:33 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (147th review in a row). No changes.
