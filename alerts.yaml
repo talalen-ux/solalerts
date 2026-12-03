@@ -6977,3 +6977,40 @@ alert2:
 
 # 6H REVIEW 2026-12-03 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (146th review in a row). No changes.
+
+# DAILY OPS 2026-12-03 (07:07 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32). No
+#   Solana changes.
+# 2) Top-10 mooners (24h, buyers >= 100):
+#   - 6 HOOKED, none with round_trip_back >= 0.85 (unsellable or untested): XMAS 60.5x ($18.6k
+#     launch, 2,322 buyers), VYTH 0xe240 50.9x, YIELD 47.2x, Warren 0xd9e3 36.2x, LEAN 34.8x,
+#     DVGH 30.9x.
+#   - 3 graduated pons_v2 (no slot; pons has tested negative every time): FLASET 0x4156
+#     55.3x, MRV 32.8x, ENCLAUS 0x23a3 31.2x.
+#   - 1 plain: WARREN 0x0f42 31.9x - CAUGHT (152 17.4x at $30.5k, 155 14.2x).
+#   Plain v4 top 10:
+#   - Caught (7): WARREN, TEXEL 0xbd80 (152 12.0x, 155 10.2x), VYTH 0xaad4 (152 12.8x, 155
+#     9.8x, now 0.97x), ENCLAUS 0x2ed6 (152 9.5x, 155 7.8x), AGFL (152 9.4x), MEME (152 8.3x,
+#     now 0.99x), ENCLAUS 0x116f (152 5.9x).
+#   - Excluded by design (1): WARREN 0x0ba7, launched at $726k and now at $9.3M (high-launch
+#     class, above 152's mc cap).
+#   - Missed (2): GROKTIMUS 0x1539 25.7x (2.6h old, now 0.20x - drained, a lucky miss) and
+#     FLASET 0xc2ef 13.0x ($10k launch, wall not checked).
+#   152 24h: n=35, 2x+ 54.3%, 10x+ 3, ladder ev +0.144 / ev_lcb -0.148 (a weak day).
+#   155 24h: n=16, 2x+ 81.3%, 10x+ 2, ladder ev +0.490 / ev_lcb +0.028.
+# 3) Watchlist: ENCLAUS x4 (plain x3 + pons), VYTH x5 (plain x3 + hooked + pons), FLASET x4
+#   (plain x3 + pons), WARREN x4 (plain x2 + hooked + high-launch), BUFFETT, TEXEL (a repeat
+#   from the 720h top list), BENI. New names: XMAS, LEAN, DVGH, AGFL, MEME, JOHN, VAULT.
+# 4) EXPERIMENT - 1-month exit style for 152 (backlog from 12-01, where 155's month favoured
+#   the 2x scalp). 1 backtest: 152 720h n=2,579, 2x+ 59.3%, 10x+ 324, 20x+ 91, top TEXEL
+#   119.5x:
+#     ladder_3_10   +0.185 / +0.139   <- best
+#     ladder_2_5_20 +0.122 / +0.084
+#     scalp_2       +0.069 / +0.049
+#     moon_10_50    -0.270 / -0.307
+#   FINDING: unlike 155 (12-01: scalp +0.133 vs ladder -0.029 over 720h), 152's 3x/10x
+#   ladder leads over the month as well as the week. The exit-style flip is SLOT-dependent,
+#   not only regime-dependent. 152's wider band ($15-100k, buyers >= 15) carries more 10x+
+#   tails (12.6% of 2,579), which pays for the ladder. Exit advice (modelled): 152 alerts ->
+#   3x/10x ladder; 155 alerts -> the ladder in strong weeks, a 2x exit as the steady default.
+#   RH backtests: 3 (6 today).
