@@ -86,6 +86,8 @@
    "wins": 0
   },
   "plain_v4:pred:clean_dev": {
+   "retired": true,
+   "retired_reason": "no-op on plain v4 (identical token set; c133)",
    "sum_delta": 0.0014,
    "tests": 3,
    "wins": 0
@@ -96,6 +98,8 @@
    "wins": 0
   },
   "plain_v4:pred:low_tax": {
+   "retired": true,
+   "retired_reason": "no-op on plain v4 (identical token set; c133)",
    "sum_delta": -0.0178,
    "tests": 2,
    "wins": 0
@@ -128,8 +132,8 @@
    "wins": 0
   },
   "plain_v4:ratio:up": {
-   "sum_delta": 0.0136,
-   "tests": 2,
+   "sum_delta": 0.0069,
+   "tests": 3,
    "wins": 0
   },
   "plain_v4:top:down": {
@@ -503,7 +507,8 @@
   "[2026-12-01] 12-01 c127: 155 one-clause neighbours beat live by +0.02..+0.04 in both directions (ratio 4x and 6x, top<30) - treat deltas < 0.05 on 155 as noise in this market.",
   "[2026-12-01] 12-01: 1-month check (720h) - held 155 candidate top<30&ratio>4 is NOT better than live 155 (ladder lcb -0.035 vs -0.029; scalp_2 +0.143 vs +0.133). 7-day edge was regime noise; recommendation withdrawn. Rule: require a 720h non-inferiority check before recommending any 155/152 change to the user.",
   "[2026-12-02] 12-02 c130: a second hooked template is running - WETH-quoted, launch $17.7-20.6k, 1000-1850 buyers, ATH $570-714k (SICLA, FI, JIMMY, SI 0x26ab). All read round_trip_back < 0.6 or NULL, so they are unsellable, not misses. The hooked sell-test law holds. Do not queue a hooked-rtb loosening because of them.",
-  "[2026-12-02] 12-02 daily: WARREN 83x ($3.7k launch) and BENI 0xda72 440x have NO priced snapshot in the backtest data (not even buyers>=5, no mc bound). Sub-$5k launches that jump fast are a data-coverage gap, not a clause wall - do not chase them with lower mc floors. RAM 0x73b3 21.9x is the third named ratio-5 wall case (after OCULON and FEM)."
+  "[2026-12-02] 12-02 daily: WARREN 83x ($3.7k launch) and BENI 0xda72 440x have NO priced snapshot in the backtest data (not even buyers>=5, no mc bound). Sub-$5k launches that jump fast are a data-coverage gap, not a clause wall - do not chase them with lower mc floors. RAM 0x73b3 21.9x is the third named ratio-5 wall case (after OCULON and FEM).",
+  "[2026-12-03] 12-03 c133: retired plain_v4:pred:low_tax and plain_v4:pred:clean_dev as proven no-ops (identical token sets). 155 ratio:up (6x) re-tested: 168h ev_lcb +0.081 < live +0.088, on 14-day cooldown. The candidate pool for 155 is now empty, so new ideas must come from the queue (mooner attribution)."
  ],
  "held": [
   "f442cb1e1265",
@@ -621,9 +626,10 @@
   "36a4e5915a4f": {
    "arm": "plain_v4:ratio:up",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 6 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "date": "2026-11-16T10:48:24Z",
-   "ev_lcb": 0.1044,
-   "n": 530,
+   "date": "2026-12-03T02:49:35Z",
+   "ev_lcb": 0.081,
+   "n": 142,
+   "note": "long only; below live 155 baseline +0.088, recent not run",
    "pass": false,
    "slot": "155"
   },
@@ -916,6 +922,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-02T18:48:47Z",
+ "updated": "2026-12-03T02:49:45Z",
  "version": 1
 }

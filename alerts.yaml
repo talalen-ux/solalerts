@@ -6955,3 +6955,22 @@ alert2:
 
 # 6H REVIEW 2026-12-03 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (145th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 133 (2026-12-03 02:48 UTC): health + 7th-cycle self-improvement +
+#   1 candidate test, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=118, 2x+ 62.7%, 10x+ 18, ev +0.323 / ev_lcb +0.113 (ok)
+#   155 72h n=62, 2x+ 72.6%, 10x+ 9, ev +0.344 / ev_lcb +0.129 (ok)
+#   154: 0 sends in 24h.
+#   Candidate 155 ratio:up (buy/sell > 6x): 168h n=142, 2x+ 61.3%, 10x+ 20, ladder ev +0.269
+#     / ev_lcb +0.081. That is below live 155's 168h baseline (+0.088 at c132), let alone the
+#     bar (+0.138). Recent window not run (it cannot pass). Recorded as tested, so a 14-day
+#     cooldown applies; candidates.py now proposes nothing.
+#   SELF-IMPROVEMENT: 39 arms, max 4 tests; none has >= 8, so none retires by the 0-win rule.
+#     Retired 2 arms as proven no-ops (c57 precedent): plain_v4:pred:low_tax (creator_tax_bps
+#     is NULL on every plain v4 token; identical set) and plain_v4:pred:clean_dev (matched
+#     exactly the same 270 tokens). This stops candidates.py re-proposing them every cycle.
+#     Calibration is still blocked: token_history waits on an approval prompt, and
+#     unattended runs may not call approval-gated tools. Unit tests 12/12 green. No new
+#     columns found.
+#   RH backtests: 3 (3 today).
