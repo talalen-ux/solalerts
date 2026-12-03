@@ -6974,3 +6974,6 @@ alert2:
 #     unattended runs may not call approval-gated tools. Unit tests 12/12 green. No new
 #     columns found.
 #   RH backtests: 3 (3 today).
+
+# 6H REVIEW 2026-12-03 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (146th review in a row). No changes.
