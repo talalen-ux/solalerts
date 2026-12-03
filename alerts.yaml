@@ -7014,3 +7014,14 @@ alert2:
 #   tails (12.6% of 2,579), which pays for the ladder. Exit advice (modelled): 152 alerts ->
 #   3x/10x ladder; 155 alerts -> the ladder in strong weeks, a 2x exit as the steady default.
 #   RH backtests: 3 (6 today).
+
+# STRATEGY AGENT CYCLE 134 (2026-12-03 10:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=117, 2x+ 61.5%, 10x+ 18, ev +0.321 / ev_lcb +0.109 (ok)
+#   155 72h n=60, 2x+ 71.7%, 10x+ 10, ev +0.450 / ev_lcb +0.157 (ok - best 155 reading in
+#     two weeks)
+#   154: 0 sends in 24h. 24h sends: 152 35, 155 17 (volume easing from 45/28 on 12-01).
+#   Learn: skipped. The 07:07 daily ops did the 24h attribution (7/10 plain caught; 6 of the
+#     overall top 10 hooked and unsellable, 3 pons).
+#   candidates.py: [] (empty after c133's retirements and cooldown). Nothing to test.
+#   RH backtests: 2 (8 today).
