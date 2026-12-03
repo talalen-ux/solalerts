@@ -7031,3 +7031,20 @@ alert2:
 
 # 6H REVIEW 2026-12-03 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (148th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 135 (2026-12-03 18:48 UTC): health + baseline refresh, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=108, 2x+ 63.0%, 10x+ 17, ev +0.357 / ev_lcb +0.135 (ok). New top catch: MRV
+#     0xc5b0 at $25.3k, 26.5x (a plain copy of the pons MRV seen at 07:07).
+#   155 72h n=57, 2x+ 71.9%, 10x+ 10, ev +0.488 / ev_lcb +0.182 (ok - best 155 reading yet)
+#   Baselines (168h, ladder_3_10): 152 n=284 ev_lcb +0.127 PASS (from +0.118) | 155 n=150
+#     ev_lcb +0.137 PASS (from +0.088) | 154 336h n=1 (WATT 2.48x) FAIL, 23rd. 154 168h reuses
+#     the 336h result (WATT block 124667326 is still inside 168h; RIG at 123733929 appears in
+#     152's 168h list).
+#   VOLUME: 24h sends dropped to 152 19 / 155 10 (from 35/17 this morning and 45/28 on
+#     12-01). 168h n fell 359->284 (152) and 191->150 (155) since c132. Quality is up: both
+#     ladder lower bounds are the highest this month. Per the 11-26 template law, the volume
+#     drop is the launch template slowing, not a filter fault. If the 24h sends stay below 10,
+#     re-check the template (launch_mc ~16.6k, 0 socials, first-time deployer).
+#   154 REPLACE-ME status is unchanged and stays the user's call.
+#   candidates.py: [] (nothing to test). RH backtests: 5 (13 today).
