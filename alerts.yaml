@@ -7060,3 +7060,6 @@ alert2:
 #   154: 0 sends. 24h sends: 152 22, 155 16 (volume recovering from 19/10 at c135).
 #   candidates.py: [] (nothing to test; learn left to the 07:07 daily ops).
 #   RH backtests: 2 (2 today).
+
+# 6H REVIEW 2026-12-04 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (150th review in a row). No changes.
