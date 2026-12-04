@@ -7097,3 +7097,12 @@ alert2:
 #   (12-02) but blocks post-drain falling knives. Keep the 5x clause; do not loosen ratio or
 #   top_maker on 152/155.
 #   RH backtests: 3 (5 today).
+
+# STRATEGY AGENT CYCLE 137 (2026-12-04 10:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=101, 2x+ 65.3%, 10x+ 15, ev +0.413 / ev_lcb +0.188 (ok)
+#   155 72h n=57, 2x+ 77.2%, 10x+ 8, ev +0.290 / ev_lcb +0.163 (ok)
+#   154: 0 sends. 24h sends: 152 19, 155 16.
+#   Learn: covered by the 07:06 daily ops (5/5 plain runners caught; the QI drain class was
+#     blocked by the ratio clause). candidates.py: [] - nothing to test.
+#   RH backtests: 2 (7 today).
