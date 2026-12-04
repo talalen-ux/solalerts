@@ -510,7 +510,8 @@
   "[2026-12-02] 12-02 daily: WARREN 83x ($3.7k launch) and BENI 0xda72 440x have NO priced snapshot in the backtest data (not even buyers>=5, no mc bound). Sub-$5k launches that jump fast are a data-coverage gap, not a clause wall - do not chase them with lower mc floors. RAM 0x73b3 21.9x is the third named ratio-5 wall case (after OCULON and FEM).",
   "[2026-12-03] 12-03 c133: retired plain_v4:pred:low_tax and plain_v4:pred:clean_dev as proven no-ops (identical token sets). 155 ratio:up (6x) re-tested: 168h ev_lcb +0.081 < live +0.088, on 14-day cooldown. The candidate pool for 155 is now empty, so new ideas must come from the queue (mooner attribution).",
   "[2026-12-03] 12-03 daily: 152 over 720h (n=2,579): ladder_3_10 ev_lcb +0.139 > ladder_2_5_20 +0.084 > scalp_2 +0.049. The exit-style flip is slot-dependent: 152 favours the 3x/10x ladder over both 7d and 30d; 155's month favours the 2x scalp (12-01).",
-  "[2026-12-04] 12-04 daily: new $27k-launch drain class (QI x4, ATH $0.7-1.4M, now 0.06x) enters the $15-100k band only post-ATH on the way down. Without the ratio/top clauses 3 of 4 matches are post-ATH. The 5x buy/sell and top_maker caps block these falling knives - a reason not to loosen them."
+  "[2026-12-04] 12-04 daily: new $27k-launch drain class (QI x4, ATH $0.7-1.4M, now 0.06x) enters the $15-100k band only post-ATH on the way down. Without the ratio/top clauses 3 of 4 matches are post-ATH. The 5x buy/sell and top_maker caps block these falling knives - a reason not to loosen them.",
+  "[2026-12-04] 12-04 c138: template shift - 0 sends on 152/155 for 8h (backtest agrees: 0 matches of 929 snapshots). The $17-19k launch flow (QEPE, FSD, QINX, OPCAT) is now hooked with rtb < 0.6/NULL (the 12-02 WETH hooked template). Plain v4 has only micro-farm and drains. Expect 152/155 to be near-silent while it lasts; that is not a filter fault."
  ],
  "held": [
   "f442cb1e1265",
@@ -522,10 +523,10 @@
   "152": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.1268,
+    "ev_lcb": 0.1552,
     "hours": 168.0,
-    "n": 284,
-    "source": "2026-12-03T18:48:21Z"
+    "n": 248,
+    "source": "2026-12-04T18:49:04Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
@@ -541,11 +542,11 @@
     "ev_lcb": -0.3315,
     "hours": 336.0,
     "n": 1,
-    "source": "2026-12-03T18:48:22Z"
+    "source": "2026-12-04T18:49:04Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 23,
+   "failures": 24,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -561,10 +562,10 @@
   "155": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.137,
+    "ev_lcb": 0.1423,
     "hours": 168.0,
-    "n": 150,
-    "source": "2026-12-03T18:48:22Z"
+    "n": 141,
+    "source": "2026-12-04T18:49:04Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
    "failures": 0,
@@ -924,6 +925,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-04T10:48:06Z",
+ "updated": "2026-12-04T18:49:18Z",
  "version": 1
 }

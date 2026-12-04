@@ -7112,3 +7112,29 @@ alert2:
 
 # 6H REVIEW 2026-12-04 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (152nd review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 138 (2026-12-04 18:48 UTC): health + baseline refresh, no deployment.
+#   TEMPLATE SHIFT FLAGGED.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=77, 2x+ 61.0%, 10x+ 11, ev +0.379 / ev_lcb +0.128 (ok)
+#   155 72h n=42, 2x+ 83.3%, 10x+ 8, ev +0.662 / ev_lcb +0.304 (ok - best 155 72h reading yet)
+#   Baselines (168h, ladder_3_10): 152 n=248 ev_lcb +0.155 PASS (from +0.127) | 155 n=141
+#     ev_lcb +0.142 PASS (from +0.137) | 154 336h n=1 FAIL (24th). The 154 168h file reuses
+#     the 336h result (PYRA at block 124494411 appears in 152's 168h list, so WATT at 124667326
+#     is inside).
+#   ZERO SENDS SINCE 10:48: sent_total is unchanged (152 3172, 155 4453). A 152 8h backtest
+#     matched 0 tokens out of 929 snapshots, so the data feed is alive and this is not a
+#     delivery outage. The cause is the launch flow:
+#     - Plain v4 with buyers >= 15 in the last 8h is only micro-launch farm ($0.8-1.1k
+#       launches, 24-42 buyers), drains (Pois $31.7k -> 0.05x; SUZY $190k -> 0.01x; SUZY
+#       0x80de -> 0.25x) and Jesus 0x5c60 ($27.4k launch, 109 buyers, 0.9h old, at its ATH
+#       $974k - the QI-type $27k drain profile; watch it).
+#     - The $17-19k launches (QEPE 32.7x, FSD 21.3x, QINX 20.9x, OPCAT 19.3x; 800-1,500
+#       buyers) are now all HOOKED, with round_trip_back < 0.6 or NULL. This is the 12-02 WETH
+#       hooked template, and it is unsellable.
+#   READING: the ETH-quoted plain $16.4-17.6k template that was 82-88% of 152/155 flow
+#     (11-26 template law) went quiet; its launch slot is now taken by the unsellable hooked
+#     template. 152/155 have nothing to alert on - correctly. This is no filter fault, and the
+#     hooked flow cannot be followed (sell-test law). If it persists for 24-48h, 152/155 stay
+#     near-silent. Their quality figures above are still valid for what they do send.
+#   candidates.py: []. RH backtests: 6 (13 today).
