@@ -7063,3 +7063,37 @@ alert2:
 
 # 6H REVIEW 2026-12-04 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (150th review in a row). No changes.
+
+# DAILY OPS 2026-12-04 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   150th review in a row). No Solana changes.
+# 2) Top-10 mooners (24h, buyers >= 100):
+#   - Hooked or pons_v2 (none hooked with round_trip_back >= 0.85): Ibex 89.5x ($2.9k launch),
+#     GDEBT 46.4x, QSTART 40.6x, QMEOW 36.4x, WORSE 30.6x.
+#   - Plain v4, DRAIN class (not alerted, correctly): MTC 0xdcc4 59.4x ($43.0k launch, now
+#     0.04x) and four QI copies (0x2d0e 52.6x, 0x0b1a 46.8x, 0xb316 40.5x, 0x8036 25.9x;
+#     launch $27.3-27.8k, ATH $0.7-1.43M, all now 0.06x at ~$1.5k).
+#   - Plain v4 real runners, 5 of 5 CAUGHT: MRV 0xc5b0 44.2x (152 26.5x at $25.3k), MRV 0x871e
+#     25.7x (152 13.4x, 155 10.5x), Jordglob 26.1x (152 11.5x at $35.9k), JH-Hearing 23.5x
+#     (152 17.1x, 155 14.9x; now 0.94x), ZCAT 20.9x (152 14.6x, 155 11.6x; now 0.98x).
+#     JH-Hearing and ZCAT are back to ~1x within a day - round-trip law; the ladder exits
+#     matter.
+#   152 24h: n=19, 2x+ 84.2%, 10x+ 5, ladder ev +1.033 / ev_lcb +0.485 (an excellent day on a
+#     small sample).
+#   155 24h: n=15, 2x+ 86.7%, 10x+ 3, ladder ev +0.657 / ev_lcb +0.100.
+# 3) Watchlist: QI x4 (drain), MRV x3 plain (+ pons), BUFFVAULT x5 (152 3.1-9.6x), JH-Hearing,
+#   ZCAT, BENI, RAM, MTC x2. New names: QI, MTC, Jordglob, ZCAT, BUFFVAULT, Anthropic, LMEOW,
+#   LEEWAY.
+# 4) EXPERIMENT - which wall keeps the new $27k-launch DRAIN class (QI) out of 152/155? (1
+#   backtest). QI launches at $27k, inside 152/155's $15-100k band, unlike the 11-28
+#   high-launch class ($43k+).
+#   symbol IN ('QI','MTC') AND plain v4 AND buyers >= 15 AND mc 15-100k (ratio and top-maker
+#   clauses dropped), 24h: matched 4, of which 3 POST-ATH (they enter the band on the way down)
+#   and 1 MTC copy (0x4795) at 2.16x. The four QI mooner addresses and MTC 0xdcc4 never match
+#   in-band before their peak (no priced pre-peak snapshot, or they skip the band).
+#   FINDING: the drain class reaches the band only AFTER its peak, on the way down. The
+#   buy/sell > 5x and top_maker caps reject those post-drain re-entries, so 152/155 alert none
+#   of them. This is the other side of the ratio wall: it costs the occasional RAM 0x73b3
+#   (12-02) but blocks post-drain falling knives. Keep the 5x clause; do not loosen ratio or
+#   top_maker on 152/155.
+#   RH backtests: 3 (5 today).
