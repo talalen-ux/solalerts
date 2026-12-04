@@ -7106,3 +7106,6 @@ alert2:
 #   Learn: covered by the 07:06 daily ops (5/5 plain runners caught; the QI drain class was
 #     blocked by the ratio clause). candidates.py: [] - nothing to test.
 #   RH backtests: 2 (7 today).
+
+# 6H REVIEW 2026-12-04 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (151st review in a row). No changes.
