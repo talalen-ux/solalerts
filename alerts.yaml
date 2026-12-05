@@ -7206,3 +7206,19 @@ alert2:
 
 # 6H REVIEW 2026-12-05 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (156th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 141 (2026-12-05 18:48 UTC): health + baseline refresh, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=47, 2x+ 76.6%, 10x+ 12, ev +0.843 / ev_lcb +0.470 (ok). New catch: ANTS 0xd705
+#     at $18.7k, 20.8x (155 13.9x).
+#   155 72h n=35, 2x+ 82.9%, 10x+ 7, ev +0.715 / ev_lcb +0.323 (ok)
+#   Baselines (168h, ladder_3_10): 152 n=196 ev_lcb +0.274 PASS (from +0.155) | 155 n=117
+#     ev_lcb +0.240 PASS (from +0.142). Both are the highest baselines on record this month.
+#     154 336h n=1 FAIL (25th). 154 168h was run this time: n=0 (WATT has left the 7-day
+#     window).
+#   VOLUME vs QUALITY: 152 168h n has fallen 359 (12-02) -> 284 -> 248 -> 196, and sends are
+#     +1/+1 on each slot since 10:48 (sent_total 3187 / 4466). The plain template is
+#     launching less, and mostly at quiet hours. What does match is better than at any time
+#     this month (72h 2x+ 77-83%, 10x+ 26%/20%). Fewer, better alerts - not a filter fault.
+#   Parallel backtests went through this cycle (no 'one at a time' refusal).
+#   candidates.py: []. RH backtests: 6 (15 today).
