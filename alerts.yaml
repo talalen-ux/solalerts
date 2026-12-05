@@ -7150,3 +7150,6 @@ alert2:
 #     (+11). The 8h zero-send gap on 12-04 was a pause in the plain template, not a lasting
 #     shift. 154: 0 sends.
 #   candidates.py: [] - nothing to test. RH backtests: 2 (2 today).
+
+# 6H REVIEW 2026-12-05 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (154th review in a row). No changes.
