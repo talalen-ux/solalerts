@@ -7184,3 +7184,19 @@ alert2:
 #   reached above $15k, so lower launches still enter at $17-26k. No change; the c124
 #   finding (mc_min is a no-op) holds after the template drift.
 #   RH backtests: 5 (7 today).
+
+# STRATEGY AGENT CYCLE 140 (2026-12-05 10:48 UTC): health + 7th-cycle self-improvement, no
+#   deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=67, 2x+ 70.1%, 10x+ 12, ev +0.574 / ev_lcb +0.287 (ok - best 152 72h reading
+#     this month)
+#   155 72h n=44, 2x+ 84.1%, 10x+ 6, ev +0.375 / ev_lcb +0.239 (ok)
+#   Flow: only +1 send each on 152/155 since 02:48 (sent_total 3186 / 4465). The plain
+#     template is pausing overnight again (12-04 c138 pattern). n is falling (152 72h 108 ->
+#     67 since c135), but quality is rising. 154: 0 sends.
+#   SELF-IMPROVEMENT: 39 arms (29 live, 10 retired), max 4 tests. None has >= 8, so nothing
+#     retires. Calibration is still blocked (token_history needs approval). Unit tests 12/12
+#     green. No new columns. candidates.py: [] - the 155 neighbourhood is exhausted for now;
+#     new ideas must come from attribution (none open: the misses since c133 are data gaps,
+#     the ratio wall or drains, none of them fixable without loosening).
+#   RH backtests: 2 (9 today).
