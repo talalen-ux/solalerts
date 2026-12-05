@@ -7153,3 +7153,34 @@ alert2:
 
 # 6H REVIEW 2026-12-05 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (154th review in a row). No changes.
+
+# DAILY OPS 2026-12-05 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   154th review in a row). No Solana changes.
+# 2) Top-10 mooners (24h, buyers >= 100):
+#   - Hooked or other venue (none hooked with round_trip_back >= 0.85): Jesus 0x1cae 87.3x,
+#     ENQ 54.4x, QUILL 49.4x, MEET 49.1x, Jesus 0x3a17 44.6x, QEPE 32.7x, FSD 21.3x.
+#   - Plain v4 DRAINS (not alerted): Jesus 0x5c60 ($27.4k launch, peaked at $1.46M = 53.5x,
+#     now 0.06x - the QI drain profile flagged at c138 played out), Pois 0.05x, ANTS 0.21x
+#     (16 min old), SUZY 0.25x, QI 0xcb73 0.90x.
+#   - Plain v4 runners - 4 caught, 1 too new: MRV 0x053b 20.5x (152 15.0x at $21.1k, 155
+#     12.1x), MI 0x5ef7 20.2x (152 10.5x, 155 7.5x), WALV 16.6x (152 13.0x, 155 10.4x), Jeff
+#     0x552c 16.3x (152 9.3x, 155 8.6x; now 1.01x). QI 0x5f92 19.5x ($14.0k launch, 954
+#     buyers, 2.7h old) is not in the 24h lists yet. Other 152 catches: P=NIS 12.7x, PANIC
+#     11.0x.
+#   152 24h: n=16, 2x+ 75%, 10x+ 5, ladder ev +0.972 / ev_lcb +0.334 (small sample).
+#   155 24h: n=14, 2x+ 85.7%, 10x+ 2, ladder ev +0.655 / ev_lcb +0.148.
+# 3) Watchlist: Jesus x5 (hooked runners, plain drains, a 152 catch at 4.0x), QI (drain and
+#   runner), Jeff x2, Tesla x2 (+ Tesla Throne), P=NIS x2, MRV again, ENQ x2. New names:
+#   WALV, PANIC, P=NIS, QBTC, Tesla, Jeff, MEET, QUILL.
+# 4) EXPERIMENT - template drift: the plain template now launches at $14.0-15.5k (MRV $15.4k,
+#   MI $14.1k, QI $14.0k, WALV $15.5k, Jeff $14.0k), below the $15k mc floor of 152/155. Does
+#   the floor now delay entries? (2 backtests, same windows as the live runs):
+#     155 with mc > 12000 (72h): n=45, 2x+ 84.4% - identical entry blocks and entry caps to
+#       live 155 for every listed token (MRV at $26.1k, WALV at $24.6k).
+#     152 with mc > 12000 (24h): n=16 - token-for-token and block-for-block identical to live
+#       152.
+#   FINDING: the $15k floor is still not binding. The buyers clauses (>= 15 / >= 25) are only
+#   reached above $15k, so lower launches still enter at $17-26k. No change; the c124
+#   finding (mc_min is a no-op) holds after the template drift.
+#   RH backtests: 5 (7 today).
