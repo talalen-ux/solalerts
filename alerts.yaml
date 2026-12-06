@@ -7323,3 +7323,23 @@ alert2:
 
 # 6H REVIEW 2026-12-06 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (160th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 144 (2026-12-06 18:48 UTC): health + baseline refresh + 2 candidate
+#   tests, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=56, 2x+ 62.5%, 10x+ 13, ev +0.625 / ev_lcb +0.288 (ok)
+#   155 72h n=46, 2x+ 69.6%, 10x+ 7, ev +0.438 / ev_lcb +0.117 (ok). New 155 catch: ATTESTA
+#     at $26.5k, 10.9x.
+#   Baselines (168h, ladder_3_10): 152 n=192 ev_lcb +0.258 PASS (from +0.274) | 155 n=118
+#     ev_lcb +0.214 PASS (from +0.240) | 154 336h n=1 / 168h n=0 FAIL (26th).
+#   Candidates (two came off their 14-day cooldown from 11-22). Bar for 155: +0.214 +
+#     max(0.05, 10%) = +0.264.
+#     - plain_v4:pred:unique_symbol (symbol_reuse <= 3): 168h n=11 (< 30), cannot pass;
+#       stopped. Repeat-name law again: name reuse is the norm on RH, so the clause
+#       guts the stream.
+#     - plain_v4:pred:held_low (held_pct NULL or < 60): 168h n=116 of live 118, ladder ev
+#       +0.434 / ev_lcb +0.220 vs live +0.214. +0.006 is noise, far below the bar. Recent
+#       not run.
+#     Both recorded as tested (new 14-day cooldown); arms now 3 tests / 0 wins each.
+#     candidates.py: [] again.
+#   RH backtests: 8 (15 today).

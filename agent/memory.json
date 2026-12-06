@@ -93,8 +93,8 @@
    "wins": 0
   },
   "plain_v4:pred:held_low": {
-   "sum_delta": -0.0314,
-   "tests": 2,
+   "sum_delta": -0.0258,
+   "tests": 3,
    "wins": 0
   },
   "plain_v4:pred:low_tax": {
@@ -123,7 +123,7 @@
   },
   "plain_v4:pred:unique_symbol": {
    "sum_delta": -0.1978,
-   "tests": 2,
+   "tests": 3,
    "wins": 0
   },
   "plain_v4:ratio:down": {
@@ -525,10 +525,10 @@
   "152": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.2736,
+    "ev_lcb": 0.2576,
     "hours": 168.0,
-    "n": 196,
-    "source": "2026-12-05T18:48:15Z"
+    "n": 192,
+    "source": "2026-12-06T18:48:06Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
@@ -544,11 +544,11 @@
     "ev_lcb": -0.3315,
     "hours": 336.0,
     "n": 1,
-    "source": "2026-12-05T18:48:15Z"
+    "source": "2026-12-06T18:48:06Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 25,
+   "failures": 26,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -564,10 +564,10 @@
   "155": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.2405,
+    "ev_lcb": 0.214,
     "hours": 168.0,
-    "n": 117,
-    "source": "2026-12-05T18:48:15Z"
+    "n": 118,
+    "source": "2026-12-06T18:48:06Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
    "failures": 0,
@@ -892,10 +892,11 @@
   },
   "f46bf73dc835": {
    "arm": "plain_v4:pred:unique_symbol",
-   "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000 AND symbol_reuse <= 3",
-   "date": "2026-11-22T18:34:21Z",
-   "ev_lcb": 0.0978,
-   "n": 99,
+   "cond": "155 + symbol_reuse <= 3",
+   "date": "2026-12-06T18:48:25Z",
+   "ev_lcb": null,
+   "n": 11,
+   "note": "long n=11 < 30, cannot pass",
    "pass": false,
    "slot": "155"
   },
@@ -910,10 +911,11 @@
   },
   "f6eaaaefb2a8": {
    "arm": "plain_v4:pred:held_low",
-   "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000 AND (held_pct IS NULL OR held_pct < 60)",
-   "date": "2026-11-22T18:34:21Z",
-   "ev_lcb": 0.1223,
-   "n": 517,
+   "cond": "155 + (held_pct IS NULL OR held_pct < 60)",
+   "date": "2026-12-06T18:48:25Z",
+   "ev_lcb": 0.2196,
+   "n": 116,
+   "note": "near-identical to live (116 of 118); below bar",
    "pass": false,
    "slot": "155"
   },
@@ -927,6 +929,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-06T10:48:11Z",
+ "updated": "2026-12-06T18:48:25Z",
  "version": 1
 }
