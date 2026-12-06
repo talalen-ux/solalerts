@@ -7225,3 +7225,11 @@ alert2:
 
 # 6H REVIEW 2026-12-06 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (157th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 142 (2026-12-06 02:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=49, 2x+ 75.5%, 10x+ 12, ev +0.756 / ev_lcb +0.393 (ok)
+#   155 72h n=40, 2x+ 75.0%, 10x+ 6, ev +0.478 / ev_lcb +0.140 (ok)
+#   Flow since c141 (18:48): 152 +8 (3187 -> 3195), 155 +8 (4466 -> 4474) - evening activity
+#     came back. 154: 0 sends.
+#   candidates.py: [] - nothing to test. RH backtests: 2 (2 today).
