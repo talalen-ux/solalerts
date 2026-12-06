@@ -7236,3 +7236,76 @@ alert2:
 
 # 6H REVIEW 2026-12-06 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (158th review in a row). No changes.
+
+# DAILY OPS 2026-12-06 (07:06 UTC) + WEEKLY LAW REVIEW:
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   158th review in a row). No Solana changes.
+# 2) Top-10 mooners (24h, buyers >= 100):
+#   - ARTIFACT-SIZE readings from micro launches: CHONK 14,776x ($1.3k launch, ATH $18.8M),
+#     CLAUS 8,087x (now 1.10x), P=NIS 0x0e11 2,791x (plain, now 0.91x), SS 1,100x. Honesty
+#     rule 2: these are wash or measurement artefacts on $1.3-1.9k micro launches, not
+#     targets. None of them was alerted.
+#   - Hooked or other venue (none hooked with round_trip_back >= 0.85): QBTC 0x6df6 41x
+#     (now at mc ~0 - fully rugged), XMAS 0x51bd 34x, LEAVING 32x, QCLAUS 29x.
+#   - Plain DRAINS (not alerted): TEST ($72k launch -> 0.02x), Blep ($110k -> 0.01x),
+#     Satoshi 0.21x, WARREN 0x287b 0.21x, 988 0.20x.
+#   - Plain runners, 3 of 3 CAUGHT: ANTS 0xd705 30.2x (152 20.8x at $18.7k, 155 13.9x; now
+#     back to 1.02x), MEMESTONK 0x5e7a 19.8x (152 15.3x at $17.4k, 155 12.1x), Pinu 0x2222
+#     11.9x (152 9.4x at $15.7k, 155 8.3x; 0.75h old).
+#   152 24h: n=16, 2x+ 50%, 10x+ 2, ladder ev +0.111 / ev_lcb -0.304 (a weak day: 5
+#     MEMESTONK copies, 3 Pinu copies, PANIC x2 mostly under 4x).
+#   155 24h: n=13, 2x+ 46%, 10x+ 2, ladder ev +0.197 / ev_lcb -0.286.
+# 3) Watchlist: MEMESTONK x6 (1 runner, 5 copies under 4x), Pinu x4, PANIC x2, P=NIS (plain
+#   copies + a micro-launch artefact), WARREN (another drain), TEXEL, MRV, XMAS (hooked
+#   again). New names: MEMESTONK, Pinu, CHONK, CLAUS, QCLAUS, LEAVING, TOLY.
+# 4) EXPERIMENT - 7th measurement of the 152 $45-100k band law (1 backtest, 168h):
+#   band slice: n=10, 2x+ 30%, 3x+ 20%, 0 at 10x+, post-ATH 20%; ladder_3_10 ev -0.423 /
+#     ev_lcb -0.582 (scalp_2 -0.294). 152's whole 168h (c141): n=196, ev_lcb +0.274.
+#   FINDING: the band is back to negative (11-29: +0.143, equal to the rest) and still has
+#   no 10x token (7 of 7 measurements). It is 10 of 196 entries (5%). The held cap
+#   (152 mc < 45000) would drop it. The gain is small in size but positive in sign this
+#   week. The cap stays held for the user; status changes from "immaterial" to "small
+#   positive, user's call".
+#   RH backtests: 3 (5 today).
+# 5) WEEKLY LAW REVIEW (11-30..12-06):
+#   HELD:
+#     - Round-trip law: ANTS 30x -> 1.02x, JH-Hearing, ZCAT, Jeff, VYTH 0xaad4, MEME, HEDGE
+#       0xb93a, SONP 0x1193 all back to ~1x within a day. The ladder is the exit that pays.
+#     - Hooked sell-test law: 0 exceptions in 7 days. Every big hooked mover (SICLA, FI,
+#       JIMMY, SI, XMAS, QEPE, FSD, QINX, OPCAT, ENQ, QUILL, MEET, the Jesus copies) read
+#       round_trip_back < 0.6 or NULL.
+#     - Repeat-name law: not a gate (Jesus x5, MEMESTONK x6, QI drains + a QI runner,
+#       WARREN caught + drain + data gap).
+#     - Regime law: no market dip this week. Quality rose on both slots together.
+#     - Ratio-5 law: costs the occasional runner (RAM 0x73b3, 12-02) and blocks post-drain
+#       falling knives (QI, 12-04). Net keep.
+#   CHANGED:
+#     - Exit style: now SLOT-dependent, not only regime-dependent (12-03). 152 favours the
+#       3x/10x ladder over 7d and 30d; 155 favours the ladder over 7d and the 2x scalp over
+#       30d.
+#     - Volume vs quality: 152 7-day n 413 (c129) -> 196 (c141); baselines 152 +0.104 ->
+#       +0.274 and 155 +0.035 -> +0.240. Fewer, better alerts.
+#     - 152 $45-100k band: positive on 11-29, negative again this week (n=10, -0.42).
+#   NEW:
+#     - Launch-template drift: the plain ETH template now launches at $14.0-15.5k (from
+#       $16.4-17.6k) and pauses for 8-16h at a time (12-04, 12-05). The $15k mc floor is
+#       still not binding (12-05: mc > 12000 identical on 152 and 155).
+#     - WETH hooked template (12-02): $17-21k launches, 1,000-1,850 buyers, round_trip_back
+#       < 0.6. On 12-04 it took over the $17-19k launch flow for 8h. Unsellable.
+#     - $27-32k plain DRAIN class (QI x4, Jesus 0x5c60, Pois; 12-04/05): peaks $0.5-1.5M,
+#       drains to ~$1.5k, and reaches the band only after its peak. 152/155 block it (ratio
+#       and top_maker clauses).
+#     - Data-gap class (12-02): sub-$5k fast launches (WARREN 83x, BENI 440x) have no
+#       priced snapshot. No condition can catch them.
+#     - Mooner-list artefacts: 1,000-14,000x readings from $1.3-1.9k micro launches
+#       (12-06). Never a target.
+#   BROKE: nothing.
+#   PROCESS: no worker outages; every scheduled run executed. Workflow was not used in
+#     unattended runs (PLAYBOOK rule), despite the standing ultracode reminder. The 720h
+#     non-inferiority rule (12-01) was added to the PLAYBOOK. Two no-op arms retired
+#     (c133). No log corrections were needed.
+#   UNTESTED: all Solana laws (connector refused since 11-17; 158 reviews skipped).
+#   OPEN FOR USER: defirobot re-auth (claude.ai connector settings); 154 keep or pause (25
+#     baseline fails, 0 alerts in 7 days, 1 in 14); token_history pre-approval (calibration
+#     blocked); 152 mc < 45k cap (small positive this week, user's call).
+#   Next weekly law review due 2026-12-13.

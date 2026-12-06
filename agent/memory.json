@@ -512,7 +512,8 @@
   "[2026-12-03] 12-03 daily: 152 over 720h (n=2,579): ladder_3_10 ev_lcb +0.139 > ladder_2_5_20 +0.084 > scalp_2 +0.049. The exit-style flip is slot-dependent: 152 favours the 3x/10x ladder over both 7d and 30d; 155's month favours the 2x scalp (12-01).",
   "[2026-12-04] 12-04 daily: new $27k-launch drain class (QI x4, ATH $0.7-1.4M, now 0.06x) enters the $15-100k band only post-ATH on the way down. Without the ratio/top clauses 3 of 4 matches are post-ATH. The 5x buy/sell and top_maker caps block these falling knives - a reason not to loosen them.",
   "[2026-12-04] 12-04 c138: template shift - 0 sends on 152/155 for 8h (backtest agrees: 0 matches of 929 snapshots). The $17-19k launch flow (QEPE, FSD, QINX, OPCAT) is now hooked with rtb < 0.6/NULL (the 12-02 WETH hooked template). Plain v4 has only micro-farm and drains. Expect 152/155 to be near-silent while it lasts; that is not a filter fault.",
-  "[2026-12-05] 12-05 daily: the plain template drifted down to $14-15.5k launches, but mc > 12000 is still a no-op on both 152 (24h, token-for-token identical) and 155 (72h, identical entry blocks). The buyers clause binds above $15k. Do not retest mc_min unless launches drop below ~$10k."
+  "[2026-12-05] 12-05 daily: the plain template drifted down to $14-15.5k launches, but mc > 12000 is still a no-op on both 152 (24h, token-for-token identical) and 155 (72h, identical entry blocks). The buyers clause binds above $15k. Do not retest mc_min unless launches drop below ~$10k.",
+  "[2026-12-06] 12-06 weekly: 152 $45-100k band negative again (n=10/week, ladder -0.42, 0 10x in 7 of 7 measurements). Cap45 is now a small positive, still user-held. New classes this week: WETH hooked template (unsellable), $27-32k plain drain class (blocked by ratio/top), sub-$5k data gap, micro-launch artefacts (1,000x+ readings)."
  ],
  "held": [
   "f442cb1e1265",
@@ -926,6 +927,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-06T02:47:56Z",
+ "updated": "2026-12-06T07:07:15Z",
  "version": 1
 }
