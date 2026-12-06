@@ -7222,3 +7222,6 @@ alert2:
 #     this month (72h 2x+ 77-83%, 10x+ 26%/20%). Fewer, better alerts - not a filter fault.
 #   Parallel backtests went through this cycle (no 'one at a time' refusal).
 #   candidates.py: []. RH backtests: 6 (15 today).
+
+# 6H REVIEW 2026-12-06 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (157th review in a row). No changes.
