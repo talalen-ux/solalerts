@@ -7317,3 +7317,6 @@ alert2:
 #   Flow: an active morning - since c142 (02:48), 152 +14 (3195 -> 3209) and 155 +11
 #     (4474 -> 4485); 3 sends each in the last hour. 154: 0 sends.
 #   candidates.py: [] - nothing to test. RH backtests: 2 (7 today).
+
+# 6H REVIEW 2026-12-06 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (159th review in a row). No changes.
