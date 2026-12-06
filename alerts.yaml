@@ -7309,3 +7309,11 @@ alert2:
 #     baseline fails, 0 alerts in 7 days, 1 in 14); token_history pre-approval (calibration
 #     blocked); 152 mc < 45k cap (small positive this week, user's call).
 #   Next weekly law review due 2026-12-13.
+
+# STRATEGY AGENT CYCLE 143 (2026-12-06 10:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=56, 2x+ 71.4%, 10x+ 13, ev +0.711 / ev_lcb +0.375 (ok)
+#   155 72h n=48, 2x+ 72.9%, 10x+ 7, ev +0.442 / ev_lcb +0.132 (ok)
+#   Flow: an active morning - since c142 (02:48), 152 +14 (3195 -> 3209) and 155 +11
+#     (4474 -> 4485); 3 sends each in the last hour. 154: 0 sends.
+#   candidates.py: [] - nothing to test. RH backtests: 2 (7 today).
