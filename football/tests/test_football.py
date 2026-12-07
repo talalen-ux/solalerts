@@ -348,3 +348,33 @@ def test_style_indices_and_offsets():
     adj = {l.code: l.prob for l in candidate_legs(preds[:1], codes=["U3.5", "O1.5"], min_leg_prob=0, max_leg_prob=1,
                                                   offsets={"U3.5": -0.03})}
     assert adj["U3.5"] == pytest.approx(base["U3.5"] - 0.03) and adj["O1.5"] == pytest.approx(base["O1.5"])
+
+
+def test_datagaffer_odds_attach_and_value(monkeypatch):
+    from football import datagaffer, weekend
+    preds = _preds()
+    for p in preds:
+        p.match.league = "EPL"
+    p0 = preds[0]
+    feed = [{"league_id": 39, "league": {"id": 39}, "date": p0.match.date.isoformat() + "T15:00:00+00:00",
+             "home": {"name": p0.match.home}, "away": {"name": p0.match.away},
+             "book_odds": {"home_win": round(1.12 / p0.probs["H"], 2), "draw": round(0.95 / p0.probs["D"], 2),
+                           "away_win": round(0.95 / p0.probs["A"], 2),
+                           "over_2_5": 1.9, "under_2_5": 1.9, "fh_draw": 2.2, "home_o1_5": 0}},
+            {"league_id": 9999, "date": "2028-01-01T00:00:00+00:00", "home": {"name": "X"}, "away": {"name": "Y"},
+             "book_odds": {"home_win": 2.0}}]
+    monkeypatch.setattr(datagaffer, "_get", lambda name: feed if name == "fixtures.json" else [])
+    fx = datagaffer.fixtures()
+    assert len(fx) == 1 and set(fx[0]["odds"]) == {"H", "D", "A", "O2.5", "U2.5"}     # unknown keys and zero prices dropped
+    assert datagaffer.attach_odds(preds) == 1 and p0.odds["D"] > 1
+    rows, tiers = weekend.value_bets(preds)
+    assert rows and all(weekend.VALUE_MIN_EDGE <= r["edge"] <= weekend.VALUE_MAX_EDGE for r in rows)
+    assert rows[0]["code"] == "H" and rows[0]["model_prob"] > rows[0]["prob"]      # blended toward the market
+    assert len({r["match_id"] for r in rows}) == len(rows) and tiers == []          # one match with odds: no slip
+
+
+def test_datagaffer_survives_missing_feed(monkeypatch):
+    from football import datagaffer
+    monkeypatch.setattr(datagaffer, "_get", lambda name: None)
+    assert datagaffer.fixtures() == [] and datagaffer.attach_odds(_preds()) == 0
+    assert datagaffer.team_indices({"EPL": {"Team A"}}) == {}
