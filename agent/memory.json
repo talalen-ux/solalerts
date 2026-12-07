@@ -54,13 +54,14 @@
    "wins": 0
   },
   "plain_v4:buyers:up": {
-   "sum_delta": 0.031,
-   "tests": 2,
+   "sum_delta": -0.0996,
+   "tests": 3,
    "wins": 0
   },
   "plain_v4:mc_max:down": {
-   "sum_delta": -0.0853,
-   "tests": 2,
+   "note": "c145 win reverted: 720h rule rejected",
+   "sum_delta": 0.0337,
+   "tests": 3,
    "wins": 0
   },
   "plain_v4:mc_max:up": {
@@ -437,6 +438,12 @@
    "passed": 1,
    "run": "runs/2026-11-30-18.json",
    "tested": 1
+  },
+  {
+   "at": "2026-12-07T02:48:32Z",
+   "passed": 1,
+   "run": "runs/2026-12-07-02.json",
+   "tested": 2
   }
  ],
  "facts": [
@@ -513,7 +520,8 @@
   "[2026-12-04] 12-04 daily: new $27k-launch drain class (QI x4, ATH $0.7-1.4M, now 0.06x) enters the $15-100k band only post-ATH on the way down. Without the ratio/top clauses 3 of 4 matches are post-ATH. The 5x buy/sell and top_maker caps block these falling knives - a reason not to loosen them.",
   "[2026-12-04] 12-04 c138: template shift - 0 sends on 152/155 for 8h (backtest agrees: 0 matches of 929 snapshots). The $17-19k launch flow (QEPE, FSD, QINX, OPCAT) is now hooked with rtb < 0.6/NULL (the 12-02 WETH hooked template). Plain v4 has only micro-farm and drains. Expect 152/155 to be near-silent while it lasts; that is not a filter fault.",
   "[2026-12-05] 12-05 daily: the plain template drifted down to $14-15.5k launches, but mc > 12000 is still a no-op on both 152 (24h, token-for-token identical) and 155 (72h, identical entry blocks). The buyers clause binds above $15k. Do not retest mc_min unless launches drop below ~$10k.",
-  "[2026-12-06] 12-06 weekly: 152 $45-100k band negative again (n=10/week, ladder -0.42, 0 10x in 7 of 7 measurements). Cap45 is now a small positive, still user-held. New classes this week: WETH hooked template (unsellable), $27-32k plain drain class (blocked by ratio/top), sub-$5k data gap, micro-launch artefacts (1,000x+ readings)."
+  "[2026-12-06] 12-06 weekly: 152 $45-100k band negative again (n=10/week, ladder -0.42, 0 10x in 7 of 7 measurements). Cap45 is now a small positive, still user-held. New classes this week: WETH hooked template (unsellable), $27-32k plain drain class (blocked by ratio/top), sub-$5k data gap, micro-launch artefacts (1,000x+ readings).",
+  "[2026-12-07] 12-07 c145: 155 mc<30k got DEPLOY ADVICE on 7d (ev_lcb +0.333 vs live +0.232, n=60) but FAILED the 720h rule (ladder lcb -0.166 vs live -0.080). Over 30 days the $30-45k slice of 155 carries 54 of its 141 10x runners. Not deployed. Second time the 720h rule has caught a 7-day regime edge (first: 12-01 top<30&ratio>4)."
  ],
  "held": [
   "f442cb1e1265",
@@ -604,9 +612,9 @@
   "08f1f119603b": {
    "arm": "plain_v4:buyers:up",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 35 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "date": "2026-11-22T18:49:08Z",
-   "ev_lcb": 0.2094,
-   "n": 181,
+   "date": "2026-12-07T02:48:32Z",
+   "ev_lcb": 0.0834,
+   "n": 19,
    "pass": false,
    "slot": "155"
   },
@@ -695,9 +703,10 @@
   "58cec9b88e6e": {
    "arm": "plain_v4:mc_max:down",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 30000",
-   "date": "2026-11-22T18:49:08Z",
-   "ev_lcb": 0.1383,
-   "n": 365,
+   "date": "2026-12-07T02:48:51Z",
+   "ev_lcb": 0.333,
+   "n": 60,
+   "note": "DEPLOY ADVICE on 168h (+0.333 vs +0.232) but REJECTED by the 720h rule: ladder lcb -0.166 vs live -0.080 (-0.086)",
    "pass": false,
    "slot": "155"
   },
@@ -929,6 +938,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-06T18:48:25Z",
+ "updated": "2026-12-07T02:49:04Z",
  "version": 1
 }

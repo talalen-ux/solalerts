@@ -1,0 +1,193 @@
+{
+ "long_hours": 168,
+ "results": [
+  {
+   "id": "c2-58cec9",
+   "slot": "155",
+   "family": "plain_v4",
+   "arm": "plain_v4:mc_max:down",
+   "params": {
+    "buyers": 25,
+    "mc_max": 30000,
+    "mc_min": 15000,
+    "ratio": 5,
+    "top": 40
+   },
+   "preds": [],
+   "hash": "58cec9b88e6e",
+   "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 30000",
+   "long_hours": 168,
+   "recent_hours": 72,
+   "long": {
+    "window_hours": 168,
+    "matched": 60,
+    "scored": 60,
+    "reached": [
+     {
+      "at_least_x": 100,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 50,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 20,
+      "tokens": 2
+     },
+     {
+      "at_least_x": 10,
+      "tokens": 11
+     },
+     {
+      "at_least_x": 5,
+      "tokens": 28
+     },
+     {
+      "at_least_x": 3,
+      "tokens": 41
+     },
+     {
+      "at_least_x": 2,
+      "tokens": 48
+     }
+    ],
+    "post_ath": {
+     "tokens": 2
+    }
+   },
+   "recent": {
+    "window_hours": 72,
+    "matched": 34,
+    "scored": 34,
+    "reached": [
+     {
+      "at_least_x": 100,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 50,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 20,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 10,
+      "tokens": 5
+     },
+     {
+      "at_least_x": 5,
+      "tokens": 15
+     },
+     {
+      "at_least_x": 3,
+      "tokens": 23
+     },
+     {
+      "at_least_x": 2,
+      "tokens": 25
+     }
+    ],
+    "post_ath": {
+     "tokens": 1
+    }
+   }
+  },
+  {
+   "id": "c1-08f1f1",
+   "slot": "155",
+   "family": "plain_v4",
+   "arm": "plain_v4:buyers:up",
+   "params": {
+    "buyers": 35,
+    "mc_max": 45000,
+    "mc_min": 15000,
+    "ratio": 5,
+    "top": 40
+   },
+   "preds": [],
+   "hash": "08f1f119603b",
+   "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 35 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
+   "long_hours": 168,
+   "recent_hours": 72,
+   "long": {
+    "window_hours": 168,
+    "matched": 19,
+    "scored": 19,
+    "reached": [
+     {
+      "at_least_x": 100,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 50,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 20,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 10,
+      "tokens": 1
+     },
+     {
+      "at_least_x": 5,
+      "tokens": 7
+     },
+     {
+      "at_least_x": 3,
+      "tokens": 11
+     },
+     {
+      "at_least_x": 2,
+      "tokens": 15
+     }
+    ],
+    "post_ath": {
+     "tokens": 1
+    }
+   },
+   "recent": {
+    "window_hours": 72,
+    "matched": 0,
+    "scored": 0,
+    "reached": [
+     {
+      "at_least_x": 100,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 50,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 20,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 10,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 5,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 3,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 2,
+      "tokens": 0
+     }
+    ],
+    "post_ath": {
+     "tokens": 0
+    }
+   }
+  }
+ ]
+}

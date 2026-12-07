@@ -7346,3 +7346,28 @@ alert2:
 
 # 6H REVIEW 2026-12-07 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (161st review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 145 (2026-12-07 02:48 UTC): health + 2 candidate tests; DEPLOY ADVICE
+#   REJECTED by the 720h rule. No deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=49, 2x+ 61.2%, 10x+ 11, ev +0.580 / ev_lcb +0.228 (ok)
+#   155 72h n=39, 2x+ 69.2%, 10x+ 5, ev +0.442 / ev_lcb +0.116 (ok)
+#   154: 0 sends.
+#   Candidates (two more came off their 14-day cooldown):
+#     - plain_v4:buyers:up (155 with buyers >= 35): 168h n=19 (< 30) - cannot pass.
+#     - plain_v4:mc_max:down (155 with mc < 30000):
+#         168h n=60, 2x+ 80%, 10x+ 11, ladder ev +0.635 / ev_lcb +0.333 vs live 155 same window
+#           n=117 +0.445 / +0.232 (delta +0.101)
+#         72h n=34, 2x+ 73.5%, 10x+ 5
+#         ledger eval: PASS, delta +0.119 vs the stored champion -> DEPLOY ADVICE.
+#       PLAYBOOK 720h non-inferiority check (2 backtests):
+#         candidate 720h n=1,242, 10x+ 87: ladder_3_10 -0.112 / -0.166 (scalp_2 +0.172 / +0.144)
+#         live 155 720h n=1,813, 10x+ 141: ladder_3_10 -0.033 / -0.080 (scalp_2 +0.140 / +0.117)
+#       RESULT: the candidate is WORSE over 30 days on the ladder lower bound by 0.086 (the rule
+#       allows -0.01). The $30-45k slice that it cuts held 54 of live 155's 141 10x runners
+#       this month; this week it held almost none. That is a 7-day regime edge, not a durable
+#       improvement. NOT DEPLOYED.
+#       This is the second time the 720h rule has stopped a 7-day edge (12-01: top<30 &
+#       ratio>4). Recorded as tested/pass=false with a 14-day cooldown; the arm's eval win
+#       was reverted.
+#   RH backtests: 8 (8 today).
