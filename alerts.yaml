@@ -7430,3 +7430,21 @@ alert2:
 
 # 6H REVIEW 2026-12-07 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (164th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 147 (2026-12-07 18:50 UTC; scheduled 18:47): health + baseline refresh
+#   + 7th-cycle self-improvement, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=57, 2x+ 56.1%, 10x+ 12, ev +0.472 / ev_lcb +0.151 (ok). New catch: PQSB at $24.1k,
+#     19.0x.
+#   155 72h n=42, 2x+ 61.9%, 10x+ 5, ev +0.305 / ev_lcb -0.001 (ok - mean positive)
+#   Baselines (168h, ladder_3_10): 152 n=179 ev_lcb +0.281 PASS (from +0.258) | 155 n=112
+#     ev_lcb +0.251 PASS (from +0.214) | 154 336h n=1 / 168h n=0 FAIL (27th).
+#   SELF-IMPROVEMENT: 39 arms (29 live), max 4 tests; none has >= 8, so nothing retires by the
+#     0-win rule. This week: 9 candidates tested (c133 ratio:up, c144 unique_symbol/held_low,
+#     c145 buyers:up/mc_max:down, c146 three 154 loosenings + no_sweep), 0 deployed. One got
+#     DEPLOY ADVICE (155 mc<30k) and was stopped by the 720h rule. Calibration is still blocked
+#     (token_history pre-approval). Unit tests 12/12 green. No new columns.
+#   Process lesson kept: the 720h non-inferiority rule has now stopped two 7-day edges (12-01,
+#     12-07). Both were cuts to 155 that removed $30-45k or 4x-ratio entries; both lost over
+#     30 days because those slices carry a share of the month's 10x runners.
+#   candidates.py: []. RH backtests: 6 (23 today).
