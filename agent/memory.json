@@ -2,7 +2,7 @@
  "arms": {
   "hooked_verified:buyers:down": {
    "sum_delta": 0.0754,
-   "tests": 1,
+   "tests": 2,
    "wins": 0
   },
   "hooked_verified:mc_max:down": {
@@ -40,12 +40,12 @@
   },
   "hooked_verified:rtb:down": {
    "sum_delta": -0.0615,
-   "tests": 1,
+   "tests": 2,
    "wins": 0
   },
   "hooked_verified:top:up": {
    "sum_delta": 0.0754,
-   "tests": 2,
+   "tests": 3,
    "wins": 0
   },
   "plain_v4:buyers:down": {
@@ -106,8 +106,8 @@
    "wins": 0
   },
   "plain_v4:pred:no_sweep": {
-   "sum_delta": 0.0023,
-   "tests": 2,
+   "sum_delta": 0.0391,
+   "tests": 3,
    "wins": 0
   },
   "plain_v4:pred:no_untracked": {
@@ -649,10 +649,10 @@
   },
   "403c89527132": {
    "arm": "hooked_verified:buyers:down",
-   "cond": "154 with buyers >= 5 (long 336h n=8, identical to live; stopped: n < 30)",
-   "date": "2026-11-23T02:49:01Z",
+   "date": "2026-12-07T10:48:39Z",
    "ev_lcb": null,
-   "n": 8,
+   "n": 1,
+   "note": "c146: union of all three 154 loosenings = n=1 on 336h; cannot pass",
    "pass": false,
    "slot": "154"
   },
@@ -676,10 +676,10 @@
   },
   "4b5d7fa7f02f": {
    "arm": "hooked_verified:top:up",
-   "cond": "NOT RUN (c104): 154's whole 336h stream is n=8 and buyers>=5 was identical; this small loosening cannot reach n>=30",
-   "date": "2026-11-23T10:48:07Z",
+   "date": "2026-12-07T10:48:39Z",
    "ev_lcb": null,
-   "n": null,
+   "n": 1,
+   "note": "c146: union of all three 154 loosenings = n=1 on 336h; cannot pass",
    "pass": false,
    "slot": "154"
   },
@@ -731,10 +731,10 @@
   },
   "7575a953d1a3": {
    "arm": "hooked_verified:rtb:down",
-   "cond": "NOT RUN (c104): 154's whole 336h stream is n=8 and buyers>=5 was identical; this small loosening cannot reach n>=30",
-   "date": "2026-11-23T10:48:07Z",
+   "date": "2026-12-07T10:48:39Z",
    "ev_lcb": null,
-   "n": null,
+   "n": 1,
+   "note": "c146: union of all three 154 loosenings = n=1 on 336h; cannot pass",
    "pass": false,
    "slot": "154"
   },
@@ -932,13 +932,14 @@
   "f97d7c38fc16": {
    "arm": "plain_v4:pred:no_sweep",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000 AND (swept_pct IS NULL OR swept_pct < 15)",
-   "date": "2026-11-23T02:49:01Z",
-   "ev_lcb": 0.1311,
-   "n": 507,
+   "date": "2026-12-07T10:48:39Z",
+   "ev_lcb": 0.2508,
+   "n": 118,
+   "note": "c146: n=118 = live 155 count; below the +0.264 bar",
    "pass": false,
    "slot": "155"
   }
  },
- "updated": "2026-12-07T07:07:11Z",
+ "updated": "2026-12-07T10:48:39Z",
  "version": 1
 }

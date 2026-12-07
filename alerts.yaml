@@ -7407,3 +7407,20 @@ alert2:
 #   below the +0.05 auto-deploy margin and stays the user's call; the data now SUPPORTS
 #   adding it (small, durable gain).
 #   RH backtests: 5 (13 today; one parallel call refused 'one at a time' and re-run).
+
+# STRATEGY AGENT CYCLE 146 (2026-12-07 10:48 UTC): health + 4 candidate checks, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=55, 2x+ 54.5%, 10x+ 11, ev +0.422 / ev_lcb +0.103 (ok)
+#   155 72h n=42, 2x+ 61.9%, 10x+ 5, ev +0.305 / ev_lcb -0.001 (ok - mean positive; softest
+#     155 72h this week, after the MEME/AMC/PQC-Panic copy wave)
+#   154: 0 sends.
+#   Candidates (four came off cooldown):
+#     - 154 hooked_verified:buyers:down / rtb:down (0.85) / top:up (70): one probe with ALL
+#       three loosenings combined, 336h, n=1 (WATT). Each candidate is a subset of it, so none
+#       can reach n >= 30. All three recorded as tested. The 11-06 rule still holds: 154 is
+#       gated by round_trip_back coverage, and the hooked runners read rtb < 0.6 (sell-test
+#       law).
+#     - 155 plain_v4:pred:no_sweep (swept_pct NULL or < 15): 168h n=118 (the same count as live
+#       155), ladder ev +0.469 / ev_lcb +0.251 vs the +0.264 bar (c144 champion +0.214). Below
+#       the bar; recent not run.
+#   candidates.py: []. RH backtests: 4 (17 today).
