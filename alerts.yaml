@@ -7374,3 +7374,36 @@ alert2:
 
 # 6H REVIEW 2026-12-07 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (162nd review in a row). No changes.
+
+# DAILY OPS 2026-12-07 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   162nd review in a row). No Solana changes.
+# 2) Top-10 mooners (24h, buyers >= 100):
+#   - Artefact/wash: Pinu 0x1363 2,755x ($4.0k launch, ATH $11.1M, now 0.36x).
+#   - Plain DRAINS (a MEME cluster: 5 MEME contracts in ~3h): MEME 0x3aec 185x ($13.2k ->
+#     0.11x), MEME 0x0d4e ($74k launch -> 0.02x), GEODE 88x -> 0.25x, AURH 27x -> 0.11x - not
+#     alerted. MEME 0x0c45 207x ($4.7k launch, ATH $978k, now 0.31x) WAS caught by 152 at
+#     $26.2k (37.3x before the drain). A drain that 152 entered before the peak: the ladder
+#     pays only if the 3x/10x fills happen before the pool is pulled.
+#   - Hooked or pons (none hooked with rtb >= 0.85): MEMESTONK 0xbea7 63.8x, mihao 53.4x,
+#     MEME 0x1282 28.7x.
+#   - Plain runners: BITCOINER 31.3x (152 25.8x at $17.5k, 155 23.7x; now 1.03x), ATTESTA
+#     20.7x (152 13.9x, 155 10.9x), QUILL 0x91e7 18.0x (152 9.8x, 155 8.9x; now 1.01x), TEXEL
+#     0x77cb 17.8x (152 13.9x, 155 11.5x) - CAUGHT. TEXEL 0x329b 23.7x ($13.9k launch, 809
+#     buyers, at its ATH) - MISSED: it has no priced snapshot at all in 30h (not even buyers
+#     >= 5), so it is a DATA GAP. The 12-02 data-gap class is not only sub-$5k launches; a
+#     template-level launch can be missing too.
+#   152 24h: n=24, 2x+ 45.8%, 10x+ 5, ladder ev +0.376 / ev_lcb -0.070.
+#   155 24h: n=17, 2x+ 58.8%, 10x+ 3, ladder ev +0.430 / ev_lcb -0.065.
+# 3) Watchlist: MEME x6 (5 drains + 1 hooked runner), TEXEL x6 (2 runners, 1 data gap,
+#   copies), AMC x3, PQC-Panic x2, MEMESTONK (hooked runner + plain), Pinu (artefact), QUILL
+#   (plain + hooked). New names: BITCOINER, GEODE, AURH, mihao, ber, Zhdun, Bunny.
+# 4) EXPERIMENT - 30-day check of the user-held 152 cap (mc < 45000), 2 backtests, same window:
+#     152 with the cap  720h n=2,057, 10x+ 278: ladder_3_10 +0.208 / +0.156 (scalp_2 +0.039)
+#     live 152          720h n=2,165, 10x+ 281: ladder_3_10 +0.186 / +0.136 (scalp_2 +0.029)
+#   FINDING: over 30 days the cap is non-inferior and slightly better on every exit (+0.020
+#   on the ladder lower bound). It drops 108 entries (5%) and only 3 of 281 10x runners.
+#   It agrees with the 7-day band measurements (no 10x in 7 of 7, negative this week). It is
+#   below the +0.05 auto-deploy margin and stays the user's call; the data now SUPPORTS
+#   adding it (small, durable gain).
+#   RH backtests: 5 (13 today; one parallel call refused 'one at a time' and re-run).
