@@ -7343,3 +7343,6 @@ alert2:
 #     Both recorded as tested (new 14-day cooldown); arms now 3 tests / 0 wins each.
 #     candidates.py: [] again.
 #   RH backtests: 8 (15 today).
+
+# 6H REVIEW 2026-12-07 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (161st review in a row). No changes.
