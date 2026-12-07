@@ -168,7 +168,7 @@ def top_picks(preds, team_players, min_prob=PICK_MIN_PROB, limit=PICK_LIMIT):
                 continue
             team, opp = (m.home, m.away) if code in ("H", "1X") else (m.away, m.home)
             tp = team_players.get(team) or {}
-            leg = leg_json(Leg(p, (code,), prob, prob))
+            leg = leg_json(Leg(p, (code,), prob, prob, p.odds.get(code)))
             out.append({**leg, "id": f"{m.league}|{m.date}|{m.home}|{m.away}|{code}",
                         "match_id": f"{m.league}|{m.date}|{m.home}|{m.away}", "team": team, "opponent": opp,
                         "is_home": code in ("H", "1X"), "time": m.time,
@@ -176,6 +176,47 @@ def top_picks(preds, team_players, min_prob=PICK_MIN_PROB, limit=PICK_LIMIT):
                         "stars": tp.get("stars", [])[:1], "missed_last": tp.get("missed_last", [])[:2]})
         return sorted(out, key=lambda r: -r["prob"])[:limit]
     return {"wins": rows(("H", "A"), 1.0), "safe": rows(("1X", "X2"), WILDCARD_MAX_LEG)}
+
+
+VALUE_CODES = ["H", "A", "D", "1X", "X2", "O1.5", "O2.5", "U2.5", "O3.5", "U3.5", "BTTS_Y", "BTTS_N", "HO1.5", "AO1.5"]
+VALUE_MODEL_WEIGHT = 0.5    # half model, half the bookmaker's own (de-margined) probability
+VALUE_MIN_EDGE, VALUE_MAX_EDGE = 0.03, 0.15   # bigger "edges" are almost always model error
+
+
+def value_bets(preds, limit=PICK_LIMIT):
+    """Selections where the bookmaker pays more than our blended probability says is fair.
+
+    Only matches with bookmaker odds (the next three days). The probability is a 50/50 blend of
+    the model and the market with its margin removed, so an edge needs the model to disagree
+    with the price by twice the amount shown.
+    """
+    with_odds = [p for p in preds if p.odds]
+    legs = capped(candidate_legs(with_odds, codes=VALUE_CODES, min_leg_prob=0.30, max_leg_prob=0.95,
+                                 model_weight=VALUE_MODEL_WEIGHT, require_odds=True, min_edge=VALUE_MIN_EDGE,
+                                 offsets=TOTALS_OFFSETS))
+    legs = [l for l in legs if l.edge <= VALUE_MAX_EDGE]
+    best = {}
+    for l in legs:                       # one selection per match: the largest edge
+        k = id(l.pred)
+        if k not in best or l.edge > best[k].edge:
+            best[k] = l
+    ranked = sorted(best.values(), key=lambda l: -l.edge)[:limit]
+    rows = []
+    for l in ranked:
+        m = l.pred.match
+        rows.append({**leg_json(l), "id": f"{m.league}|{m.date}|{m.home}|{m.away}|{l.code}",
+                     "match_id": f"{m.league}|{m.date}|{m.home}|{m.away}", "time": m.time, "value": True})
+    tiers = []
+    for name, n in (("Value double", 2), ("Value treble", 3)):
+        ps = build_parlays(ranked, n, mode="value", top=2, min_parlay_prob=0.08,
+                           max_per_league=league_spread(ranked, n)) if len(ranked) >= n else []
+        if ps:
+            tiers.append({"name": name, "note": "legs where the bookmaker pays above our fair price",
+                          "legs_n": n, "target": 1.0, "value": True,
+                          "options": [{"prob": round(x.prob, 4), "fair": round(x.fair_odds, 2),
+                                       "odds": round(x.odds, 2), "ev": round(x.ev, 4),
+                                       "legs": [leg_json(l) for l in x.legs]} for x in ps]})
+    return rows, tiers
 
 
 BIG_FIVE = ["EPL", "LALIGA", "SERIEA", "BUNDESLIGA", "LIGUE1"]
@@ -321,7 +362,10 @@ def wildcard_accas(preds, sizes=WILDCARD_SIZES, alternatives=2):
 
 def leg_json(l):
     m = l.pred.match
-    return {"league": m.league, "date": m.date.isoformat(), "ko": kickoff(m), "match": l.pred.title,
+    book = {}
+    if l.odds:
+        book = {"odds": round(l.odds, 2), "edge": round(l.prob * l.odds - 1, 4), "model_prob": round(l.model_prob, 4)}
+    return {**book, "league": m.league, "date": m.date.isoformat(), "ko": kickoff(m), "match": l.pred.title,
             "home": m.home, "away": m.away,
             "pick": l.describe(), "code": l.code, "prob": round(l.prob, 4), "fair": round(l.fair_odds, 2)}
 
@@ -359,6 +403,15 @@ def main(argv=None):
     preds = []
     for st in states.values():
         preds += engine.predict(st, engine.upcoming(st, a.start, a.days), news)
+
+    n_odds, dg_idx = 0, {}
+    if a.source == "espn":
+        from . import datagaffer
+        n_odds = datagaffer.attach_odds(preds)
+        by_lg = {}
+        for p in preds:
+            by_lg.setdefault(p.match.league, set()).update((p.match.home, p.match.away))
+        dg_idx = datagaffer.team_indices(by_lg)
 
     team_players = {}
     if a.source == "espn":
@@ -440,6 +493,8 @@ def main(argv=None):
             "home_players": team_players.get(m.home), "away_players": team_players.get(m.away),
             "home_stats": team_stats.get(m.home), "away_stats": team_stats.get(m.away), "h2h": h2h_for(m),
             "home_style": _style_brief(team_style.get(m.home)), "away_style": _style_brief(team_style.get(m.away)),
+            "odds": {k: p.odds[k] for k in ("H", "D", "A", "O2.5", "U2.5", "BTTS_Y") if k in p.odds} or None,
+            "home_dg": dg_idx.get(m.home), "away_dg": dg_idx.get(m.away),
         })
 
     season_start = date(season_start_year(a.start), 7, 1)
@@ -471,6 +526,8 @@ def main(argv=None):
             r["press"] = (team_style.get(r["team"]) or {}).get("press_pct")
             l10 = ts.get("last10") or {}
             r["last10"] = {k: l10.get(k) for k in ("w", "d", "l", "gf", "ga", "cs")} if l10 else None
+    value_picks, value_tiers = value_bets(preds)
+    picks["value"] = value_picks
     wildcards = wildcard_accas(preds)
     doubles = double_headers(preds)
 
@@ -485,13 +542,14 @@ def main(argv=None):
                                       for lg, st in states.items()},
             "matches": matches, "tiers": tiers, "form_teams": form_teams, "form_tiers": form_tiers,
             "wildcards": wildcards, "double_headers": doubles, **winners, "top_picks": picks,
+            "value_tiers": value_tiers, "odds_matches": n_odds,
             "leg_thresholds": [0, 0] + [round(research_rules.leg_threshold(n), 4) for n in range(2, 31)],
             "badges": badges.for_teams({(t, m["league"]) for m in matches for t in (m["home"], m["away"])}),
             "league_marks": badges.league_marks({m["league"] for m in matches}),
             "league_names": {k: league_label(k) for k in {m["league"] for m in matches}},
             "low_confidence": sorted(LOW_CONFIDENCE & {m["league"] for m in matches}),
             "top_singles": [leg_json(l) for l in singles[:15]]}
-    for t in form_tiers + tiers + wildcards + doubles + winners["world_tiers"]:
+    for t in form_tiers + tiers + wildcards + doubles + winners["world_tiers"] + value_tiers:
         for o in t["options"]:
             o["check"] = research_rules.check([l["prob"] for l in o["legs"]])
     Path(a.out).write_text(json.dumps(card, indent=1, ensure_ascii=False))
@@ -499,7 +557,8 @@ def main(argv=None):
     print("\nIn-form teams most likely to win again:")
     for f in form_teams[:10]:
         print(f"   {f['team']} ({f['wins']}W in last 5) v {f['opponent']}: {f['prob'] * 100:.0f}%")
-    for t in winners["world_tiers"] + form_tiers + tiers + wildcards + doubles:
+    print(f"\nBookmaker odds attached to {n_odds} matches; {len(value_picks)} value picks.")
+    for t in value_tiers + winners["world_tiers"] + form_tiers + tiers + wildcards + doubles:
         if t["options"]:
             o = t["options"][0]
             print(f"\n{t['name']}: {o['prob'] * 100:.1f}% @ fair {o['fair']}")

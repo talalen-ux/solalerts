@@ -105,6 +105,19 @@ Champions League night, then the league). The card also lists the top "team ×2"
 are multiplied as independent: short rest and a previous win made no measurable difference over
 2024-26 (`football/research/short_rest.py`).
 
+## Bookmaker odds and value picks
+
+`football/datagaffer.py` reads DataGaffer's public JSON (datagaffer.com): bookmaker odds for
+matches in the next three days and team indices (PPDA, pace, xG for/against, luck). It is
+optional: if the site is unreachable the card is built without odds.
+
+- Picks and fixtures show the book price next to the fair price.
+- `value_bets` lists selections where the book price beats a 50/50 blend of the model and the
+  de-margined market by 3 to 15 points of return, one per match, plus a value double and treble.
+- Not backtested: there is no odds history here. Our pressing and pace indices correlate about
+  0.5-0.6 with DataGaffer's, so theirs are shown on fixtures and ours stay in the model.
+- Odds cover only three days, so a Thursday build prices Thursday to Saturday.
+
 ## Playing style (pressing and pace)
 
 `football/style.py` computes two indices per team from the match stats in ESPN summaries, over

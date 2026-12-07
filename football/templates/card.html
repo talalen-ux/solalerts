@@ -245,6 +245,11 @@ a.appicon{text-decoration:none}
 
   <!-- SLIPS -->
   <div class="screen" id="v-slips" hidden>
+    <div id="valuewrap" hidden>
+      <div class="section-h"><span>Value slips · real bookmaker odds</span></div>
+      <div class="rail" id="valuerail"></div>
+      <div class="section-f">Built only from legs where the bookmaker's price is above our fair price, for matches in the next three days. The probability is half model, half market, so these edges are deliberately cautious. Prices move: check yours before betting.</div>
+    </div>
     <div class="section-h"><span>Model slips · any market</span></div>
     <div class="rail" id="sliprail"></div>
     <div class="dotsnav" id="slipdots"></div>
@@ -272,6 +277,7 @@ a.appicon{text-decoration:none}
       <div class="row indent"><div class="ic" style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 4 4"/></svg></div><div class="grow"><div class="t1">Last 5 games</div><div class="t2">Picks the form list. A separate form term added nothing to predictions, so it never raises a probability.</div></div><span class="badge b-mid">Filter</span></div>
       <div class="row indent"><div class="ic" style="background:var(--gray)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div class="grow"><div class="t1">Travel distance</div><div class="t2">Its effect flipped sign between seasons and never improved held-out predictions.</div></div><span class="badge b-off">Off</span></div>
       <div class="row indent"><div class="ic" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16l5-5 4 4 7-8"/></svg></div><div class="grow"><div class="t1">Last 10, table, head-to-head</div><div class="t2">Shown on every fixture. Tested over two seasons: head-to-head, table position and trend added nothing. Recent shape did for favourites: "solid" ones (4+ clean sheets, goal difference not negative) won 3.7 points more than predicted, "shaky" ones 3.2 less. Shown as a flag; percentages are unchanged.</div></div><span class="badge b-mid">Flag</span></div>
+      <div class="row indent"><div class="ic" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M16.5 7.5c-1-1.2-2.6-1.8-4.5-1.8-2.5 0-4.2 1.2-4.2 3.1 0 4.3 9.2 1.9 9.2 6.3 0 1.9-1.9 3.2-4.8 3.2-2.1 0-3.9-.7-5-2"/></svg></div><div class="grow"><div class="t1">Bookmaker odds</div><div class="t2">Real prices from DataGaffer's public feed for matches in the next three days. Where a price beats our fair price it is flagged as value; "fair" there is half model, half market. Later matches show fair odds only. DataGaffer's xG and PPDA figures are shown on fixtures.</div></div><span class="badge b-mid">3 days</span></div>
       <div class="row indent"><div class="ic" style="background:#5e5ce6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h9M11 7l5 5-5 5M19 5v14"/></svg></div><div class="grow"><div class="t1">Pressing and pace</div><div class="t2">Each team's pressing intensity (opponent passes allowed per tackle, interception or foul) and pace (shots per match) over its last 10, ranked 0-100 within its league. Favourites that press hard won 6.7 points more than predicted over a year, so league matches are tilted slightly toward the harder-pressing side. Pace added nothing. "Under" goal legs ran 3 points too confident, so slips price them 3 points lower.</div></div><span class="badge b-on">On</span></div>
       <div class="row indent"><div class="ic" style="background:var(--tint)"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg></div><div class="grow"><div class="t1">Players</div><div class="t2">Every player is graded from the team's last 8 line-ups: star (a top-three contributor with 3+ goals and assists), regular (starts 60%+), rotation, fringe. Shown per match; "missed last game" is a prompt to check the line-up.</div></div><span class="badge b-mid">Shown</span></div>
       <div class="row indent"><div class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div class="grow"><div class="t1">Injuries &amp; bans</div><div class="t2">Key forward out −6% goals; midfielder −3%/+2% conceded; defender +4%; keeper +6%. Doubts count half, capped at 15%.</div></div><span class="badge b-mid">If sourced</span></div>
@@ -316,7 +322,7 @@ const HIDDEN=(function(){
   DATA.matches=DATA.matches.filter(m=>!gone(m));
   for(const k of ['form_teams','league_best','mismatches']) DATA[k]=(DATA[k]||[]).filter(r=>!gone(r));
   if(DATA.top_picks) for(const k in DATA.top_picks) DATA.top_picks[k]=DATA.top_picks[k].filter(r=>!gone(r));
-  for(const k of ['form_tiers','tiers','wildcards','double_headers','world_tiers'])
+  for(const k of ['form_tiers','tiers','wildcards','double_headers','world_tiers','value_tiers'])
     DATA[k]=(DATA[k]||[]).map(t=>({...t,options:t.options.filter(o=>!o.legs.some(gone))})).filter(t=>t.options.length);
   return before-DATA.matches.length;
 })();
@@ -384,6 +390,9 @@ function statsBlock(m){
     ...(m.home_style||m.away_style?[row('Pressing (0-100)',v(m.home_style,x=>x.press),v(m.away_style,x=>x.press),m.home_style&&m.home_style.press>=67?'up':'',m.away_style&&m.away_style.press>=67?'up':''),
       row('Pace (0-100)',v(m.home_style,x=>x.pace),v(m.away_style,x=>x.pace)),
       row('Style',v(m.home_style,x=>x.quadrant),v(m.away_style,x=>x.quadrant))]:[]),
+    ...(m.home_dg||m.away_dg?[row('xG for / against per game',v(m.home_dg,x=>`${x.xgf} / ${x.xga}`),v(m.away_dg,x=>`${x.xgf} / ${x.xga}`)),
+      row('Goals v xG (luck)',v(m.home_dg,x=>(x.luck>0?'+':'')+x.luck),v(m.away_dg,x=>(x.luck>0?'+':'')+x.luck)),
+      row('PPDA (DataGaffer)',v(m.home_dg,x=>x.ppda),v(m.away_dg,x=>x.ppda))]:[]),
     row('Recent shape',h.shape?h.shape[0].toUpperCase()+h.shape.slice(1):'Average',a.shape?a.shape[0].toUpperCase()+a.shape.slice(1):'Average',h.shape==='solid'?'up':h.shape==='shaky'?'down':'',a.shape==='solid'?'up':a.shape==='shaky'?'down':'')];
   const g=m.h2h||{}, meet=x=>`<span>${day(x.date)}: ${esc(SHORT(x.home))} <b>${x.score}</b> ${esc(SHORT(x.away))}</span>`;
   const hh=(g.n?`<span><b>Head-to-head, this season and last:</b> ${esc(SHORT(m.home))} ${g.home_w}W · ${g.draws}D · ${esc(SHORT(m.away))} ${g.away_w}W</span>`:'<span><b>Head-to-head:</b> no meetings this season or last</span>')
@@ -391,7 +400,7 @@ function statsBlock(m){
   return `<details class="news"><summary>Stats &amp; head-to-head</summary><div class="cmp">${rows.join('')}</div><div class="h2h">${hh}</div></details>`;
 }
 // slips data + copy
-const FT=(DATA.form_tiers||[]).filter(t=>t.options.length), MT=DATA.tiers.filter(t=>t.options.length), WT=(DATA.wildcards||[]).filter(t=>t.options.length), DH=(DATA.double_headers||[]).filter(t=>t.options.length), WD=(DATA.world_tiers||[]).filter(t=>t.options.length), ALL=[...FT,...MT,...WT,...DH,...WD];
+const FT=(DATA.form_tiers||[]).filter(t=>t.options.length), MT=DATA.tiers.filter(t=>t.options.length), WT=(DATA.wildcards||[]).filter(t=>t.options.length), DH=(DATA.double_headers||[]).filter(t=>t.options.length), WD=(DATA.world_tiers||[]).filter(t=>t.options.length), VT=(DATA.value_tiers||[]).filter(t=>t.options.length), ALL=[...FT,...MT,...WT,...DH,...WD,...VT];
 async function copySlip(i,btn){
   const t=ALL[i],o=t.options[0];
   const text=`${t.name} · fair ${o.fair.toFixed(2)}\n`+o.legs.map(l=>`• ${l.pick} (${vs(l)}, ${day(l.date)})`).join('\n');
@@ -427,9 +436,10 @@ function rcheck(o){const c=o.check;if(!c)return '';const n=o.legs.length;
 // slip cards
 function card(t,i,eb){
   const o=t.options[0];
-  const legs=o.legs.map(l=>`<div class="row">${legCrest(l)}<div class="grow"><div class="t1">${esc(pick(l))}</div><div class="t2"><span>${esc(vs(l))}</span><span>·</span><span>${day(l.date)}</span></div></div><div class="num" style="font:600 15px/1 var(--font);text-align:right">${pct(l.prob)}<div style="font:400 12px/1.4 var(--font);color:var(--label2)">@${l.fair.toFixed(2)}</div></div></div>`).join('');
+  const legs=o.legs.map(l=>`<div class="row">${legCrest(l)}<div class="grow"><div class="t1">${esc(pick(l))}</div><div class="t2"><span>${esc(vs(l))}</span><span>·</span><span>${day(l.date)}</span></div></div><div class="num" style="font:600 15px/1 var(--font);text-align:right">${pct(l.prob)}<div style="font:400 12px/1.4 var(--font);color:var(--label2)">${l.odds?`book ${l.odds.toFixed(2)}`:`@${l.fair.toFixed(2)}`}</div></div></div>`).join('');
   const alts=t.options.slice(1).map(a=>`<div class="alt"><b>${a.fair.toFixed(2)}</b> · ${a.legs.map(l=>esc(pick(l))).join(' · ')}</div>`).join('');
-  return `<article class="card"><div class="card-h"><div><div class="eb">${eb} · ${o.legs.length} legs</div><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p></div><div class="odds"><b>${o.fair.toFixed(2)}</b><span>wins ${pct(o.prob)}</span></div></div>
+  return `<article class="card"><div class="card-h"><div><div class="eb">${eb} · ${o.legs.length} legs</div><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p></div><div class="odds"><b>${(o.odds||o.fair).toFixed(2)}</b><span>${o.odds?`book · fair ${o.fair.toFixed(2)}`:`wins ${pct(o.prob)}`}</span></div></div>
+  ${o.odds?`<div class="reality" style="margin:0 16px 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--green) 12%,transparent);font:400 13px/1.35 var(--font)">Bookmaker pays <b>${o.odds.toFixed(2)}</b> against a fair ${o.fair.toFixed(2)}: expected return <b>${o.ev>=0?'+':''}${(o.ev*100).toFixed(0)}%</b>. Wins ${pct(o.prob)} of the time.</div>`:''}
   ${legs}${rcheck(o)}<div class="card-f"><button class="btn" type="button" data-copy="${i}">Copy Picks</button>${alts?`<details class="alts"><summary>${t.options.length-1} more like this</summary>${alts}</details>`:''}</div></article>`;
 }
 $('formrail').innerHTML=FT.map((t,i)=>card(t,i,'Form')).join('')||'<div class="section-f">Every ready-made slip here has a leg that has already kicked off. Build your own from the matches still to come on the Build tab.</div>';
@@ -445,6 +455,7 @@ function wildCard(t,i){
 }
 $('dhrail').innerHTML=DH.map((t,i)=>card(t,i+FT.length+MT.length+WT.length,'Double-header')).join('')||'<div class="section-f">No team is favourite in two games this week.</div>';
 $('wildrail').innerHTML=WT.map((t,i)=>wildCard(t,i+FT.length+MT.length)).join('')||'<div class="section-f">No wildcard is still open: each has a leg already played.</div>';
+if(VT.length){$('valuewrap').hidden=false;$('valuerail').innerHTML=VT.map(t=>card(t,ALL.indexOf(t),'Value')).join('');}
 $('slipdots').innerHTML=MT.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
 $('sliprail').addEventListener('scroll',e=>{const r=e.target,c=r.querySelector('.card');if(!c)return;const i=Math.round(r.scrollLeft/(c.offsetWidth+12));[...$('slipdots').children].forEach((d,k)=>d.classList.toggle('on',k===i))},{passive:true});
 
@@ -467,6 +478,7 @@ function fixture(m){
   <div class="bar-l"><span>Home <b>${pct(p.H)}</b></span><span>Draw <b>${pct(p.D)}</b></span><span>Away <b>${pct(p.A)}</b></span></div>
   <div class="stats"><div>xG<b class="num">${m.xg[0].toFixed(1)}–${m.xg[1].toFixed(1)}</b></div><div>Over 2.5<b class="num">${pct(p['O2.5'])}</b></div><div>Likely<b class="num">${m.scores[0][0]}-${m.scores[0][1]}</b></div></div>
   ${notes.length?`<details class="news"><summary>Team News (${notes.length})</summary><div class="notes">${notes.join('')}</div></details>`:''}
+  ${m.odds&&m.odds.H?`<div class="bar-l" style="margin-top:8px"><span>Book <b>${m.odds.H.toFixed(2)}</b></span><span>Draw <b>${m.odds.D?m.odds.D.toFixed(2):'–'}</b></span><span>Away <b>${m.odds.A?m.odds.A.toFixed(2):'–'}</b></span></div>`:''}
   ${statsBlock(m)}
   ${(()=>{const h=teamPlayers(m.home,m.home_players),a=teamPlayers(m.away,m.away_players);if(!h&&!a)return '';
     const flag=((m.home_players||{}).missed_last||[]).length+((m.away_players||{}).missed_last||[]).length;
@@ -493,8 +505,8 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
   return L.length?`<div class="t2">${L.join('')}</div>`:''}
 // BUILD screen: tap picks to make your own slip
 (function(){
-  const TP=DATA.top_picks||{wins:[],safe:[]}, TH=DATA.leg_thresholds||[];
-  const byId={}; for(const k of ['wins','safe']) for(const r of TP[k]||[]) byId[r.id]=r;
+  const TP=DATA.top_picks||{wins:[],safe:[],value:[]}, TH=DATA.leg_thresholds||[];
+  const byId={}; for(const k of ['wins','safe','value']) for(const r of TP[k]||[]) byId[r.id]=r;
   const KEY='myslip:'+DATA.window[0];
   let mode=(TP.wins||[]).length?'wins':'safe', sel=[];
   try{sel=(JSON.parse(localStorage.getItem(KEY)||'[]')).filter(id=>byId[id])}catch(e){}
@@ -502,7 +514,8 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
   const maxLegs=g=>{let n=1;while(n+1<TH.length&&g>=TH[n+1])n++;return n};
   function stats(){const L=sel.map(id=>byId[id]); if(!L.length) return null;
     const p=L.reduce((a,l)=>a*l.prob,1), g=Math.pow(p,1/L.length);
-    return {L,p,fair:1/p,geo:g,max:maxLegs(g),miss:L.reduce((a,l)=>a+p/l.prob*(1-l.prob),0)}}
+    const book=L.every(l=>l.odds)?L.reduce((a,l)=>a*l.odds,1):null;
+    return {L,p,fair:1/p,geo:g,max:maxLegs(g),book,ev:book?p*book-1:null,miss:L.reduce((a,l)=>a+p/l.prob*(1-l.prob),0)}}
   function text(){const st=stats(); if(!st) return '';
     return `My parlay · ${st.L.length} legs · fair ${st.fair.toFixed(2)}\n`+st.L.map(l=>`• ${l.pick} (${vs(l)}, ${day(l.date)})`).join('\n')}
   async function copy(btn,label){try{await navigator.clipboard.writeText(text());btn.textContent='Copied';setTimeout(()=>btn.textContent=label,1500)}catch(e){btn.textContent='Copy not allowed here'}}
@@ -522,22 +535,27 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
     $('sb-sub').textContent=`wins ${(st.p*100).toFixed(st.p<.1?1:0)}% of the time`;
     box.innerHTML=`<div class="top"><div><div class="eb" style="font:600 12px/1.2 var(--font);color:var(--tint);text-transform:uppercase;letter-spacing:.03em">Your parlay · ${n} leg${n>1?'s':''}</div><h3>Fair odds ${st.fair.toFixed(2)}</h3><p>Wins ${(st.p*100).toFixed(st.p<.1?1:0)}% of the time${n>=3?` · one leg short ${(st.miss*100).toFixed(0)}%`:''}</p></div></div>
       ${st.L.map(l=>`<div class="row">${legCrest(l)}<div class="grow"><div class="t1">${esc(pick(l))}</div><div class="t2"><span>${esc(vs(l))}</span><span>·</span><span>${day(l.date)}</span></div></div><span class="num" style="font:600 15px/1 var(--font)">${pct(l.prob)}</span><button type="button" class="x" data-rm="${esc(l.id)}" aria-label="Remove ${esc(l.pick)}">×</button></div>`).join('')}
-      <div class="rcheck${ok?'':' over'}" style="padding-bottom:8px"><b>${ok?'Leg count OK.':'Longer than research supports.'}</b> Legs average ${Math.round(st.geo*100)}%, which supports ${ok?'up to ':''}${st.max} leg${st.max>1?'s':''}${ok?'':' at most'} if you have an edge. Only bet it if your bookmaker pays more than ${st.fair.toFixed(2)}.</div>
+      <div class="rcheck${ok?'':' over'}" style="padding-bottom:8px"><b>${ok?'Leg count OK.':'Longer than research supports.'}</b> Legs average ${Math.round(st.geo*100)}%, which supports ${ok?'up to ':''}${st.max} leg${st.max>1?'s':''}${ok?'':' at most'} if you have an edge. Only bet it if your bookmaker pays more than ${st.fair.toFixed(2)}.${st.book?` <b style="color:${st.ev>=0?'var(--green)':'var(--red)'}">Bookmaker price ${st.book.toFixed(2)}: expected return ${st.ev>=0?'+':''}${(st.ev*100).toFixed(0)}%.</b>`:''}</div>
       <div class="acts"><button type="button" class="btn" id="ms-copy">Copy Picks</button><button type="button" class="btn ghost" id="ms-clear">Clear</button></div>`;
     $('ms-copy').onclick=e=>copy(e.target,'Copy Picks');
     $('ms-clear').onclick=()=>{sel=[];save();draw()};
   }
   function drawList(){
     const rows=TP[mode]||[];
-    $('pickseg').innerHTML=[['wins',`Wins · ${(TP.wins||[]).length}`],['safe',`Win or draw · ${(TP.safe||[]).length}`]].map(([k,t])=>`<button type="button" id="pm-${k}" data-m="${k}" aria-pressed="${k===mode}">${t}</button>`).join('');
-    $('pickhead').textContent=mode==='wins'?'Top matches to bet · 70%+ to win':'Safer picks · 70%+ win or draw';
+    $('pickseg').innerHTML=[['wins',`Wins · ${(TP.wins||[]).length}`],['safe',`Win or draw · ${(TP.safe||[]).length}`],...((TP.value||[]).length?[['value',`Value · ${TP.value.length}`]]:[])].map(([k,t])=>`<button type="button" id="pm-${k}" data-m="${k}" aria-pressed="${k===mode}">${t}</button>`).join('');
+    $('pickhead').textContent=mode==='wins'?'Top matches to bet · 70%+ to win':mode==='safe'?'Safer picks · 70%+ win or draw':'Bookmaker pays above fair · next 3 days';
     $('pickcount').textContent=`${rows.length} picks`;
     $('picklist').innerHTML=rows.map(r=>{const on=sel.includes(r.id);
       const extra=[(r.stars||[]).length?`<span class="chip c-star">★</span><span>${pstat(r.stars[0])}</span>`:'',(r.missed_last||[]).length?`<span class="chip c-miss">Missed last</span><span>${r.missed_last.map(x=>esc(x.name)).join(', ')}</span>`:'',r.even?'<span class="lg">even league</span>':''].filter(Boolean).join('');
       const l10=r.last10?`<span class="t2">${shapeChip(r)}${pressChip(r)}<span>${r.pos?ord(r.pos)+' · ':''}last 10: ${r.last10.w}-${r.last10.d}-${r.last10.l}, ${r.last10.gf}–${r.last10.ga} goals, ${r.last10.cs} clean sheet${r.last10.cs===1?'':'s'}</span></span>`:'';
+      const bookLine=r.odds?`<span class="t2"><span class="chip ${r.edge>=0.03?'c-solid':r.edge<=-0.03?'c-shaky':'c-cold'}">Book ${r.odds.toFixed(2)}</span><span>fair ${r.fair.toFixed(2)} · ${r.edge>=0?'+':''}${(r.edge*100).toFixed(0)}% ${r.edge>=0.03?'value':r.edge<=-0.03?'poor price':'about fair'}</span></span>`:'';
+      if(mode==='value') return `<button type="button" class="pick" id="pk-${esc(r.id).replace(/[^A-Za-z0-9]/g,'-')}" data-pick="${esc(r.id)}" aria-pressed="${on}"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${legCrest(r)}<span class="grow"><span class="t1" style="display:block">${esc(pick(r))}</span>
+        <span class="t2">${lmark(r.league)}<span>${esc(vs(r))}</span><span>·</span><span>${day(r.date)}</span></span>${bookLine}<span class="t2"><span>model ${pct(r.model_prob)} · blended ${pct(r.prob)}</span></span></span>
+        <span class="pill">+${(r.edge*100).toFixed(0)}%<small>@${r.odds.toFixed(2)}</small></span></button>`;
       return `<button type="button" class="pick" id="pk-${esc(r.id).replace(/[^A-Za-z0-9]/g,'-')}" data-pick="${esc(r.id)}" aria-pressed="${on}"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${crest(r.team,36)}<span class="grow"><span class="t1" style="display:block">${esc(SHORT(r.team))}${mode==='safe'?' <span style="color:var(--label2)">or draw</span>':''}</span>
-        <span class="t2">${lmark(r.league)}<span>${r.is_home?'vs':'at'} ${esc(SHORT(r.opponent))}</span><span>·</span><span>${day(r.date)}</span></span>${l10}${extra?`<span class="t2">${extra}</span>`:''}</span>
+        <span class="t2">${lmark(r.league)}<span>${r.is_home?'vs':'at'} ${esc(SHORT(r.opponent))}</span><span>·</span><span>${day(r.date)}</span></span>${bookLine}${l10}${extra?`<span class="t2">${extra}</span>`:''}</span>
         <span class="pill">${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></span></button>`}).join('')||'<div class="row"><div class="t2">No picks at 70% or better among the matches still to come.</div></div>';
+    if(mode==='value'){$('pickfoot').textContent='Selections where the bookmaker price beats our fair price by 3 to 15 points of return, one per match, for matches in the next three days. Bigger gaps are left out because they usually mean the model is missing something. The probability is half model, half market.';return}
     $('pickfoot').textContent=mode==='wins'?`Every match this week where the model gives one side at least 70% to win, strongest first (up to 30). Percentages are the model's; prices shown are fair odds.`:`The 30 strongest "win or draw" picks, between 70% and 92%. Safer legs, shorter prices.`;
   }
   function draw(){drawList();drawSlip()}
