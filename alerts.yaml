@@ -7468,3 +7468,33 @@ alert2:
 
 # 6H REVIEW 2026-12-08 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (166th review in a row). No changes.
+
+# DAILY OPS 2026-12-08 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   166th review in a row). No Solana changes.
+# 2) Top-10 mooners (24h, buyers >= 100):
+#   - MEME 0xeb4c: 3,725x from a $1.7k launch (ATH $6.39M, still $1.17M = 680x), PLAIN v4, 452
+#     buyers. NOT alerted: it has no priced snapshot at all (symbol probe, buyers >= 5, 24h).
+#     This is a DATA GAP and the largest one yet (after WARREN 12-02, TEXEL 0x329b 12-07).
+#     AURH 0xbe5c 21.9x ($5.2k launch, at its ATH) is the same: no snapshot.
+#   - Drains/wash (not alerted): Poppy 0xc8a5 496x ($17.5k launch, 1,213 buyers, now 0.08x),
+#     Poppy x2 more, ANSEM 232x -> 0.27x, SONIC, T3, VIBE 0x98ff, Pois (all -> 0.19-0.35x),
+#     ALM ($182k launch -> 0.01x), SANTAHAT ($52.7k -> 0.03x).
+#   - Hooked or other venue: CABINS 261x, DGOB 43.7x, MUSKVS 35.8x.
+#   - Plain runners CAUGHT: PQSB 33.4x (152 20.2x at $24.1k), ballhog 19.0x (152 13.0x, 155
+#     10.6x), WREN 21.7x (152 9.6x at $32.8k), NOSTRA 0x6245 13.0x (152 8.5x, 155 5.7x).
+#   152 24h: n=26, 2x+ 46.2%, 10x+ 2, ladder ev -0.095 / ev_lcb -0.377.
+#   155 24h: n=17, 2x+ 29.4%, 10x+ 1, ladder ev -0.300 / ev_lcb -0.543.
+#   A NEGATIVE DAY on both slots (regime law). It is driven by COPY WAVES: ARS x6 alerts
+#   (1.36-6.9x, mostly < 2x), NOSTRA x3, MEME x3, VIBE x2. In each wave usually one copy runs
+#   and the rest stall. 155 is hit harder because its tighter clauses do not tell copies apart.
+# 3) Watchlist: ARS x6 (new wave), MEME (data-gap 3,725x + 3 plain copies + drains), NOSTRA
+#   x3, Poppy x3 (all drains), VIBE x3, Pois again (drain). New names: PQSB, ballhog, WREN,
+#   NOSTRA, ARS, CABINS, DGOB, MUSKVS.
+# 4) EXPERIMENT - data-gap check for the day's two biggest plain misses (1 backtest): MEME
+#   0xeb4c and AURH 0xbe5c have NO priced snapshot (plain, buyers >= 5, 24h); only 3 other
+#   MEME contracts appear. FINDING: the data-gap class now holds the largest real plain mover
+#   of the week (3,725x, still at 680x). It is invisible to every condition, so no filter
+#   change can catch it. This is a limit of the data feed, not of our filters. Worth
+#   raising with DRBT if the user wants: some plain launches never get priced snapshots.
+#   RH backtests: 5 (7 today).
