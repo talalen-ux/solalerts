@@ -7517,3 +7517,26 @@ alert2:
 
 # 6H REVIEW 2026-12-08 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (168th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 150 (2026-12-08 18:47 UTC): health + baseline refresh, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=85, 2x+ 47.1%, 10x+ 9, median 1.88x, ev +0.026 / ev_lcb -0.156 (ok - mean
+#     positive, but thin: +0.185 -> +0.078 -> +0.026 over the last three cycles)
+#   155 72h n=56, 2x+ 48.2%, 10x+ 5, median 2.21x, post-ATH 5, ev +0.062 / ev_lcb -0.177 (ok)
+#   Baselines (168h, ladder_3_10): 152 n=177 ev_lcb +0.090 PASS (from +0.281) | 155 n=111
+#     ev_lcb +0.131 PASS (from +0.251) | 154 336h n=1 / 168h n=0 FAIL (28th).
+#   The 168h window has lost the strong 12-01..12-03 days and gained the 12-07/12-08 copy
+#     waves; both slots fell together (regime law). 7-day 2x+ is still 55% (152) / 66% (155).
+#   NEW VENUE: DRBT now labels 'pons_v3' (a pons launch straight into a locked V4 pool, no
+#     curve). 1,063 launches in 168h (5.4% of all), every one hooked, round_trip_back NULL
+#     for all (no sell test). Our three filters require launchpad = 'uniswap_v4', so none can
+#     see it. Movers there: NOSTRA 0xe3a0 44x (still 37x), MORTISE 0x616a 22.5x (still 16x),
+#     XFLOP 0x82b9 21x (still 8x), JUKI 0x8850 51x, YIELD 181x and Ibex 89x (both back to
+#     ~0.8-0.9x). But the backtest history barely prices it: pons_v3 AND buyers >= 15 AND mc
+#     10k-100k scores 3 tokens in 168h, and a symbol probe of the movers found only other-
+#     address copies. Not backtestable (n << 30), so no candidate was queued. It is NOT the
+#     cause of the MEME 0xeb4c / AURH / TEXEL data gaps (those are not pons_v3).
+#   Mooners 24h (buyers >= 100): Poppy 496x -> 0.08x, 401k 0x2a33 215x -> 0.79x, SONIC, T3,
+#     VIBE 0x98ff (drains, not alerted); CABINS 261x and LUMEO 54x (other venues); 401k
+#     0xb87f 125x (pons_v2, graduated); JUKI x2 (one pons_v3).
+#   candidates.py: []. RH backtests: 9 (18 today): 6 health/baseline + 3 pons_v3 probes.

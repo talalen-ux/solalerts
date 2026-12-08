@@ -523,7 +523,8 @@
   "[2026-12-06] 12-06 weekly: 152 $45-100k band negative again (n=10/week, ladder -0.42, 0 10x in 7 of 7 measurements). Cap45 is now a small positive, still user-held. New classes this week: WETH hooked template (unsellable), $27-32k plain drain class (blocked by ratio/top), sub-$5k data gap, micro-launch artefacts (1,000x+ readings).",
   "[2026-12-07] 12-07 c145: 155 mc<30k got DEPLOY ADVICE on 7d (ev_lcb +0.333 vs live +0.232, n=60) but FAILED the 720h rule (ladder lcb -0.166 vs live -0.080). Over 30 days the $30-45k slice of 155 carries 54 of its 141 10x runners. Not deployed. Second time the 720h rule has caught a 7-day regime edge (first: 12-01 top<30&ratio>4).",
   "[2026-12-07] 12-07 daily: 152 mc<45k cap passes the 720h check (ladder lcb +0.156 vs +0.136, n 2,057 vs 2,165; loses 3 of 281 10x). Small, durable improvement; still user-held. Data-gap class also hits template launches: TEXEL 0x329b ($13.9k launch, 23.7x) had no priced snapshot.",
-  "[2026-12-08] 12-08 daily: biggest plain mover of the week, MEME 0xeb4c (3,725x, still 680x), had NO priced snapshot - data gap #4 after WARREN, BENI 0xda72, TEXEL 0x329b. 24h negative on both slots from copy waves (ARS x6, NOSTRA x3); 155 is hit hardest."
+  "[2026-12-08] 12-08 daily: biggest plain mover of the week, MEME 0xeb4c (3,725x, still 680x), had NO priced snapshot - data gap #4 after WARREN, BENI 0xda72, TEXEL 0x329b. 24h negative on both slots from copy waves (ARS x6, NOSTRA x3); 155 is hit hardest.",
+  "[2026-12-08] c150: new DRBT venue label 'pons_v3' (pons launch straight into a locked V4 pool, no curve): 1,063 launches/168h (5.4%), all hooked, round_trip_back NULL for every one (no sell test possible). Big movers there (NOSTRA 0xe3a0 44x still 37x, MORTISE 0x616a 22.5x still 16x, XFLOP 0x82b9 21x still 8x, JUKI 0x8850 51x) but almost no priced snapshots: pons_v3 AND buyers>=15 AND mc 10k-100k scores 3 tokens in 168h, and a symbol probe found only other-address copies. Not backtestable, so not a candidate (n<30). Not the cause of the MEME/AURH/TEXEL gaps (those are not pons_v3). Held for the user: covering pons_v3 needs DRBT to price its snapshots, plus a slot (154 is REPLACE-ME)."
  ],
  "held": [
   "f442cb1e1265",
@@ -535,10 +536,10 @@
   "152": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.2805,
+    "ev_lcb": 0.0901,
     "hours": 168.0,
-    "n": 179,
-    "source": "2026-12-07T18:50:33Z"
+    "n": 177,
+    "source": "2026-12-08T18:47:57Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
@@ -554,11 +555,11 @@
     "ev_lcb": -0.3315,
     "hours": 336.0,
     "n": 1,
-    "source": "2026-12-07T18:50:33Z"
+    "source": "2026-12-08T18:47:57Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 27,
+   "failures": 28,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -574,10 +575,10 @@
   "155": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.2508,
+    "ev_lcb": 0.1309,
     "hours": 168.0,
-    "n": 112,
-    "source": "2026-12-07T18:50:33Z"
+    "n": 111,
+    "source": "2026-12-08T18:47:57Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
    "failures": 0,
@@ -941,6 +942,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-08T10:48:56Z",
+ "updated": "2026-12-08T18:49:49Z",
  "version": 1
 }
