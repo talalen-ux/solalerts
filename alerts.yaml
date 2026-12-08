@@ -7451,3 +7451,17 @@ alert2:
 
 # 6H REVIEW 2026-12-08 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (165th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 148 (2026-12-08 02:47 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=60, 2x+ 48.3%, 10x+ 9, median 1.88x, ev +0.185 / ev_lcb -0.087 (ok - mean
+#     positive)
+#   155 72h n=45, 2x+ 44.4%, 10x+ 5, median 1.85x, ev +0.078 / ev_lcb -0.197 (ok - mean
+#     positive)
+#   SOFTENING on both slots together (regime law): the 72h 2x+ rate fell from ~62-75% (12-03
+#     to 12-06) to 44-48%; half of the 72h entries sit below 2x, and many are under a day
+#     old. Volume is up (sends last 24h: 152 28, 155 20; sent_total 3245 / 4509). Watch: a
+#     second cycle with ev < 0 on a slot would trip the alarm. The PLAYBOOK then compares the
+#     rollback target on the same window first (no previous condition has differed for weeks,
+#     so a dip is expected to be the market).
+#   154: 0 sends. candidates.py: [] - nothing to test. RH backtests: 2 (2 today).
