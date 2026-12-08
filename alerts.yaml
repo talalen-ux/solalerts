@@ -7498,3 +7498,16 @@ alert2:
 #   change can catch it. This is a limit of the data feed, not of our filters. Worth
 #   raising with DRBT if the user wants: some plain launches never get priced snapshots.
 #   RH backtests: 5 (7 today).
+
+# STRATEGY AGENT CYCLE 149 (2026-12-08 10:47 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=77, 2x+ 44.2%, 10x+ 10, median 1.83x, ev +0.078 / ev_lcb -0.151 (ok - mean
+#     positive; down from +0.185 at c148)
+#   155 72h n=51, 2x+ 45.1%, 10x+ 6, median 1.85x, post-ATH 4, ev +0.089 / ev_lcb -0.178
+#     (ok - mean positive; flat vs +0.078 at c148)
+#   Softening continues on both slots together (regime law): the 72h window now holds the
+#     12-07/12-08 copy waves (ARS, NOSTRA, MEME, VIBE). Best calls are still real runners
+#     (MEME 0x0c45 37.3x, BITCOINER 25.8x/23.7x, ANTS, PQSB, MEMESTONK). No alarm yet: an
+#     alarm needs ev and ev_lcb both < 0.
+#   Volume: sends last 24h 152 36, 155 21; sent_total 3263 / 4516. 154: 0 sends.
+#   candidates.py: [] - nothing to test. RH backtests: 2 (9 today).
