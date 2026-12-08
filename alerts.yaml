@@ -7511,3 +7511,6 @@ alert2:
 #     alarm needs ev and ev_lcb both < 0.
 #   Volume: sends last 24h 152 36, 155 21; sent_total 3263 / 4516. 154: 0 sends.
 #   candidates.py: [] - nothing to test. RH backtests: 2 (9 today).
+
+# 6H REVIEW 2026-12-08 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (167th review in a row). No changes.
