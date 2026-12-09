@@ -7543,3 +7543,13 @@ alert2:
 
 # 6H REVIEW 2026-12-09 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (169th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 151 (2026-12-09 02:47 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=86, 2x+ 44.2%, 10x+ 9, median 1.86x, ev +0.029 / ev_lcb -0.162 (ok - mean
+#     positive; flat vs +0.026 at c150)
+#   155 72h n=53, 2x+ 49.1%, 10x+ 5, median 2.58x, post-ATH 5, ev +0.064 / ev_lcb -0.162 (ok)
+#   New catch: 401k 0x242b (a plain-v4 copy of the 401k wave) - 152 at $15.9k = 37.6x, 155 at
+#     $19.2k = 31.3x. The softening has stopped getting worse (152 ev +0.185 -> +0.078 ->
+#     +0.026 -> +0.029); no alarm.
+#   Sends last 24h: 152 36, 155 18; 154 0. candidates.py: []. RH backtests: 2 (2 today).
