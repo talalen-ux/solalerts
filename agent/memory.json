@@ -524,7 +524,8 @@
   "[2026-12-07] 12-07 c145: 155 mc<30k got DEPLOY ADVICE on 7d (ev_lcb +0.333 vs live +0.232, n=60) but FAILED the 720h rule (ladder lcb -0.166 vs live -0.080). Over 30 days the $30-45k slice of 155 carries 54 of its 141 10x runners. Not deployed. Second time the 720h rule has caught a 7-day regime edge (first: 12-01 top<30&ratio>4).",
   "[2026-12-07] 12-07 daily: 152 mc<45k cap passes the 720h check (ladder lcb +0.156 vs +0.136, n 2,057 vs 2,165; loses 3 of 281 10x). Small, durable improvement; still user-held. Data-gap class also hits template launches: TEXEL 0x329b ($13.9k launch, 23.7x) had no priced snapshot.",
   "[2026-12-08] 12-08 daily: biggest plain mover of the week, MEME 0xeb4c (3,725x, still 680x), had NO priced snapshot - data gap #4 after WARREN, BENI 0xda72, TEXEL 0x329b. 24h negative on both slots from copy waves (ARS x6, NOSTRA x3); 155 is hit hardest.",
-  "[2026-12-08] c150: new DRBT venue label 'pons_v3' (pons launch straight into a locked V4 pool, no curve): 1,063 launches/168h (5.4%), all hooked, round_trip_back NULL for every one (no sell test possible). Big movers there (NOSTRA 0xe3a0 44x still 37x, MORTISE 0x616a 22.5x still 16x, XFLOP 0x82b9 21x still 8x, JUKI 0x8850 51x) but almost no priced snapshots: pons_v3 AND buyers>=15 AND mc 10k-100k scores 3 tokens in 168h, and a symbol probe found only other-address copies. Not backtestable, so not a candidate (n<30). Not the cause of the MEME/AURH/TEXEL gaps (those are not pons_v3). Held for the user: covering pons_v3 needs DRBT to price its snapshots, plus a slot (154 is REPLACE-ME)."
+  "[2026-12-08] c150: new DRBT venue label 'pons_v3' (pons launch straight into a locked V4 pool, no curve): 1,063 launches/168h (5.4%), all hooked, round_trip_back NULL for every one (no sell test possible). Big movers there (NOSTRA 0xe3a0 44x still 37x, MORTISE 0x616a 22.5x still 16x, XFLOP 0x82b9 21x still 8x, JUKI 0x8850 51x) but almost no priced snapshots: pons_v3 AND buyers>=15 AND mc 10k-100k scores 3 tokens in 168h, and a symbol probe found only other-address copies. Not backtestable, so not a candidate (n<30). Not the cause of the MEME/AURH/TEXEL gaps (those are not pons_v3). Held for the user: covering pons_v3 needs DRBT to price its snapshots, plus a slot (154 is REPLACE-ME).",
+  "[2026-12-09] d1209: data-gap class is venue-independent. CLAWDE 0xbf36 (1,078x plain v4, 409 buyers, top maker 1.5%, ETH quote), CLAWDE 0x9fae (127x, 5,069 buyers, not plain), MEME 0xeb4c and AURH 0xbe5c have NO snapshot at all, even with no launchpad/hooked clause (symbol probe, buyers >= 5, 48h). Not a label problem; the rows are missing. No condition can reach them."
  ],
  "held": [
   "f442cb1e1265",
@@ -942,6 +943,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-09T02:47:38Z",
+ "updated": "2026-12-09T07:07:33Z",
  "version": 1
 }

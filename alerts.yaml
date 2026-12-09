@@ -7556,3 +7556,41 @@ alert2:
 
 # 6H REVIEW 2026-12-09 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (170th review in a row). No changes.
+
+# DAILY OPS 2026-12-09 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   170th review in a row). No Solana changes.
+# 2) Top mooners (24h, buyers >= 100):
+#   - CLAWDE 0xbf36: 1,078x from a $1.9k launch, still ~1,060x ($1.94M), PLAIN v4, 409 buyers,
+#     top maker 1.5%, 3,921 buys / 2,317 sells, single-launch deployer - a genuine runner.
+#     NOT alerted: DATA GAP (no snapshot at all). CLAWDE 0x9fae 127x from $22k (5,069 buyers,
+#     another venue) is also absent from the snapshot history.
+#   - 0XHILE 0xa18f 97x (plain v4, $3.9k launch): 102 buyers, 8 sells, top maker 59%, deployer
+#     with 14 launches - wash, not a target (fails top_maker < 50 anyway).
+#   - Drains (not alerted): 401k 0x2a33 215x -> 0.79x, Shitcoin 54x -> 0.56x, CLAWDE 0x6bd7
+#     54x -> 0.19x, JUKI 0x4741 52x -> 0.99x, RUMORS ($177k launch -> 0.01x), MRV 0xa312
+#     ($23k -> 0.06x, 2,135 buyers).
+#   - Other venues: 401k 0xb87f 129x and hug 0x1120 31x (pons_v2, graduated), LUMEO 54x (still
+#     47x), Flokimas 32x from $17.6k (still 10.9x), JUKI 0x8850 (pons_v3).
+#   - Plain runners CAUGHT: 401k 0x242b 79x (152 37.6x at $15.9k, 155 31.3x at $19.2k),
+#     Clownflare (152 9.3x, 155 5.4x), MEME 0x6025 (152 9.1x, 155 6.3x), GRINDOOR (8.7x/7.0x),
+#     401k 0x2f33 (8.6x/7.5x), hug x3 (5.0-6.3x), CLAWDE 0xe042 (5.0x/4.4x).
+#   - Plain miss with data: CLAWDE 0xc927 12.0x from $34.8k. Blocked by the buyers/top-maker
+#     clauses, not the ratio (152 without the ratio clause still does not match it).
+#   152 24h: n=34, 2x+ 52.9%, 10x+ 1, median 2.32x, ladder ev -0.091 / ev_lcb -0.304
+#     (ladder_2_5_20 ev +0.020).
+#   155 24h: n=19, 2x+ 73.7%, 10x+ 1, median 3.98x, ladder ev +0.108 / ev_lcb -0.215
+#     (scalp_2 ev +0.247 / ev_lcb +0.014).
+#   A BETTER DAY than 12-08: lots of 3-9x runners but only one 10x+ (401k), so the 3x/10x
+#   ladder stays slightly negative on 152 while the 2x scalp is positive on 155.
+# 3) Watchlist: CLAWDE x7 (new wave: one data-gap 1,078x, one 127x other venue, 2 caught ~5x,
+#   one 12x missed at the buyers/top-maker wall, one drain), 401k x5 (2 caught, 1 drain, 1
+#   pons_v2), hug x4 (3 caught), MEME (new 9.1x copy caught), JUKI x3. New names: CLAWDE,
+#   0XHILE, Clownflare, GRINDOOR, Flokimas, RUMORS, LUMEO.
+# 4) EXPERIMENT - is the data gap a labelling problem? (2 backtests) Symbol probe with NO
+#   launchpad/hooked clause (buyers >= 5, 48h) for CLAWDE, MEME, AURH, TEXEL: 14 contracts
+#   priced, but CLAWDE 0xbf36, CLAWDE 0x9fae, MEME 0xeb4c and AURH 0xbe5c are absent.
+#   FINDING: the gap rows are missing outright, whatever the venue label. A broader or
+#   venue-free filter would not catch them. Only DRBT can fix this. The gap class now
+#   includes the day's top real plain mover for the second day running.
+#   RH backtests: 5 (7 today).
