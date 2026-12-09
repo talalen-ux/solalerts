@@ -7540,3 +7540,6 @@ alert2:
 #     VIBE 0x98ff (drains, not alerted); CABINS 261x and LUMEO 54x (other venues); 401k
 #     0xb87f 125x (pons_v2, graduated); JUKI x2 (one pons_v3).
 #   candidates.py: []. RH backtests: 9 (18 today): 6 health/baseline + 3 pons_v3 probes.
+
+# 6H REVIEW 2026-12-09 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (169th review in a row). No changes.
