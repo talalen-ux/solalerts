@@ -7607,3 +7607,6 @@ alert2:
 #     the 12-05/12-06 strong days; 10x+ count fell (155: 5 -> 4, 152: 9 -> 6). The 24h at
 #     daily ops (07:06) was the better day (155 2x+ 74%), so this may turn as the window rolls.
 #   Sends last 24h: 152 35, 155 23; 154 0. candidates.py: []. RH backtests: 2 (9 today).
+
+# 6H REVIEW 2026-12-09 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (171st review in a row). No changes.
