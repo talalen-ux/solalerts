@@ -7553,3 +7553,6 @@ alert2:
 #     $19.2k = 31.3x. The softening has stopped getting worse (152 ev +0.185 -> +0.078 ->
 #     +0.026 -> +0.029); no alarm.
 #   Sends last 24h: 152 36, 155 18; 154 0. candidates.py: []. RH backtests: 2 (2 today).
+
+# 6H REVIEW 2026-12-09 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (170th review in a row). No changes.
