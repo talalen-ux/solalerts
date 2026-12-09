@@ -7594,3 +7594,16 @@ alert2:
 #   venue-free filter would not catch them. Only DRBT can fix this. The gap class now
 #   includes the day's top real plain mover for the second day running.
 #   RH backtests: 5 (7 today).
+
+# STRATEGY AGENT CYCLE 152 (2026-12-09 10:47 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=89, 2x+ 46.1%, 10x+ 6, median 1.91x, ev +0.006 / ev_lcb -0.177 (ok - mean
+#     only just positive)
+#   155 72h n=54, 2x+ 46.3%, 10x+ 4, median 1.99x, post-ATH 3, ev -0.092 / ev_lcb -0.225
+#     -> ALARM 1 (first; ev and ev_lcb both < 0). No action on one alarm. If c153 also alarms,
+#     the PLAYBOOK compares the rollback target on the same window before any restore. 155
+#     has not been edited for weeks (edits=3), so a market dip is the expected reading.
+#   Why: the 72h window now holds the 12-07/12-08 copy waves (ARS, NOSTRA, VIBE) and lost
+#     the 12-05/12-06 strong days; 10x+ count fell (155: 5 -> 4, 152: 9 -> 6). The 24h at
+#     daily ops (07:06) was the better day (155 2x+ 74%), so this may turn as the window rolls.
+#   Sends last 24h: 152 35, 155 23; 154 0. candidates.py: []. RH backtests: 2 (9 today).

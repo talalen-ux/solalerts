@@ -574,7 +574,7 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 0,
+   "alarms": 1,
    "baseline": {
     "ev_lcb": 0.1309,
     "hours": 168.0,
@@ -943,6 +943,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-09T07:07:33Z",
+ "updated": "2026-12-09T10:47:57Z",
  "version": 1
 }
