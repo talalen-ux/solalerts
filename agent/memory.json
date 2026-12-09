@@ -537,14 +537,14 @@
   "152": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.0901,
+    "ev_lcb": 0.0652,
     "hours": 168.0,
-    "n": 177,
-    "source": "2026-12-08T18:47:57Z"
+    "n": 169,
+    "source": "2026-12-09T18:48:05Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 0,
+   "failures": 1,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -556,11 +556,11 @@
     "ev_lcb": -0.3315,
     "hours": 336.0,
     "n": 1,
-    "source": "2026-12-08T18:47:57Z"
+    "source": "2026-12-09T18:48:05Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 28,
+   "failures": 29,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -574,15 +574,15 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 1,
+   "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.1309,
+    "ev_lcb": 0.0332,
     "hours": 168.0,
-    "n": 111,
-    "source": "2026-12-08T18:47:57Z"
+    "n": 116,
+    "source": "2026-12-09T18:48:05Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 0,
+   "failures": 1,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -943,6 +943,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-09T10:47:57Z",
+ "updated": "2026-12-09T18:48:05Z",
  "version": 1
 }
