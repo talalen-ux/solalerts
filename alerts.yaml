@@ -7733,3 +7733,30 @@ alert2:
 
 # 6H REVIEW 2026-12-10 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (176th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 156 (2026-12-10 18:48 UTC): health + baseline refresh -> REPLACE-ME on
+#   152 and 155; no passing replacement exists, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=106, 2x+ 52.8%, 10x+ 5, median 2.05x, ev -0.012 / ev_lcb -0.110 -> alarm 3
+#   155 72h n=70, 2x+ 48.6%, 10x+ 3, median 2.03x, ev -0.064 / ev_lcb -0.183 -> alarm 3
+#     (rollback already checked at c155: 152's previous revision is identical, 155's fails lint)
+#   Baselines (168h):
+#     152 n=177, 2x+ 56.5%, 10x+ 22, ev_lcb +0.005 -> FAIL (2nd in a row): recent-72h half ev
+#       -0.144 (ladder_3_10) -> REPLACE-ME
+#     155 n=125, 2x+ 56.8%, 10x+ 12, ev_lcb -0.053 -> FAIL (2nd in a row): long ev_lcb < 0 and
+#       recent half ev -0.064 (scalp_2) -> REPLACE-ME
+#     154 336h n=1 / 168h n=0 -> FAIL (30th)
+#   REPLACE-ME path (PLAYBOOK): promote the best PASSING challenger, else restore the previous
+#     condition.
+#     - Challengers: candidates.py has none (every neighbour is in its 14-day cooldown). The
+#       only one on file, 152 cap45 (mc < 45000), re-tested now: 168h n=176 / 72h n=105 - the
+#       same tokens as live minus one post-ATH entry - ev_lcb +0.009, recent half ev -0.139
+#       -> FAILS. ledger.py: NO DEPLOYMENT.
+#     - Previous conditions: 152 rev 4144 is token-for-token identical (c155); 155 rev 3864
+#       fails lint (no hooked guard). Nothing to restore.
+#   RESULT: no passing strategy exists for either slot in this regime, so nothing changes.
+#     The agent may not disable filters: KEEP OR PAUSE 152/155 IS THE USER'S CALL.
+#   Reading: a regime, not a filter fault. 7-day 2x+ is still ~57% on both slots and they hold
+#     the month's best call (CLAWDE 0x3635: 658x / 583x, ATH $10.1M), but the 3x/10x ladder
+#     counts that as 10x while half the copy-wave entries stay below 2x.
+#   Sends last 24h: 152 26, 155 18; 154 0. RH backtests: 7 (16 today).
