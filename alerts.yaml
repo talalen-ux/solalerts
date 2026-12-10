@@ -7639,3 +7639,6 @@ alert2:
 #     lcb +0.156 vs +0.136), which is HELD FOR THE USER.
 #   LEARN: mooners covered at daily ops (07:06); new since then: the CLAWDE 0x3635 catch.
 #   Sends last 24h: 152 37, 155 25; 154 0. candidates.py: []. RH backtests: 5 (14 today).
+
+# 6H REVIEW 2026-12-10 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (173rd review in a row). No changes.
