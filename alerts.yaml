@@ -7727,3 +7727,6 @@ alert2:
 #     disable filters).
 #   New catch: DEBTDOG 0x1a45 (152 at $20.6k = 14.9x).
 #   Sends last 24h: 152 28, 155 18; 154 0. candidates.py: []. RH backtests: 3 (9 today).
+
+# 6H REVIEW 2026-12-10 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (175th review in a row). No changes.
