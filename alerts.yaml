@@ -7662,3 +7662,6 @@ alert2:
 #     columns, 11 launchpads incl. pons_v3) so later cycles can diff exactly - earlier cycles
 #     had no stored list. No predicate added this week.
 #   Sends last 24h: 152 38, 155 26; 154 0. candidates.py: []. RH backtests: 2 (2 today).
+
+# 6H REVIEW 2026-12-10 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (174th review in a row). No changes.
