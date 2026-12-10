@@ -525,7 +525,8 @@
   "[2026-12-07] 12-07 daily: 152 mc<45k cap passes the 720h check (ladder lcb +0.156 vs +0.136, n 2,057 vs 2,165; loses 3 of 281 10x). Small, durable improvement; still user-held. Data-gap class also hits template launches: TEXEL 0x329b ($13.9k launch, 23.7x) had no priced snapshot.",
   "[2026-12-08] 12-08 daily: biggest plain mover of the week, MEME 0xeb4c (3,725x, still 680x), had NO priced snapshot - data gap #4 after WARREN, BENI 0xda72, TEXEL 0x329b. 24h negative on both slots from copy waves (ARS x6, NOSTRA x3); 155 is hit hardest.",
   "[2026-12-08] c150: new DRBT venue label 'pons_v3' (pons launch straight into a locked V4 pool, no curve): 1,063 launches/168h (5.4%), all hooked, round_trip_back NULL for every one (no sell test possible). Big movers there (NOSTRA 0xe3a0 44x still 37x, MORTISE 0x616a 22.5x still 16x, XFLOP 0x82b9 21x still 8x, JUKI 0x8850 51x) but almost no priced snapshots: pons_v3 AND buyers>=15 AND mc 10k-100k scores 3 tokens in 168h, and a symbol probe found only other-address copies. Not backtestable, so not a candidate (n<30). Not the cause of the MEME/AURH/TEXEL gaps (those are not pons_v3). Held for the user: covering pons_v3 needs DRBT to price its snapshots, plus a slot (154 is REPLACE-ME).",
-  "[2026-12-09] d1209: data-gap class is venue-independent. CLAWDE 0xbf36 (1,078x plain v4, 409 buyers, top maker 1.5%, ETH quote), CLAWDE 0x9fae (127x, 5,069 buyers, not plain), MEME 0xeb4c and AURH 0xbe5c have NO snapshot at all, even with no launchpad/hooked clause (symbol probe, buyers >= 5, 48h). Not a label problem; the rows are missing. No condition can reach them."
+  "[2026-12-09] d1209: data-gap class is venue-independent. CLAWDE 0xbf36 (1,078x plain v4, 409 buyers, top maker 1.5%, ETH quote), CLAWDE 0x9fae (127x, 5,069 buyers, not plain), MEME 0xeb4c and AURH 0xbe5c have NO snapshot at all, even with no launchpad/hooked clause (symbol probe, buyers >= 5, 48h). Not a label problem; the rows are missing. No condition can reach them.",
+  "[2026-12-10] c154 self-improvement: arms 39 (29 live), max 4 tests, none retire-eligible. Calibration still blocked (token_history pre-approval). Unit tests 12/12. Column snapshot saved to runs/columns_c154.json (96 columns, 11 launchpads incl. pons_v3) so future cycles can diff exactly; previous cycles had no stored list. No new predicate added."
  ],
  "held": [
   "f442cb1e1265",
@@ -535,7 +536,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 0,
+   "alarms": 1,
    "baseline": {
     "ev_lcb": 0.0652,
     "hours": 168.0,
@@ -574,7 +575,7 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 0,
+   "alarms": 1,
    "baseline": {
     "ev_lcb": 0.0332,
     "hours": 168.0,
@@ -943,6 +944,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-09T18:48:05Z",
+ "updated": "2026-12-10T02:49:10Z",
  "version": 1
 }

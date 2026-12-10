@@ -7642,3 +7642,23 @@ alert2:
 
 # 6H REVIEW 2026-12-10 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (173rd review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 154 (2026-12-10 02:48 UTC): health + 7th-cycle self-improvement, no
+#   deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=102, 2x+ 51.0%, 10x+ 5, 100x+ 1, median 2.03x, ev -0.034 / ev_lcb -0.134
+#     -> ALARM 1 (first on 152)
+#   155 72h n=64, 2x+ 45.3%, 10x+ 3, 100x+ 1, median 1.93x, ev -0.105 / ev_lcb -0.226
+#     -> ALARM 1 (again; the c152 alarm had cleared at c153, so the count restarts at 1)
+#   CLAWDE 0x3635 kept running: ATH now $6.49M -> 152 421.6x (entry $15.4k), 155 373.5x
+#     (entry $17.4k). The 3x/10x ladder caps it at 10x, so the modelled EV hardly moves;
+#     the dip is the many sub-2x copies (half the 72h entries are below 2x).
+#   NEXT (c155, ~10:47): if either slot alarms again, the PLAYBOOK backtests the rollback
+#     target on the same window first and restores only if it is better. No condition has
+#     changed for weeks, so an identical-or-worse target (= the market) is the expected result.
+#   SELF-IMPROVEMENT: 39 arms (29 live), max 4 tests, none retire-eligible (rule: >= 8 tests
+#     and 0 wins). Calibration still blocked (token_history needs the user's pre-approval).
+#     Unit tests 12/12 green. Columns: saved a full snapshot (runs/columns_c154.json, 96
+#     columns, 11 launchpads incl. pons_v3) so later cycles can diff exactly - earlier cycles
+#     had no stored list. No predicate added this week.
+#   Sends last 24h: 152 38, 155 26; 154 0. candidates.py: []. RH backtests: 2 (2 today).
