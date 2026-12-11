@@ -7760,3 +7760,6 @@ alert2:
 #     the month's best call (CLAWDE 0x3635: 658x / 583x, ATH $10.1M), but the 3x/10x ladder
 #     counts that as 10x while half the copy-wave entries stay below 2x.
 #   Sends last 24h: 152 26, 155 18; 154 0. RH backtests: 7 (16 today).
+
+# 6H REVIEW 2026-12-11 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (177th review in a row). No changes.
