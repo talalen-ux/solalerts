@@ -536,7 +536,8 @@
   "[2026-12-10] d1210: backtest history looks EARLY-LIFE ONLY. 565 plain-v4 tokens of the last 48h now have buyers >= 100, but a backtest of 'plain AND buyers >= 100' (48h) scores only 12 - CLAWDE 0x3635 (876 buyers, 632x from 152's entry) is not among them. So snapshots stop early in a token's life; conditions on late-stage values (buyers >= 100, big mc) cannot be backtested. Early-entry filters (ours) are unaffected. The data-gap tokens (REVIVE 0xc663 834 buyers, casino, CLAWDE 0xbf36, MEME 0xeb4c, AURH) all have a known age_s, so the gap is not late pool indexing.",
   "[2026-12-10] c155: 2 consecutive watch alarms on BOTH 152 and 155 -> rollback check. 152 target = rev 4144 (ratio 4 instead of 5): same-window 72h backtest is TOKEN-FOR-TOKEN IDENTICAL (n=99, same reach buckets, same best list) -> no rollback; the alarm is the market. 155 target = rev 3864 has no hooked guard and FAILS strategies.lint (would admit unsellable hooked tokens) -> cannot be restored; 155 has run unchanged since 10-14. Keeping or pausing either slot is the user's call (agent may not disable filters). Context: CLAWDE 0x3635 is 632x/560x in this window but the ladder caps it at 10x; half the entries stay below 2x in a copy-wave week.",
   "[2026-12-10] c156: REPLACE-ME on BOTH 152 (baseline fail 2: recent-72h half ev -0.144 under ladder_3_10; long ev_lcb +0.005) and 155 (fail 2: long ev_lcb -0.053, recent half ev -0.064 under scalp_2). Alarms 3 on both. PLAYBOOK path: (1) best passing challenger - the only one on file, 152 cap45 (mc < 45000), re-tested on 168h/72h: n=176/105, near-identical to live (drops 1 post-ATH entry), FAILS (recent half ev -0.139, ev_lcb +0.009); candidates.py has nothing (all arms in 14-day cooldown). (2) restore previous condition - 152 rev 4144 is token-for-token identical on 72h (c155), 155 rev 3864 fails lint (no hooked guard). So no passing strategy exists for either slot: nothing to deploy; keep/pause is the user's call (agent may not disable). Regime, not filter: 7-day 2x+ is still 56.5%/56.8% and the slots hold the month's best call (CLAWDE 0x3635 658x/583x), but half the entries stay < 2x in a copy-wave week.",
-  "[2026-12-11] d1211: MOONCAT copy wave includes a vanity-address launcher (contracts ending ...7777). 3 plain copies ran 5.6-7x from 2-23k but neither slot matched: dropping top_maker < 50 still gives 0 matches for MOONCAT on 152's frame, so the wall is buyers >= 15 or buy > 5x sell (thin-buyer launches). Data gaps today: ONCURB 0x2075 54x (516 buyers), IBEX 0xcc80 30x, MOONCAT 0x7737 28.6x (1,147 buyers) have no early priced snapshot."
+  "[2026-12-11] d1211: MOONCAT copy wave includes a vanity-address launcher (contracts ending ...7777). 3 plain copies ran 5.6-7x from 2-23k but neither slot matched: dropping top_maker < 50 still gives 0 matches for MOONCAT on 152's frame, so the wall is buyers >= 15 or buy > 5x sell (thin-buyer launches). Data gaps today: ONCURB 0x2075 54x (516 buyers), IBEX 0xcc80 30x, MOONCAT 0x7737 28.6x (1,147 buyers) have no early priced snapshot.",
+  "[2026-12-11] c159: 3rd consecutive baseline FAIL on 152 (168h ev_lcb -0.037) and 155 (-0.078) - now the long-window lower bound itself is negative; recent halves pass. No passing challenger (candidates empty; cap45 failed at c156; previous revisions identical / lint-failing). 30-DAY CONTEXT (720h, same score model): 152 n=1830, 2x+ 56.7%, 10x+ 229, ladder_3_10 ev +0.155 / ev_lcb +0.101 (passes all gates); 155 n=1301, 2x+ 62.5%, 10x+ 115, best policy scalp_2 ev +0.108 / ev_lcb +0.080 (passes). The 7-day dip is a regime (12-07..12-10 copy waves), not a broken filter. Recommendation to the user: keep both running."
  ],
  "held": [
   "f442cb1e1265",
@@ -548,14 +549,14 @@
   "152": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.0053,
+    "ev_lcb": -0.0365,
     "hours": 168.0,
-    "n": 177,
-    "source": "2026-12-10T18:48:48Z"
+    "n": 183,
+    "source": "2026-12-11T18:48:52Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 2,
+   "failures": 3,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -564,14 +565,14 @@
   "154": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": -0.3315,
+    "ev_lcb": -0.5159,
     "hours": 336.0,
-    "n": 1,
-    "source": "2026-12-10T18:48:48Z"
+    "n": 2,
+    "source": "2026-12-11T18:48:52Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 30,
+   "failures": 31,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -585,15 +586,15 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 0,
+   "alarms": 1,
    "baseline": {
-    "ev_lcb": -0.0534,
+    "ev_lcb": -0.0775,
     "hours": 168.0,
-    "n": 125,
-    "source": "2026-12-10T18:48:48Z"
+    "n": 131,
+    "source": "2026-12-11T18:48:52Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 2,
+   "failures": 3,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -954,6 +955,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-11T10:48:34Z",
+ "updated": "2026-12-11T18:49:24Z",
  "version": 1
 }

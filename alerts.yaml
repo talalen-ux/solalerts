@@ -7828,3 +7828,25 @@ alert2:
 
 # 6H REVIEW 2026-12-11 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (180th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 159 (2026-12-11 18:48 UTC): health + baseline refresh, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=83, 2x+ 57.8%, 10x+ 8, median 2.22x, ev +0.050 / ev_lcb -0.061 (ok)
+#   155 72h n=62, 2x+ 53.2%, 10x+ 4, median 2.16x, ev -0.007 / ev_lcb -0.135 -> alarm 1
+#   New catch: パンチ 0xeb38 now 17.9x from 152's entry ($19.0k), 14.1x from 155's.
+#   Baselines (168h): 152 n=183, 2x+ 54.1%, 10x+ 22, ev_lcb -0.037 -> FAIL (3rd in a row)
+#     | 155 n=131, 2x+ 54.2%, 10x+ 11, ev_lcb -0.078 -> FAIL (3rd) | 154 336h n=2 (WATT 2.48x,
+#     RATCHET 1.70x - its 12-10 alert) -> FAIL (31st). The 168h 154 file (n=1, RATCHET <2x)
+#     was derived from the 336h run (WATT is older than 168h) rather than re-backtested.
+#   This time the recent halves pass and the LONG lower bound fails: the 7-day window lost the
+#     12-04 strong day and still holds the 12-07..12-10 copy waves.
+#   REPLACE-ME path: no passing challenger exists (candidates.py empty - 14-day cooldown;
+#     cap45 failed at c156; previous revisions identical / lint-failing). Nothing to deploy.
+#   30-DAY CONTEXT (2 extra backtests, same score model):
+#     152 720h n=1,830, 2x+ 56.7%, 10x+ 229, ladder_3_10 ev +0.155 / ev_lcb +0.101 - PASSES
+#     155 720h n=1,301, 2x+ 62.5%, 10x+ 115, scalp_2 ev +0.108 / ev_lcb +0.080 - PASSES
+#     (155's best 30-day exit is the 2x scalp, as the exit-style law says)
+#   READING: both filters are positive over 30 days on 1,300-1,800 alerts; the 7-day failure is
+#     the copy-wave regime. Recommendation to the user: KEEP BOTH RUNNING (the agent may not
+#     disable filters in any case).
+#   Sends last 24h: 152 20, 155 19, 154 1. RH backtests: 7 (15 today).
