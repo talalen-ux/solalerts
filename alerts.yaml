@@ -7763,3 +7763,17 @@ alert2:
 
 # 6H REVIEW 2026-12-11 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (177th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 157 (2026-12-11 02:48 UTC): health only, no deployment. ALARMS CLEAR.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=92, 2x+ 55.4%, 10x+ 6, 100x+ 1, median 2.08x, ev +0.021 / ev_lcb -0.085 (ok -
+#     mean back above zero; alarm count reset from 3 to 0)
+#   155 72h n=58, 2x+ 55.2%, 10x+ 4, 100x+ 1, median 2.58x, ev +0.018 / ev_lcb -0.115 (ok -
+#     alarm count reset from 3 to 0)
+#   The 72h window has rolled past the 12-07/12-08 copy waves: 2x+ back to 55% on both.
+#   New catch: CALYPSO 0x1464 - 152 at $21.4k = 35.0x, 155 at $24.5k = 30.6x (ATH $749k).
+#     CLAWDE 0x3635 holds at 658x / 583x (ATH $10.1M).
+#   154: sent its FIRST alert since late November (sent_total 30 -> 31; 1 in the last 24h).
+#   Baselines remain REPLACE-ME from c156 (no passing replacement exists); the next baseline
+#     refresh is c159. candidates.py: []. Sends last 24h: 152 18, 155 14, 154 1.
+#   RH backtests: 2 (2 today).

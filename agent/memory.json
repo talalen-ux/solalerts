@@ -545,7 +545,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 3,
+   "alarms": 0,
    "baseline": {
     "ev_lcb": 0.0053,
     "hours": 168.0,
@@ -584,7 +584,7 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 3,
+   "alarms": 0,
    "baseline": {
     "ev_lcb": -0.0534,
     "hours": 168.0,
@@ -953,6 +953,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-10T18:49:32Z",
+ "updated": "2026-12-11T02:48:35Z",
  "version": 1
 }
