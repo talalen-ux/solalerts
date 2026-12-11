@@ -7811,3 +7811,14 @@ alert2:
 #   These copies reach $20-37k on very few buyers - a bundled/vanity launcher. Logged only;
 #   no change proposed (thin-buyer launches are exactly what the walls exist to skip).
 #   RH backtests: 4 (6 today).
+
+# STRATEGY AGENT CYCLE 158 (2026-12-11 10:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=81, 2x+ 63.0%, 10x+ 9, 100x+ 1, median 2.59x, ev +0.114 / ev_lcb +0.001 (ok -
+#     the lower bound is back above zero for the first time since c147)
+#   155 72h n=59, 2x+ 59.3%, 10x+ 5, 100x+ 1, median 2.71x, ev +0.069 / ev_lcb -0.064 (ok)
+#   Recovery continues: 2x+ 55% -> 63% (152) and 55% -> 59% (155) since c157. New catches:
+#     CALYPSO 0x32a6 (152 at $18.3k = 13.6x, 155 10.5x), パンチ 0xeb38 (155 at $24.2k = 10.5x).
+#   Baselines are still REPLACE-ME from c156; the next refresh is c159 (~18:48), which now
+#     has a much better recent half to work with.
+#   Sends last 24h: 152 18, 155 18, 154 1. candidates.py: []. RH backtests: 2 (8 today).
