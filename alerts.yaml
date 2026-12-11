@@ -7780,3 +7780,34 @@ alert2:
 
 # 6H REVIEW 2026-12-11 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (178th review in a row). No changes.
+
+# DAILY OPS 2026-12-11 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   178th review in a row). No Solana changes.
+# 2) Top mooners (24h, buyers >= 100):
+#   - Drains / bundles (not alerted): RSI 0x7393 216x -> 0.19x, '7' 197x -> 0.19x, CALYPSO
+#     0xf141 147x -> 0.34x, '2026' 36x, Kenos 27x (all $7.6-7.8k launches, ~185 buyers, ->
+#     0.19x: one serial template), Shellbay 40x -> 0.79x, NEPTUNE 39x -> 0.59x, KITSU,
+#     MOONCAT 0xa99d, Poppy 0xa6cf ($177k launch -> 0.01x, again).
+#   - Plain runners CAUGHT: CALYPSO 0x1464 115x from launch, still 49.6x (152 at $21.4k =
+#     35.0x, 155 at $24.5k = 30.6x); DEBTDOG 0x1a45 26.8x from launch, still 12.6x (152 19.0x);
+#     CALYPSO 0xc7eb (152 10.7x, 155 8.5x), RSI 0x17b3 (8.7x / 6.9x), BENI 0xf8b7 (8.6x /
+#     5.8x), CALYPSO 0x32a6 (7.3x / 5.7x), Alfred (6.6x / 4.5x), ONCURB 0x2b7e (155 5.2x).
+#   - Plain DATA GAPS: ONCURB 0x2075 54x (still 51.8x, 516 buyers), IBEX 0xcc80 30x (still
+#     23.8x), MOONCAT 0x7737 28.6x (still 17.9x, 1,147 buyers) - no early priced snapshot.
+#   - Plain MISSES with data: MOONCAT copies 0xa883 / 0xb100 / 0xf5b3 ran 5.6-7.0x from
+#     $22-23k. Wall = buyers >= 15 or buy > 5x sell (dropping top_maker < 50 still gives 0).
+#   152 24h: n=21, 2x+ 71.4%, 10x+ 3, median 2.94x, ladder ev +0.279 / ev_lcb -0.139
+#     (ladder_2_5_20 ev +0.330 / -0.028).
+#   155 24h: n=20, 2x+ 70.0%, 10x+ 1, median 2.72x, ladder ev +0.009 / ev_lcb -0.292
+#     (scalp_2 ev +0.201 / -0.027).
+#   A STRONG DAY on both slots (2x+ ~70%), the best 24h since 12-06.
+# 3) Watchlist: CALYPSO x4 (3 caught: 35x, 10.7x, 7.3x; 1 drain 147x -> 0.34x), MOONCAT x10+
+#   (a vanity '...7777' launcher; 1 gap, several 3-7x misses at the buyers/ratio wall, 1
+#   drain), RSI x2 (1 caught 8.7x, 1 drain), ONCURB x2 (1 caught, 1 gap), DEBTDOG x2 (both
+#   caught), the $7.7k '185-buyer' drain template (RSI, 7, 2026, Kenos), Poppy (again).
+# 4) EXPERIMENT - MOONCAT wall attribution (1 backtest): 152's frame without top_maker < 50
+#   still matches 0 MOONCAT contracts, so the blocking wall is buyers >= 15 or buy > 5x sell.
+#   These copies reach $20-37k on very few buyers - a bundled/vanity launcher. Logged only;
+#   no change proposed (thin-buyer launches are exactly what the walls exist to skip).
+#   RH backtests: 4 (6 today).
