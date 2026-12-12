@@ -7915,3 +7915,19 @@ alert2:
 
 # 6H REVIEW 2026-12-12 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (184th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 162 (2026-12-12 18:48 UTC): health + baseline refresh, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=68, 2x+ 60.3%, 10x+ 7, median 2.72x, ev +0.081 / ev_lcb -0.043 (ok)
+#   155 72h n=42, 2x+ 61.9%, 10x+ 3, median 2.62x, ev +0.101 / ev_lcb -0.056 (ok)
+#   Baselines (168h): 152 n=190, 2x+ 54.2%, ev_lcb -0.068 -> FAIL (4th) | 155 n=123, 2x+
+#     52.9%, ev_lcb -0.103 -> FAIL (4th) | 154 336h n=1 (RATCHET 1.70x; WATT has aged out) ->
+#     FAIL (32nd). The 154 168h file reuses the 336h run (its only token, RATCHET, is 12-10).
+#   The failure has MOVED to the older half (12-05..12-09 copy waves: older-half ev -0.036 /
+#     -0.070 under scalp_2) while the recent 72h is now clearly positive on both slots. As the
+#     copy-wave days roll out of the 7-day window (~12-14), the baseline should recover if the
+#     current tape holds.
+#   REPLACE-ME path unchanged: no passing challenger (candidates.py empty), nothing to restore.
+#     30-day check from c159 (24h ago) stands: 152 ev_lcb +0.101 (n=1,830), 155 scalp_2 ev_lcb
+#     +0.080 (n=1,301); not re-run to save the daily budget. Keep/pause stays the user's call.
+#   Sends last 24h: 152 22, 155 5, 154 0. RH backtests: 5 (7 today).

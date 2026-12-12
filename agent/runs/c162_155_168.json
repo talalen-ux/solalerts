@@ -1,0 +1,1 @@
+{"window_hours": 168, "matched": 123, "scored": 123, "reached": [{"at_least_x": 100, "tokens": 1}, {"at_least_x": 50, "tokens": 1}, {"at_least_x": 20, "tokens": 4}, {"at_least_x": 10, "tokens": 10}, {"at_least_x": 5, "tokens": 31}, {"at_least_x": 3, "tokens": 48}, {"at_least_x": 2, "tokens": 65}], "post_ath": {"tokens": 6}}
