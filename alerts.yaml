@@ -7853,3 +7853,14 @@ alert2:
 
 # 6H REVIEW 2026-12-12 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (181st review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 160 (2026-12-12 02:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=79, 2x+ 59.5%, 10x+ 8, median 2.29x, ev +0.071 / ev_lcb -0.044 (ok)
+#   155 72h n=58, 2x+ 53.4%, 10x+ 4, median 2.16x, ev -0.004 / ev_lcb -0.136 -> ALARM 2
+#     (2nd in a row, by a hair) -> ledger.py advises ROLLBACK. The only earlier 155 revision
+#     (3864) has no hooked guard and FAILS strategies.lint (checked at c155), so there is no
+#     restorable target and no same-window comparison to run. No restore.
+#   Context: 155's 30-day check at c159 passed (scalp_2 ev +0.108 / ev_lcb +0.080, n=1,301);
+#     the 7-day/72h dip is the copy-wave regime. Keep/pause stays the user's call.
+#   Sends last 24h: 152 23, 155 18, 154 0. candidates.py: []. RH backtests: 2 (2 today).
