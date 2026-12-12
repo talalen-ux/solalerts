@@ -7867,3 +7867,31 @@ alert2:
 
 # 6H REVIEW 2026-12-12 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (182nd review in a row). No changes.
+
+# DAILY OPS 2026-12-12 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   182nd review in a row). No Solana changes.
+# 2) Top mooners (24h, buyers >= 100):
+#   - ASTRA 0xebe9: 68.5x from a $37.2k launch, still $1.95M (52x), PLAIN v4, 111 buyers, 2.5h
+#     old. MISSED with data: priced at $32.6k; 152's frame without the ratio and top_maker
+#     clauses matches it at $47.3k = 54x, so the wall is buy > 5x sell or top_maker < 50 (a
+#     ratio-5-law cost, like RAM). 155 cannot see it (mc cap $45k).
+#   - Drains (not alerted): Pizza 0xa534 204x -> 0.39x, Justice for punch 33x -> 0.23x, パンチ
+#     0x3d1e ($37.5k launch -> 0.04x), BEAT ($17.9k -> 0.08x within 1.6h), ASTRA 0xbd8c ($73k
+#     -> 0.02x), poteto 17x -> 0.19x.
+#   - Plain DATA GAPS / other venues: LIFT 0xe88a 38.8x from $14.9k (still 30x, 867 buyers),
+#     PUNCH 0x90ae 18.4x (still 11x, 930 buyers), PROMIS 25x, CALYPSO 0x5b98 19.6x - no
+#     plain priced snapshot; PARITY 0xf1fc and CALYPSO 0xfd7b graduated (pons_v2).
+#   - Plain runners CAUGHT: パンチ 0xeb38 now 23.7x from launch / still 20x (152 17.9x, 155
+#     14.1x), Punch 0xb604 (6.7x / 6.3x), CHIP LOCK (5.0x / 3.9x), Otto (4.7x / 3.2x), Pizza
+#     0xe2bd (152 4.6x), can (4.2x / 3.0x).
+#   152 24h: n=19, 2x+ 42.1%, 10x+ 1, median 1.80x, ladder ev -0.147 / ev_lcb -0.425.
+#   155 24h: n=12, 2x+ 50.0%, 10x+ 1, median 2.45x, ladder ev +0.054 / ev_lcb -0.350.
+#   A weak day for 152 (a PUNCH/パンチ copy wave: Punch x3 + Justice for punch, most < 2x).
+# 3) Watchlist: PUNCH/パンチ/Punch x6+ (1 caught 17.9x, 1 caught 6.7x, 1 gap 18x, drains),
+#   ASTRA x7 (1 big miss 54-78x, the '...7777' copies all 1.1-1.9x, 1 drain), CALYPSO x5,
+#   WORKSHOP x3, QLINK x2, Pizza x2. New names: ASTRA, LIFT, PROMIS, PARITY, CHIP LOCK, Otto.
+# 4) EXPERIMENT - ASTRA wall attribution (2 backtests): see 2). Second ratio-5 cost this month
+#   (RAM earlier). The ratio-5 law stays: it is what blocks the post-drain falling knives.
+#   Logged only. Weekly law review is due tomorrow (12-13).
+#   RH backtests: 5 (7 today).
