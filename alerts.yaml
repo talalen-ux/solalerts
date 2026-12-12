@@ -7895,3 +7895,17 @@ alert2:
 #   (RAM earlier). The ratio-5 law stays: it is what blocks the post-drain falling knives.
 #   Logged only. Weekly law review is due tomorrow (12-13).
 #   RH backtests: 5 (7 today).
+
+# STRATEGY AGENT CYCLE 161 (2026-12-12 10:48 UTC): health + 7th-cycle self-improvement, no
+#   deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=65, 2x+ 60.0%, 10x+ 8, median 2.29x, ev +0.077 / ev_lcb -0.049 (ok)
+#   155 72h n=48, 2x+ 58.3%, 10x+ 4, median 2.62x, ev +0.057 / ev_lcb -0.090 (ok - the c160
+#     alarm CLEARS; count reset to 0)
+#   SELF-IMPROVEMENT: 39 arms (29 live), max 4 tests, none retire-eligible (>= 8 tests and 0
+#     wins). Columns: first exact diff against runs/columns_c154.json - 96 columns, none new,
+#     none gone. Calibration still blocked (token_history needs the user's pre-approval).
+#     Unit tests 12/12 green. No predicate added.
+#   Baselines stay REPLACE-ME from c159 (7-day ev_lcb < 0; 30-day passes on both); the next
+#     refresh is c162 (~18:48).
+#   Sends last 24h: 152 19, 155 12, 154 0. candidates.py: []. RH backtests: 2 (2 today).
