@@ -7850,3 +7850,6 @@ alert2:
 #     the copy-wave regime. Recommendation to the user: KEEP BOTH RUNNING (the agent may not
 #     disable filters in any case).
 #   Sends last 24h: 152 20, 155 19, 154 1. RH backtests: 7 (15 today).
+
+# 6H REVIEW 2026-12-12 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (181st review in a row). No changes.
