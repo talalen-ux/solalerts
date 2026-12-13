@@ -538,7 +538,8 @@
   "[2026-12-10] c156: REPLACE-ME on BOTH 152 (baseline fail 2: recent-72h half ev -0.144 under ladder_3_10; long ev_lcb +0.005) and 155 (fail 2: long ev_lcb -0.053, recent half ev -0.064 under scalp_2). Alarms 3 on both. PLAYBOOK path: (1) best passing challenger - the only one on file, 152 cap45 (mc < 45000), re-tested on 168h/72h: n=176/105, near-identical to live (drops 1 post-ATH entry), FAILS (recent half ev -0.139, ev_lcb +0.009); candidates.py has nothing (all arms in 14-day cooldown). (2) restore previous condition - 152 rev 4144 is token-for-token identical on 72h (c155), 155 rev 3864 fails lint (no hooked guard). So no passing strategy exists for either slot: nothing to deploy; keep/pause is the user's call (agent may not disable). Regime, not filter: 7-day 2x+ is still 56.5%/56.8% and the slots hold the month's best call (CLAWDE 0x3635 658x/583x), but half the entries stay < 2x in a copy-wave week.",
   "[2026-12-11] d1211: MOONCAT copy wave includes a vanity-address launcher (contracts ending ...7777). 3 plain copies ran 5.6-7x from 2-23k but neither slot matched: dropping top_maker < 50 still gives 0 matches for MOONCAT on 152's frame, so the wall is buyers >= 15 or buy > 5x sell (thin-buyer launches). Data gaps today: ONCURB 0x2075 54x (516 buyers), IBEX 0xcc80 30x, MOONCAT 0x7737 28.6x (1,147 buyers) have no early priced snapshot.",
   "[2026-12-11] c159: 3rd consecutive baseline FAIL on 152 (168h ev_lcb -0.037) and 155 (-0.078) - now the long-window lower bound itself is negative; recent halves pass. No passing challenger (candidates empty; cap45 failed at c156; previous revisions identical / lint-failing). 30-DAY CONTEXT (720h, same score model): 152 n=1830, 2x+ 56.7%, 10x+ 229, ladder_3_10 ev +0.155 / ev_lcb +0.101 (passes all gates); 155 n=1301, 2x+ 62.5%, 10x+ 115, best policy scalp_2 ev +0.108 / ev_lcb +0.080 (passes). The 7-day dip is a regime (12-07..12-10 copy waves), not a broken filter. Recommendation to the user: keep both running.",
-  "[2026-12-12] d1212: ASTRA 0xebe9 (plain v4, launch $37k, now $1.95M) was priced at $32.6k but neither slot matched; 152's frame WITHOUT the ratio and top_maker clauses matches it at $47.3k = 54x, so the blocking wall is buy > 5x sell or top_maker < 50 (a ratio-5-law cost, like RAM). The vanity '...7777' launcher shipped 3 ASTRA copies, all 1.1-1.9x - the 7777 copies are not the runners."
+  "[2026-12-12] d1212: ASTRA 0xebe9 (plain v4, launch $37k, now $1.95M) was priced at $32.6k but neither slot matched; 152's frame WITHOUT the ratio and top_maker clauses matches it at $47.3k = 54x, so the blocking wall is buy > 5x sell or top_maker < 50 (a ratio-5-law cost, like RAM). The vanity '...7777' launcher shipped 3 ASTRA copies, all 1.1-1.9x - the 7777 copies are not the runners.",
+  "[2026-12-13] d1213: entry-band shift on 152. In the last 24h 25 of 152's 34 entries (74%) came in at $45-100k (VERIQ x2, LATCH x2, Nautilo, OFFROUTER, CALYPSO 0xda6d at $41-49k): 2x+ 56%, 5x+ 0, ladder ev -0.277 / lcb -0.434. The <$45k part (= the cap45 variant) had n=9, 2x+ 89%, ladder ev +0.429, scalp lcb +0.106. One day only (n=9/25); it adds weight to the held cap45 idea (720h-positive at c145/d1207) but the decision stays with the user. 155 sent only 7-8 in 24h (lowest in weeks) - the flow has moved above its $45k cap."
  ],
  "held": [
   "f442cb1e1265",
@@ -956,6 +957,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-13T02:48:37Z",
+ "updated": "2026-12-13T07:07:03Z",
  "version": 1
 }

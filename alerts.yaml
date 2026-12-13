@@ -7947,3 +7947,69 @@ alert2:
 
 # 6H REVIEW 2026-12-13 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (186th review in a row). No changes.
+
+# DAILY OPS 2026-12-13 (07:06 UTC) + WEEKLY LAW REVIEW:
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   186th review in a row). No Solana changes.
+# 2) Top mooners (24h, buyers >= 100):
+#   - Drains (not alerted): SI 0x68c4 550x -> 0.71x (plain, 517 buyers), CALYPSO 0xc9d1 218x
+#     -> 0.19x, CTO 56x -> 0.23x, HUH / ONEIR / LUCKYCAT (~10x -> 0.97x, one $2.55k template).
+#   - Other venues: SEAL 64x (still 51x), GPT6.3 36x, STBEAT 24x from $16.9k (2,181 buyers),
+#     HMM 19x from $17.0k - not plain v4.
+#   - Plain runners CAUGHT: TESSERA 0xe567 (152 20.4x at $15.5k, 155 13.4x - now back at
+#     ~1x from a $317k peak), PARITY 0xac9f (152 9.3x at $35.5k, 155 8.0x), VERIQ x2 (5.0x /
+#     3.9x), Nautilo 4.6x, LATCH x2 (4.5x / 4.3x), OXVA (3.7x / 3.0x).
+#   152 24h: n=34, 2x+ 64.7%, 10x+ 1, median 2.80x, ladder ev -0.090 / ev_lcb -0.303
+#     (scalp_2 ev +0.136 / -0.039).
+#   155 24h: n=7, 2x+ 85.7%, 10x+ 1, median 2.99x, ladder ev +0.222 / ev_lcb -0.356 (scalp_2
+#     ev +0.396 / +0.013). Only 7 entries - its lowest day in weeks.
+# 3) Watchlist: CALYPSO x5+ (wave continues; 1 drain 218x), TESSERA x3, LATCH x2, VERIQ x2,
+#   PARITY x2, the $2.55k '10x-then-1x' template (HUH, ONEIR, LUCKYCAT). New: SEAL, GPT6.3,
+#   STBEAT, HMM, VERIQ, LATCH, Nautilo, OXVA, OFFROUTER, POLYNIUM.
+# 4) EXPERIMENT - where did 152's entries sit? (1 backtest: the cap45 variant on 24h)
+#   152 n=34 = 9 at $15-45k + 25 at $45-100k. The $15-45k part: 2x+ 89%, ladder ev +0.429,
+#   scalp ev_lcb +0.106. The $45-100k part: 2x+ 56%, 5x+ 0, ladder ev -0.277 / lcb -0.434.
+#   FINDING: the plain flow moved UP - most entries now arrive at $40-50k, above 155's cap
+#   (hence 155's 7 alerts) and into 152's weakest band. One day (n=9/25), so it is a lead,
+#   not a gate result; it adds weight to the held 152 cap45 idea (720h-positive at c145).
+#   The decision stays with the user.
+#   RH backtests: 4 (4 today).
+# 5) WEEKLY LAW REVIEW (12-07..12-13):
+#   HELD:
+#     - Round-trip law: TESSERA 20x -> 1.0x, ballhog, 401k 0x2a33, JUKI, SI 550x -> 0.71x.
+#       Runners give it all back within a day; the ladder is the exit that pays.
+#     - Hooked sell-test law: 0 exceptions again (casino 875x, UPDOG, QC, Gaberil, the
+#       401k/LUMEO/CABINS venues): round_trip_back < 0.85 or NULL on every one. 2+ weeks.
+#     - Regime law: the 12-07..12-10 dip hit both slots together and recovered together
+#       (152 72h ev +0.185 -> +0.003 -> +0.114; 155 alarmed twice, cleared twice).
+#     - Ratio-5 law: one more runner cost (ASTRA 0xebe9, 54x from $47k, 12-12) and it kept
+#       blocking post-drain knives. Net keep.
+#     - Repeat-name law: not a gate (CLAWDE x9 incl. the 6,450x; CALYPSO x5; PUNCH x6;
+#       MOONCAT x10).
+#   CHANGED:
+#     - The 7-day baseline gate now fails while the 30-day passes: the gate punishes a 3-day
+#       copy-wave regime (c156-c162, 4 fails) although 720h ev_lcb is +0.101 (152) and
+#       +0.080 (155, scalp). The REPLACE-ME path had nothing to promote all week.
+#     - The 3x/10x ladder hides the month's best call: CLAWDE 0x3635 (658x / 583x) counts as
+#       10x, so the model can show a negative week that holds a 600x catch.
+#     - Entry band moved up (12-13): most plain entries now arrive at $40-50k; 155 (cap $45k)
+#       fell to 7 alerts/day and 152's $45-100k band carried its losses.
+#   NEW:
+#     - pons_v3 venue (12-08): 5% of launches, all hooked, round_trip_back NULL, barely priced
+#       in backtests - unreachable for now.
+#     - Backtest history is EARLY-LIFE ONLY (12-10): late-stage conditions (buyers >= 100)
+#       cannot be backtested; early-entry filters are unaffected.
+#     - The data gap is venue-independent (12-09): CLAWDE 0xbf36 1,078x, MEME 0xeb4c, AURH,
+#       REVIVE, LIFT, PUNCH 0x90ae have no snapshot at all - DRBT-side.
+#     - Vanity '...7777' launcher (12-11/12): MOONCAT and ASTRA copies, mostly 1-2x, reach
+#       $20-50k on very few buyers; the buyers/ratio walls skip them.
+#   BROKE: nothing. No filter changed all week.
+#   PROCESS: every scheduled run executed; Workflow was not used in unattended runs (PLAYBOOK
+#     rule) despite the standing ultracode reminder. Rollback checks ran correctly at c155
+#     (152 target identical, 155 target lint-failing). A full DRBT column snapshot was added
+#     (runs/columns_c154.json) and diffed at c161 (no change).
+#   UNTESTED: all Solana laws (connector refused since 11-17; 186 reviews skipped).
+#   OPEN FOR USER: keep/pause 152 and 155 (REPLACE-ME on the 7-day gate, positive over 30
+#     days - recommendation: keep); defirobot re-auth; 154 keep or pause (32 baseline fails,
+#     1 alert in 14 days); token_history pre-approval; the 152 mc < 45k cap (today's band
+#     split adds weight to it).
