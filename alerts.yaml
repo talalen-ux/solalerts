@@ -7931,3 +7931,6 @@ alert2:
 #     30-day check from c159 (24h ago) stands: 152 ev_lcb +0.101 (n=1,830), 155 scalp_2 ev_lcb
 #     +0.080 (n=1,301); not re-run to save the daily budget. Keep/pause stays the user's call.
 #   Sends last 24h: 152 22, 155 5, 154 0. RH backtests: 5 (7 today).
+
+# 6H REVIEW 2026-12-13 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (185th review in a row). No changes.
