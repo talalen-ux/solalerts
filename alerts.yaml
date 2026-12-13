@@ -7934,3 +7934,13 @@ alert2:
 
 # 6H REVIEW 2026-12-13 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (185th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 163 (2026-12-13 02:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=72, 2x+ 59.7%, 10x+ 7, median 2.72x, ev +0.074 / ev_lcb -0.046 (ok)
+#   155 72h n=40, 2x+ 65.0%, 10x+ 4, median 2.71x, ev +0.139 / ev_lcb -0.022 (ok - best 155
+#     72h since c147)
+#   New catch: TESSERA 0xe567 - 152 at $15.5k = 20.4x, 155 at $23.7k = 13.4x (ATH $317k).
+#   Recovery holds for a 5th cycle. Baselines stay REPLACE-ME until the 12-05..12-09 days
+#     leave the 7-day window; next refresh c165 (12-13 ~18:48).
+#   Sends last 24h: 152 32, 155 8, 154 0. candidates.py: []. RH backtests: 2 (2 today).
