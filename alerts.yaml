@@ -8029,3 +8029,17 @@ alert2:
 
 # 6H REVIEW 2026-12-13 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (188th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 165 (2026-12-13 18:48 UTC): health + baseline refresh, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=78, 2x+ 59.0%, 10x+ 6, median 2.62x, ev +0.065 / ev_lcb -0.051 (ok)
+#   155 72h n=31, 2x+ 67.7%, 10x+ 4, median 2.71x, ev +0.173 / ev_lcb -0.010 (ok)
+#   Baselines (168h): 152 n=199, 2x+ 55.8%, ev_lcb -0.047 -> FAIL (5th; improving from -0.068,
+#     older-half ev now -0.0005) | 155 n=110, 2x+ 54.6%, ev_lcb -0.087 -> FAIL (5th; from
+#     -0.103) | 154 -> FAIL (33rd; its files reuse c162's 336h run - no new 154 sends since
+#     12-11, sent_total 31 - to save the budget).
+#   Trend: the copy-wave days are leaving the 7-day window and both baselines are climbing
+#     back toward zero; another day of the current tape should flip 152.
+#   REPLACE-ME path unchanged: nothing passing to promote (candidates.py empty), nothing to
+#     restore. Keep/pause stays with the user (recommendation: keep).
+#   Sends last 24h: 152 36, 155 7, 154 0. RH backtests: 4 (10 today).
