@@ -8013,3 +8013,13 @@ alert2:
 #     days - recommendation: keep); defirobot re-auth; 154 keep or pause (32 baseline fails,
 #     1 alert in 14 days); token_history pre-approval; the 152 mc < 45k cap (today's band
 #     split adds weight to it).
+
+# STRATEGY AGENT CYCLE 164 (2026-12-13 10:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=75, 2x+ 61.3%, 10x+ 6, median 2.67x, ev +0.094 / ev_lcb -0.024 (ok)
+#   155 72h n=36, 2x+ 66.7%, 10x+ 4, median 2.71x, ev +0.160 / ev_lcb -0.010 (ok - lower bound
+#     nearly at zero; best 155 72h since c147)
+#   155's volume keeps falling (sends last 24h: 6; 72h n=36 vs 61-70 a week ago): the plain flow
+#     now enters at $40-50k, above its $45k cap (d1213 finding). 152 sent 38 in 24h.
+#   Baselines stay REPLACE-ME; next refresh c165 (~18:48). candidates.py: []. 154: 0 sends.
+#   RH backtests: 2 (6 today).
