@@ -8023,3 +8023,6 @@ alert2:
 #     now enters at $40-50k, above its $45k cap (d1213 finding). 152 sent 38 in 24h.
 #   Baselines stay REPLACE-ME; next refresh c165 (~18:48). candidates.py: []. 154: 0 sends.
 #   RH backtests: 2 (6 today).
+
+# 6H REVIEW 2026-12-13 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (187th review in a row). No changes.
