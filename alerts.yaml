@@ -7944,3 +7944,6 @@ alert2:
 #   Recovery holds for a 5th cycle. Baselines stay REPLACE-ME until the 12-05..12-09 days
 #     leave the 7-day window; next refresh c165 (12-13 ~18:48).
 #   Sends last 24h: 152 32, 155 8, 154 0. candidates.py: []. RH backtests: 2 (2 today).
+
+# 6H REVIEW 2026-12-13 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (186th review in a row). No changes.
