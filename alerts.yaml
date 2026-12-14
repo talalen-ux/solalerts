@@ -8087,3 +8087,17 @@ alert2:
 #   floor is not the wall - buyers >= 15, buy > 5x sell or top_maker < 50 blocked both. The
 #   mc-floor law (12-05: a $12k floor is a no-op) holds. Logged only.
 #   RH backtests: 4 (4 today).
+
+# STRATEGY AGENT CYCLE 167 (2026-12-14 10:48 UTC): health + 3 candidates, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=105, 2x+ 48.6%, 10x+ 2, median 1.90x, ev -0.064 / ev_lcb -0.162 -> ALARM 1
+#   155 72h n=36, 2x+ 44.4%, 10x+ 1, median 1.83x, ev -0.115 / ev_lcb -0.273 -> ALARM 1
+#   A new copy-wave dip (12-13/14: WT x4, SATS x3, CALYPSO, BLOCKRISE x5): both slots together
+#     (regime law). 152 sent 48 in 24h - the most in weeks.
+#   CANDIDATES (3, all 155 loosenings back from cooldown), 168h only:
+#     mc_min:down (mc > 10k)   n=117, best policy scalp_2 ev -0.041 / ev_lcb -0.134
+#     buyers:down (>= 20)      n=120, scalp_2 ev -0.005 / ev_lcb -0.098
+#     ratio:down (buy > 4x)    n=116, scalp_2 ev -0.046 / ev_lcb -0.140
+#     All fail the ev_lcb > 0 gate on the long window outright, so their 72h runs were skipped
+#     (3 backtests saved). Recorded as tested (cooldown restarts). NO DEPLOYMENT.
+#   Sends last 24h: 152 48, 155 18, 154 0. RH backtests: 5 (9 today).
