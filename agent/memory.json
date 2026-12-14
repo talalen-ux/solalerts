@@ -138,8 +138,8 @@
    "wins": 0
   },
   "plain_v4:top:down": {
-   "sum_delta": 0.0356,
-   "tests": 3,
+   "sum_delta": 0.0372,
+   "tests": 4,
    "wins": 0
   },
   "plain_v4:top:up": {
@@ -449,6 +449,12 @@
    "at": "2026-12-10T18:49:11Z",
    "passed": 0,
    "run": "runs/c156_152_cap45.json",
+   "tested": 1
+  },
+  {
+   "at": "2026-12-14T02:48:53Z",
+   "passed": 0,
+   "run": "runs/c166_eval.json",
    "tested": 1
   }
  ],
@@ -875,9 +881,9 @@
   "dbbefc2856ae": {
    "arm": "plain_v4:top:down",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 30 AND mc > 15000 AND mc < 45000",
-   "date": "2026-11-29T18:49:03Z",
-   "ev_lcb": 0.0373,
-   "n": 234,
+   "date": "2026-12-14T02:48:53Z",
+   "ev_lcb": -0.0855,
+   "n": 94,
    "pass": false,
    "slot": "155"
   },
@@ -957,6 +963,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-13T18:48:45Z",
+ "updated": "2026-12-14T02:48:53Z",
  "version": 1
 }

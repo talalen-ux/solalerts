@@ -8046,3 +8046,16 @@ alert2:
 
 # 6H REVIEW 2026-12-14 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (189th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 166 (2026-12-14 02:48 UTC): health + 1 candidate, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=86, 2x+ 55.8%, 10x+ 6, median 2.46x, ev +0.025 / ev_lcb -0.084 (ok)
+#   155 72h n=29, 2x+ 69.0%, 10x+ 3, median 2.71x, ev +0.188 / ev_lcb -0.000 (ok - lower bound
+#     at zero; 155 now sends ~3-7/day as the flow sits above its $45k cap)
+#   New catch: BLOCKRISE 0xa12b - 152 at $36.4k = 14.1x (ATH $512k).
+#   CANDIDATE (first one out of the 14-day cooldown): 155 plain_v4:top:down (top_maker < 30
+#     instead of < 40). 168h n=94 (live 110), 2x+ 55.3%, 10x+ 6 (live 9), ev_lcb -0.086 vs
+#     champion -0.087 (+0.002); 72h n=26 (live 29). FAILS (ev_lcb <= 0, older half < 0).
+#     It drops 3 of 155's 10x tokens for no lower-bound gain - the same lesson as the 12-01
+#     top<30 test. ledger.py: NO DEPLOYMENT.
+#   Sends last 24h: 152 31, 155 3, 154 0. RH backtests: 4 (4 today).
