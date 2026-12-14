@@ -8062,3 +8062,28 @@ alert2:
 
 # 6H REVIEW 2026-12-14 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (190th review in a row). No changes.
+
+# DAILY OPS 2026-12-14 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   190th review in a row). No Solana changes.
+# 2) Top mooners (24h, buyers >= 100):
+#   - Plain MISSES with data: BLOCKRISE 0xf53e 59x from $11.5k (still 59x, $676k, 609 buyers;
+#     priced at $12.4k -> 55x), CALYPSO 0xede1 30x from $11.7k (still at ATH $349k; priced at
+#     $13.5k -> 26x). Neither slot matched; see 4).
+#   - Plain runners CAUGHT: BLOCKRISE 0xa12b (152 14.1x - now back to 1.0x), WT 0xaf83 (152 5.5x,
+#     155 4.6x), CALYPSO 0xdd50 (4.2x / 3.5x), CALYPSO 0xd0be 4.0x, WHITE 0x9975 3.9x.
+#   - Other venues / not plain: WT 0x1077 70x (still 31x, 1,352 buyers), BIRD 60x -> 7x, WHITE
+#     0x229c 58x (still 56x), CMEOW 33x, SATS x2 23x/21x.
+#   - Drains: PENGUIN ($29.9k launch -> 0.05x), AI ($383k launch -> 0.00x), CALYPSO 0xd686
+#     20x -> 0.73x, AU 11x -> 0.99x.
+#   152 24h: n=42, 2x+ 40.5%, 10x+ 1, median 1.67x, ladder ev -0.373 / ev_lcb -0.517.
+#   155 24h: n=12, 2x+ 25.0%, 10x+ 0, median 1.71x, ladder ev -0.463 / ev_lcb -0.597.
+#   A WEAK COPY-WAVE DAY on both slots: WT x4, SATS x2, CALYPSO x5, BLOCKRISE x5 - most
+#     copies stall below 2x; the two big BLOCKRISE/CALYPSO runners were missed.
+# 3) Watchlist: CALYPSO (now 10+ contracts in a week), BLOCKRISE x5, WT x4, WHITE x3, SATS x3,
+#   VERIQ, CLAWDE (still recurring). New: WT, BIRD, WHITE, CMEOW, SATS, PENGUIN, BROK, SATHOOD.
+# 4) EXPERIMENT - is the $15k mc floor why BLOCKRISE 0xf53e / CALYPSO 0xede1 were missed? (1
+#   backtest) 152's frame with mc > 12000: the 24h set is IDENTICAL (n=42, same reach). So the
+#   floor is not the wall - buyers >= 15, buy > 5x sell or top_maker < 50 blocked both. The
+#   mc-floor law (12-05: a $12k floor is a no-op) holds. Logged only.
+#   RH backtests: 4 (4 today).
