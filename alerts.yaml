@@ -8101,3 +8101,6 @@ alert2:
 #     All fail the ev_lcb > 0 gate on the long window outright, so their 72h runs were skipped
 #     (3 backtests saved). Recorded as tested (cooldown restarts). NO DEPLOYMENT.
 #   Sends last 24h: 152 48, 155 18, 154 0. RH backtests: 5 (9 today).
+
+# 6H REVIEW 2026-12-14 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (191st review in a row). No changes.
