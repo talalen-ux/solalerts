@@ -546,7 +546,8 @@
   "[2026-12-11] c159: 3rd consecutive baseline FAIL on 152 (168h ev_lcb -0.037) and 155 (-0.078) - now the long-window lower bound itself is negative; recent halves pass. No passing challenger (candidates empty; cap45 failed at c156; previous revisions identical / lint-failing). 30-DAY CONTEXT (720h, same score model): 152 n=1830, 2x+ 56.7%, 10x+ 229, ladder_3_10 ev +0.155 / ev_lcb +0.101 (passes all gates); 155 n=1301, 2x+ 62.5%, 10x+ 115, best policy scalp_2 ev +0.108 / ev_lcb +0.080 (passes). The 7-day dip is a regime (12-07..12-10 copy waves), not a broken filter. Recommendation to the user: keep both running.",
   "[2026-12-12] d1212: ASTRA 0xebe9 (plain v4, launch $37k, now $1.95M) was priced at $32.6k but neither slot matched; 152's frame WITHOUT the ratio and top_maker clauses matches it at $47.3k = 54x, so the blocking wall is buy > 5x sell or top_maker < 50 (a ratio-5-law cost, like RAM). The vanity '...7777' launcher shipped 3 ASTRA copies, all 1.1-1.9x - the 7777 copies are not the runners.",
   "[2026-12-13] d1213: entry-band shift on 152. In the last 24h 25 of 152's 34 entries (74%) came in at $45-100k (VERIQ x2, LATCH x2, Nautilo, OFFROUTER, CALYPSO 0xda6d at $41-49k): 2x+ 56%, 5x+ 0, ladder ev -0.277 / lcb -0.434. The <$45k part (= the cap45 variant) had n=9, 2x+ 89%, ladder ev +0.429, scalp lcb +0.106. One day only (n=9/25); it adds weight to the held cap45 idea (720h-positive at c145/d1207) but the decision stays with the user. 155 sent only 7-8 in 24h (lowest in weeks) - the flow has moved above its $45k cap.",
-  "[2026-12-14] d1214: mc floor still a no-op (law holds). BLOCKRISE 0xf53e (55x, priced at $12.4k) and CALYPSO 0xede1 (25.9x, priced at $13.5k) were missed by both slots; 152's frame with mc > 12000 instead of 15000 gives the IDENTICAL 24h set (n=42), so the blocking wall is buyers/ratio/top_maker, not the floor."
+  "[2026-12-14] d1214: mc floor still a no-op (law holds). BLOCKRISE 0xf53e (55x, priced at $12.4k) and CALYPSO 0xede1 (25.9x, priced at $13.5k) were missed by both slots; 152's frame with mc > 12000 instead of 15000 gives the IDENTICAL 24h set (n=42), so the blocking wall is buyers/ratio/top_maker, not the floor.",
+  "[2026-12-14] c168: the 12-14 copy-wave mooners (BLOCKRISE 0xf53e 38.6x from $17.7k, WT 0xb811 33.9x, ARBIHOOD 0x3d6c 23.5x, KEEPR 0xb3aa 15.0x, CALYPSO 0xede1 11.5x) are walled by top_maker_pct < 50: one sender bought 70-97% of supply. 152's frame with top_maker >= 50 instead: 168h n=58, 10x+ 15.5% (live 5.2%), ladder_3_10 ev +0.173 / lcb -0.104; 720h n=94 (58 of them in the last 7 days - a new December pattern), best scalp_2 ev +0.033 / lcb -0.073. Too thin to pass; the approximate union with live 152 lifts 168h lcb only -0.073 -> -0.066. Re-test at the 12-20 law review once n grows; not queued (it would burn 2 backtests a cycle with no new data)."
  ],
  "held": [
   "f442cb1e1265",
@@ -556,16 +557,16 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 1,
+   "alarms": 2,
    "baseline": {
-    "ev_lcb": -0.0472,
+    "ev_lcb": -0.0733,
     "hours": 168.0,
-    "n": 199,
-    "source": "2026-12-13T18:48:45Z"
+    "n": 231,
+    "source": "2026-12-14T18:49:31Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 5,
+   "failures": 6,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -577,11 +578,11 @@
     "ev_lcb": -0.6655,
     "hours": 336.0,
     "n": 1,
-    "source": "2026-12-13T18:48:45Z"
+    "source": "2026-12-14T18:49:31Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 33,
+   "failures": 34,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -595,15 +596,15 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 1,
+   "alarms": 2,
    "baseline": {
-    "ev_lcb": -0.0871,
+    "ev_lcb": -0.1385,
     "hours": 168.0,
-    "n": 110,
-    "source": "2026-12-13T18:48:45Z"
+    "n": 120,
+    "source": "2026-12-14T18:49:31Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 5,
+   "failures": 6,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -631,9 +632,9 @@
    "date": "2026-12-14T10:49:25Z",
    "ev_lcb": -0.098,
    "n": 120,
+   "note": "c167: 168h only (best policy scalp_2); long ev_lcb <= 0 fails the gate outright, so the 72h run was skipped to save budget",
    "pass": false,
-   "slot": "155",
-   "note": "c167: 168h only (best policy scalp_2); long ev_lcb <= 0 fails the gate outright, so the 72h run was skipped to save budget"
+   "slot": "155"
   },
   "08f1f119603b": {
    "arm": "plain_v4:buyers:up",
@@ -659,9 +660,9 @@
    "date": "2026-12-14T10:49:25Z",
    "ev_lcb": -0.14,
    "n": 116,
+   "note": "c167: 168h only (best policy scalp_2); long ev_lcb <= 0 fails the gate outright, so the 72h run was skipped to save budget",
    "pass": false,
-   "slot": "155",
-   "note": "c167: 168h only (best policy scalp_2); long ev_lcb <= 0 fails the gate outright, so the 72h run was skipped to save budget"
+   "slot": "155"
   },
   "36a4e5915a4f": {
    "arm": "plain_v4:ratio:up",
@@ -851,9 +852,9 @@
    "date": "2026-12-14T10:49:25Z",
    "ev_lcb": -0.134,
    "n": 117,
+   "note": "c167: 168h only (best policy scalp_2); long ev_lcb <= 0 fails the gate outright, so the 72h run was skipped to save budget",
    "pass": false,
-   "slot": "155",
-   "note": "c167: 168h only (best policy scalp_2); long ev_lcb <= 0 fails the gate outright, so the 72h run was skipped to save budget"
+   "slot": "155"
   },
   "d4ca025149f4": {
    "arm": "plain_v4:pred:low_tax",
@@ -967,6 +968,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-14T10:48:49Z",
+ "updated": "2026-12-14T18:51:22Z",
  "version": 1
 }

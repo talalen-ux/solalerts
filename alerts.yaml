@@ -8107,3 +8107,33 @@ alert2:
 
 # 6H REVIEW 2026-12-14 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (192nd review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 168 (2026-12-14 18:48 UTC): health + baseline refresh + 7th-cycle
+#   self-improvement -> ROLLBACK CHECK on 152 and 155, no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=105, 2x+ 53.3%, 10x+ 2, median 2.19x, ev -0.005 / ev_lcb -0.104 -> ALARM 2 (2nd in
+#     a row). Rollback target rev 4144 (buy > 4x sell) on the SAME 72h window: n=106, the same
+#     buckets plus one sub-2x token -> ev -0.012 / ev_lcb -0.110, WORSE -> NO ROLLBACK.
+#   155 72h n=31, 2x+ 48.4%, 10x+ 1, median 2.00x, ev -0.067 / ev_lcb -0.240 -> ALARM 2 (2nd in
+#     a row). Its only earlier version (rev 3864) still fails lint (no hooked guard) -> cannot
+#     be restored. The alarms are the market (copy-wave tape), not a deployment.
+#   Baselines (168h): 152 n=231, 2x+ 53.2%, ev_lcb -0.073 -> FAIL (6th; was -0.047) | 155 n=120,
+#     2x+ 50.0%, ev_lcb -0.139 -> FAIL (6th; was -0.087) | 154 -> FAIL (34th; reuses the c165
+#     files - still no 154 send since 12-11, sent_total 31).
+#   REPLACE-ME path: candidates.py [] (all neighbours in cooldown); nothing to restore.
+#   LEARN (mooners 24h): WT 0xb811 77x, BLOCKRISE 0xf53e 59x, ARBIHOOD 0x3d6c 54x, KEEPR 0xb3aa
+#     48x, CALYPSO 0xede1 34x - all missed. get_token: top_maker_pct 70-97 (one sender bought
+#     most of the supply). 152's frame with top_maker >= 50 instead of < 50 (lint-clean):
+#     168h n=58, 2x+ 53.4%, 10x+ 9 (15.5% vs live 5.2%), 20x+ 5, post-ATH 4; catches BLOCKRISE
+#     at $17.7k 38.6x, WT $27.1k 33.9x, ARBIHOOD $26.9k 23.5x, KEEPR $38.9k 15.0x, CALYPSO
+#     $35.0k 11.5x. Modelled: ladder_3_10 ev +0.173 / ev_lcb -0.104 (n=58).
+#     720h n=94 (58 of them in the last 7 days - a new December pattern): best scalp_2 ev
+#     +0.033 / ev_lcb -0.073; ladder_3_10 ev +0.113 / ev_lcb -0.096. FAILS the gate (lcb < 0).
+#     Approx. union with live 152 (168h): ev_lcb -0.066 vs live -0.073 - fails too. Not queued;
+#     re-test at the 12-20 law review. Caveat: a 70-97% single-sender buyer can dump at will.
+#   SELF-IMPROVEMENT: 39 arms (29 live), max 4 tests, none retire-eligible. Columns: 96, none new,
+#     none gone (diff vs runs/columns_c154.json). Calibration still blocked (token_history needs
+#     the user's pre-approval). Unit tests 12/12 green. No predicate added.
+#   Keep/pause 152/155 stays the user's call (30-day check at c159 passed on both; recommendation:
+#     keep).
+#   Sends last 24h: 152 47, 155 19, 154 0. RH backtests: 7 (16 today).
