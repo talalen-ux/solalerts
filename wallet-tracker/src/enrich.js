@@ -1,0 +1,71 @@
+import { fetchJson, rpcHttp, log } from './util.js';
+
+const DS_CHAIN = { solana: 'solana', ethereum: 'ethereum', base: 'base', bsc: 'bsc' };
+const CG_ID = { SOL: 'solana', ETH: 'ethereum', BNB: 'binancecoin' };
+
+/** USD prices of the native coins, refreshed in the background (never on the alert path). */
+export const nativeUsd = { SOL: 0, ETH: 0, BNB: 0, USDC: 1, USDT: 1, DAI: 1, USD1: 1, USDbC: 1, BUSD: 1 };
+export function startPriceFeed(everyMs = 60_000) {
+  const tick = async () => {
+    try {
+      const ids = Object.values(CG_ID).join(',');
+      const j = await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd`, { timeout: 5000 });
+      for (const [sym, id] of Object.entries(CG_ID)) if (j[id]?.usd) nativeUsd[sym] = j[id].usd;
+    } catch (e) {
+      log(`[prices] ${e.message}`);
+    }
+  };
+  tick();
+  setInterval(tick, everyMs).unref();
+}
+
+const cache = new Map(); // `${chain}:${token}` -> { at, info }
+const CACHE_MS = 20_000;
+
+/** Best-effort token info: name, symbol, price, mcap, liquidity, pair age. */
+export async function tokenInfo(chain, token, { solanaHttpUrl, evmMeta } = {}) {
+  const key = `${chain}:${token}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.info;
+
+  const [ds, fallback] = await Promise.all([
+    fetchJson(`https://api.dexscreener.com/tokens/v1/${DS_CHAIN[chain]}/${token}`, { timeout: 2500 }).catch(() => null),
+    metaFallback(chain, token, { solanaHttpUrl, evmMeta }),
+  ]);
+
+  let info = { name: fallback?.name, symbol: fallback?.symbol };
+  const pairs = Array.isArray(ds) ? ds.filter((p) => p.baseToken?.address?.toLowerCase() === token.toLowerCase()) : [];
+  if (pairs.length) {
+    const p = pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
+    info = {
+      name: p.baseToken.name || info.name,
+      symbol: p.baseToken.symbol || info.symbol,
+      priceUsd: Number(p.priceUsd) || null,
+      mcap: p.marketCap || p.fdv || null,
+      liquidity: p.liquidity?.usd || null,
+      pairCreatedAt: p.pairCreatedAt || null,
+      dex: p.dexId,
+      change1h: p.priceChange?.h1,
+      twitter: p.info?.socials?.find((s) => s.type === 'twitter')?.url,
+    };
+  }
+  cache.set(key, { at: Date.now(), info });
+  if (cache.size > 5000) cache.delete(cache.keys().next().value);
+  return info;
+}
+
+async function metaFallback(chain, token, { solanaHttpUrl, evmMeta }) {
+  try {
+    if (chain === 'solana') {
+      // DAS getAsset (Helius and most paid RPCs). Ignored if unsupported.
+      const a = await rpcHttp(solanaHttpUrl, 'getAsset', { id: token }, 2500);
+      const m = a?.content?.metadata;
+      return m ? { name: m.name, symbol: m.symbol } : null;
+    }
+    if (evmMeta) {
+      const [name, symbol] = await Promise.all([evmMeta.nameOf(token), evmMeta.symbolOf(token)]);
+      return { name, symbol };
+    }
+  } catch {}
+  return null;
+}

@@ -1,0 +1,104 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import { loadWallets } from './wallets.js';
+import { startSolana } from './solana.js';
+import { startEvm, CHAINS } from './evm.js';
+import { createTelegram } from './telegram.js';
+import { tokenInfo, nativeUsd, startPriceFeed } from './enrich.js';
+import { formatBuy } from './format.js';
+import { withTimeout, log } from './util.js';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+if (existsSync(resolve(root, '.env'))) process.loadEnvFile(resolve(root, '.env'));
+const env = process.env;
+
+const DRY = env.DRY_RUN === '1';
+if (!DRY && (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID)) {
+  console.error('Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID (or DRY_RUN=1 to print alerts).');
+  process.exit(1);
+}
+
+const MIN_BUY_USD = Number(env.MIN_BUY_USD || 0);
+const CLUSTER_MS = Number(env.CLUSTER_WINDOW_HOURS || 6) * 3600_000;
+const ENRICH_MS = Number(env.ENRICH_TIMEOUT_MS || 900);
+
+const wallets = loadWallets(resolve(root, env.WALLETS_FILE || 'wallets.csv'));
+const tg = createTelegram({ token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID, dryRun: DRY });
+startPriceFeed();
+
+// token -> Map(personKey -> { name, at }) ; used for "N wallets in" clusters.
+const holders = new Map();
+// `${wallet}:${token}` -> count of buys seen this session.
+const buyCount = new Map();
+
+function trackCluster(buy) {
+  const now = Date.now();
+  let m = holders.get(buy.token);
+  if (!m) holders.set(buy.token, (m = new Map()));
+  // The same person often has a SOL and an EVM wallet with one label; count them once.
+  m.set(buy.name.toLowerCase(), { name: buy.name, at: now });
+  for (const [k, v] of m) if (now - v.at > CLUSTER_MS) m.delete(k);
+  return [...m.values()].map((v) => v.name);
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [t, m] of holders) {
+    for (const [k, v] of m) if (now - v.at > CLUSTER_MS) m.delete(k);
+    if (!m.size) holders.delete(t);
+  }
+}, 600_000).unref();
+
+const solanaHttpUrl =
+  env.SOLANA_RPC_URL || (env.HELIUS_API_KEY && `https://mainnet.helius-rpc.com/?api-key=${env.HELIUS_API_KEY}`);
+
+async function onBuy(buy) {
+  const spentUsd = nativeUsd[buy.spent.symbol] ? buy.spent.amount * nativeUsd[buy.spent.symbol] : null;
+  if (MIN_BUY_USD && spentUsd != null && spentUsd < MIN_BUY_USD) return;
+
+  const k = `${buy.wallet}:${buy.token}`;
+  const nth = (buyCount.get(k) || 0) + 1;
+  buyCount.set(k, nth);
+  if (buyCount.size > 100_000) buyCount.delete(buyCount.keys().next().value);
+  const buyers = trackCluster(buy);
+
+  // Enrichment is capped so a slow API can never hold an alert back.
+  const info =
+    (await withTimeout(tokenInfo(buy.chain, buy.token, { solanaHttpUrl, evmMeta: buy.meta }), ENRICH_MS)) || {};
+  tg.post(formatBuy(buy, info, { spentUsd, buyers, nth }));
+  log(
+    `[buy] ${buy.chain} ${buy.name} ${info.symbol || buy.token} ${buy.spent.amount.toFixed(3)} ${buy.spent.symbol} ` +
+      `(+${Date.now() - buy.detectedAt}ms enrich)`
+  );
+}
+
+const started = [];
+
+if (wallets.solana.size && solanaHttpUrl) {
+  const mode = env.SOLANA_STREAM === 'helius' ? 'helius' : 'logs';
+  const wsUrl =
+    env.SOLANA_WS_URL ||
+    (mode === 'helius'
+      ? `wss://atlas-mainnet.helius-rpc.com/?api-key=${env.HELIUS_API_KEY}`
+      : `wss://mainnet.helius-rpc.com/?api-key=${env.HELIUS_API_KEY}`);
+  startSolana({ wallets: wallets.solana, wsUrl, httpUrl: solanaHttpUrl, mode, onBuy });
+  started.push(`Solana (${wallets.solana.size})`);
+} else if (wallets.solana.size) {
+  log('[solana] skipped: set HELIUS_API_KEY or SOLANA_RPC_URL + SOLANA_WS_URL');
+}
+
+for (const chain of Object.keys(CHAINS)) {
+  const wsUrl = env[`${chain.toUpperCase()}_WS_URL`];
+  if (!wsUrl || !wallets.evm.size) continue;
+  startEvm({ chain, wsUrl, wallets: wallets.evm, onBuy });
+  started.push(`${chain} (${wallets.evm.size})`);
+}
+
+if (!started.length) {
+  console.error('No chains configured. See .env.example.');
+  process.exit(1);
+}
+log(`tracking: ${started.join(', ')}`);
+if (env.STARTUP_MESSAGE !== '0') tg.post(`✅ Wallet tracker online\n${started.join('\n')}`);
+
+process.on('unhandledRejection', (e) => log('[unhandled]', e?.message || e));
