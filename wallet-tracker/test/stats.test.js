@@ -33,11 +33,30 @@ test('hit rate: peaks, 24h close, first-buy-only, persistence', async () => {
     await s.sample();
     assert.equal(s.lineFor('kenzo pf'), '2/3 buys hit 2x (67%) · median peak 2.5x');
     assert.equal(s.lineFor('nobody'), null);
-    assert.match(s.leaderboard(), /kenzo pf: 2\/3 hit 2x \(67%\)/);
+    assert.match(s.leaderboard(), /kenzo pf<\/b>: 2\/3 hit 2x \(67%\)/);
 
     // Reload from disk.
     assert.equal(mk().lineFor('kenzo pf'), '2/3 buys hit 2x (67%) · median peak 2.5x');
   } finally {
     Date.now = realNow;
   }
+});
+
+test('realized PnL from buy and sell, leaderboard ranking, wallet card', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'stats-'));
+  const s = createStats({ dataDir: dir, getPrices: async () => new Map(), post: () => {} });
+  const t = (name, token, amount) => ({ name, chain: 'solana', token, amount });
+  s.recordBuy(t('missor', 'DMR', 5_945_977), 0.000334, 1988.5);
+  const half = s.recordSell(t('missor', 'DMR', 2_972_988), 1238);
+  assert.ok(Math.abs(half.pnlUsd - (1238 - 994.25)) < 0.5);
+  const rest = s.recordSell(t('missor', 'DMR', 2_972_989), 1238);
+  assert.ok(rest.pnlPct > 24 && rest.pnlPct < 25);
+  assert.equal(s.recordSell(t('missor', 'DMR', 1), 5), null); // closed: nothing left
+  assert.equal(s.recordSell(t('ghost', 'X', 10), 50), null); // never saw the buy
+  for (const tok of ['A', 'B', 'C']) {
+    s.recordBuy(t('wins', tok, 10), 1, 100);
+    s.recordSell(t('wins', tok, 10), 150);
+  }
+  assert.match(s.lineFor('wins'), /3\/3 trades in profit, \+\$150/);
+  assert.match(s.walletCard('miss'), /Closed trades: 1\/1 in profit, realized \+\$488/);
 });

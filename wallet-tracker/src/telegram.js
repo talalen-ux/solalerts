@@ -133,8 +133,44 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
     }
   }
 
+  /**
+   * Long-poll for "/command arg" posts in the configured chat (channel posts included).
+   * Only messages from that chat are honoured.
+   */
+  function onCommand(handler) {
+    if (dryRun) return;
+    let offset = 0;
+    (async function loop() {
+      for (;;) {
+        try {
+          const res = await fetch(`https://api.telegram.org/bot${token}/getUpdates`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ offset, timeout: 25, allowed_updates: ['message', 'channel_post'] }),
+            signal: AbortSignal.timeout(35_000),
+          });
+          const j = await res.json();
+          if (!j.ok) {
+            await sleep(j.error_code === 409 ? 30_000 : 5000); // 409: another instance is polling
+            continue;
+          }
+          for (const u of j.result) {
+            offset = u.update_id + 1;
+            const m = u.channel_post || u.message;
+            if (!m?.text || String(m.chat.id) !== String(chatId)) continue;
+            const hit = m.text.trim().match(/^\/(\w+)(?:@\w+)?\s*(.*)$/s);
+            if (hit) handler(hit[1].toLowerCase(), hit[2].trim());
+          }
+        } catch {
+          await sleep(5000);
+        }
+      }
+    })();
+  }
+
   return {
     check,
+    onCommand,
     post(text) {
       if (disabled) return;
       queue.push(text);

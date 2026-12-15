@@ -40,6 +40,12 @@ const stats = createStats({
 });
 stats.start();
 
+// Channel commands: "/stats" = leaderboard, "/stats <wallet>" = one wallet's card.
+tg.onCommand((cmd, arg) => {
+  if (cmd !== 'stats') return;
+  tg.post(arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h.');
+});
+
 // token -> Map(personKey -> { name, at }) ; used for "N wallets in" clusters.
 const holders = new Map();
 // `${wallet}:${token}` -> count of buys seen this session.
@@ -84,13 +90,16 @@ async function onBuy(buy) {
   const info =
     (await withTimeout(tokenInfo(buy.chain, buy.token, { solanaHttpUrl, evmMeta: buy.meta }), ENRICH_MS)) || {};
   let record = null;
+  let pnl = null;
   if (buy.side === 'buy') {
     // Entry = the wallet's own execution price when we know the USD paid; else the market price.
     const entry = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : info.priceUsd;
     record = stats.lineFor(buy.name);
-    stats.recordBuy(buy, entry);
+    stats.recordBuy(buy, entry, spentUsd);
+  } else {
+    pnl = stats.recordSell(buy, spentUsd);
   }
-  tg.post(formatBuy(buy, info, { spentUsd, buyers, nth, record }));
+  tg.post(formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl }));
   log(
     `[${buy.side}] ${buy.chain} ${buy.name} ${info.symbol || buy.token} ${buy.spent.amount.toFixed(3)} ${buy.spent.symbol} ` +
       `(+${Date.now() - buy.detectedAt}ms enrich)`

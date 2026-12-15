@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { log } from './util.js';
 
 const HOUR = 3600_000;
+const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const WINDOW_MS = 24 * HOUR; // each buy is followed for 24h
 const KEEP_MS = 30 * 24 * HOUR; // stats cover the last 30 days
 const CHECKPOINTS = { m5: 5 * 60_000, h1: HOUR, h24: WINDOW_MS };
@@ -15,9 +16,9 @@ const CHECKPOINTS = { m5: 5 * 60_000, h1: HOUR, h24: WINDOW_MS };
  */
 export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleMs = 3 * 60_000, reportHourUtc = 0 }) {
   const file = join(dataDir, 'buys.json');
-  let state = { buys: [], lastReport: null };
+  let state = { buys: [], positions: {}, closed: [], lastReport: null };
   try {
-    if (existsSync(file)) state = JSON.parse(readFileSync(file, 'utf8'));
+    if (existsSync(file)) state = { ...state, ...JSON.parse(readFileSync(file, 'utf8')) };
     log(`[stats] loaded ${state.buys.length} tracked buys from ${file}`);
   } catch (e) {
     log(`[stats] could not read ${file}: ${e.message} (starting fresh)`);
@@ -38,14 +39,45 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
 
   const person = (name) => name.trim().toLowerCase();
 
-  function recordBuy(buy, entryPrice) {
-    if (!(entryPrice > 0)) return;
+  function recordBuy(buy, entryPrice, spentUsd) {
     const who = person(buy.name);
     const now = Date.now();
+    if (spentUsd > 0) {
+      const k = `${who}:${buy.token}`;
+      const pos = (state.positions[k] ||= { name: buy.name, chain: buy.chain, token: buy.token, cost: 0, bought: 0, proceeds: 0, sold: 0, at: now });
+      pos.cost += spentUsd;
+      pos.bought += buy.amount;
+      pos.at = now;
+      dirty = true;
+    }
+    if (!(entryPrice > 0)) return;
     // Only the first buy of a token per person counts (adds/DCA don't inflate the record).
     if (state.buys.some((b) => b.who === who && b.token === buy.token && now - b.at < WINDOW_MS)) return;
     state.buys.push({ who, name: buy.name, chain: buy.chain, token: buy.token, at: now, entry: entryPrice, peak: 1 });
     dirty = true;
+  }
+
+  /**
+   * Realized PnL of a sell against the average cost of the buys we saw.
+   * Returns { pnlUsd, pnlPct } or null when we never saw this wallet buy the token.
+   */
+  function recordSell(sell, receivedUsd) {
+    const k = `${person(sell.name)}:${sell.token}`;
+    const pos = state.positions[k];
+    if (!pos || !(pos.bought > 0) || !(receivedUsd > 0)) return null;
+    const qty = Math.min(sell.amount, pos.bought - pos.sold);
+    if (!(qty > 0)) return null;
+    const costOfSold = (pos.cost / pos.bought) * qty;
+    pos.sold += qty;
+    pos.proceeds += receivedUsd;
+    pos.at = Date.now();
+    dirty = true;
+    // Position closed (>= 90% sold): count it as a finished trade.
+    if (pos.sold >= pos.bought * 0.9) {
+      state.closed.push({ who: person(sell.name), name: sell.name, token: sell.token, at: Date.now(), cost: pos.cost, proceeds: pos.proceeds });
+      delete state.positions[k];
+    }
+    return { pnlUsd: receivedUsd - costOfSold, pnlPct: (receivedUsd / costOfSold - 1) * 100 };
   }
 
   /** Aggregate per person over finished (24h old) buys, plus early hits still in progress. */
@@ -55,15 +87,33 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
       const done = b.h24 != null || Date.now() - b.at >= WINDOW_MS;
       const hit = b.peak >= hitMultiple;
       if (!done && !hit) continue; // still open and undecided
-      let s = by.get(b.who);
-      if (!s) by.set(b.who, (s = { name: b.name, n: 0, hits: 0, peaks: [], h24: [] }));
+      const s = entry(by, b.who, b.name);
       s.n++;
       if (hit) s.hits++;
       s.peaks.push(b.peak);
       if (b.h24 != null) s.h24.push(b.h24);
     }
+    for (const c of state.closed) {
+      const s = entry(by, c.who, c.name);
+      s.closed++;
+      if (c.proceeds > c.cost) s.wins++;
+      s.pnl += c.proceeds - c.cost;
+    }
     return by;
   }
+  const entry = (by, who, name) => {
+    let s = by.get(who);
+    if (!s) by.set(who, (s = { name, n: 0, hits: 0, peaks: [], h24: [], closed: 0, wins: 0, pnl: 0 }));
+    return s;
+  };
+
+  /** Wilson lower bound: ranks 15/20 above 1/1 (small samples are discounted). */
+  const wilson = (k, n) => {
+    if (!n) return 0;
+    const z = 1.64, p = k / n;
+    return (p + (z * z) / (2 * n) - z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n)) / (1 + (z * z) / n);
+  };
+  const money = (v) => `${v < 0 ? '-' : '+'}$${Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(1) + 'K' : Math.abs(v).toFixed(0)}`;
 
   const median = (a) => {
     if (!a.length) return null;
@@ -75,28 +125,50 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
   /** One line for an alert, e.g. "kenzo pf: 7/12 buys hit 2x (58%) · median peak 2.4x". */
   function lineFor(name, minSample = 3) {
     const s = summary().get(person(name));
-    if (!s || s.n < minSample) return null;
-    return `${s.hits}/${s.n} buys hit ${hitMultiple}x (${Math.round((s.hits / s.n) * 100)}%) · median peak ${x(median(s.peaks))}`;
+    if (!s) return null;
+    const parts = [];
+    if (s.n >= minSample) parts.push(`${s.hits}/${s.n} buys hit ${hitMultiple}x (${Math.round((s.hits / s.n) * 100)}%) · median peak ${x(median(s.peaks))}`);
+    if (s.closed >= minSample) parts.push(`${s.wins}/${s.closed} trades in profit, ${money(s.pnl)}`);
+    return parts.length ? parts.join(' · ') : null;
+  }
+
+  /** Detailed card for /stats <name>. */
+  function walletCard(query) {
+    const q = person(query);
+    const all = summary();
+    const s = all.get(q) || [...all.entries()].find(([k]) => k.includes(q))?.[1];
+    if (!s) return `No tracked buys yet for "${esc(query)}".`;
+    const open = state.buys.filter((b) => person(b.name) === person(s.name) && b.h24 == null && b.peak < hitMultiple).length;
+    return [
+      `🎯 <b>${esc(s.name)}</b> (last 30 days)`,
+      `Buys followed for 24h: ${s.n}${open ? ` (+${open} still open)` : ''}`,
+      s.n ? `Hit ${hitMultiple}x: ${s.hits}/${s.n} (${Math.round((s.hits / s.n) * 100)}%) · median peak ${x(median(s.peaks))}` : null,
+      s.h24.length ? `Median price after 24h: ${x(median(s.h24))}` : null,
+      s.closed ? `Closed trades: ${s.wins}/${s.closed} in profit, realized ${money(s.pnl)}` : 'No closed trades seen yet',
+    ].filter(Boolean).join('\n');
   }
 
   function leaderboard(minSample = 3) {
     const rows = [...summary().values()].filter((s) => s.n >= minSample);
     if (!rows.length) return null;
-    rows.sort((a, b) => b.hits / b.n - a.hits / a.n || b.n - a.n);
+    rows.sort((a, b) => wilson(b.hits, b.n) - wilson(a.hits, a.n));
     const lines = rows
       .slice(0, 25)
       .map(
         (s, i) =>
-          `${i + 1}. ${s.name}: ${s.hits}/${s.n} hit ${hitMultiple}x (${Math.round((s.hits / s.n) * 100)}%) · med peak ${x(median(s.peaks))}` +
-          (s.h24.length ? ` · med 24h ${x(median(s.h24))}` : '')
+          `${i + 1}. <b>${esc(s.name)}</b>: ${s.hits}/${s.n} hit ${hitMultiple}x (${Math.round((s.hits / s.n) * 100)}%) · med peak ${x(median(s.peaks))}` +
+          (s.closed ? ` · ${s.wins}/${s.closed} profitable, ${money(s.pnl)}` : '')
       );
-    return `📈 <b>Wallet hit rate, last 30 days</b>\n(buys reaching ${hitMultiple}x within 24h, min ${minSample} buys)\n\n${lines.join('\n')}`;
+    return `📈 <b>Wallet leaderboard, last 30 days</b>\n<i>hit = token reached ${hitMultiple}x the wallet's entry within 24h · ranked by hit rate weighted by sample size</i>\n\n${lines.join('\n')}`;
   }
 
   async function sample() {
     const now = Date.now();
     state.buys = state.buys.filter((b) => now - b.at < KEEP_MS);
-    const open = state.buys.filter((b) => b.h24 == null);
+    state.closed = state.closed.filter((c) => now - c.at < KEEP_MS);
+    for (const [k, p] of Object.entries(state.positions)) if (now - p.at > KEEP_MS) delete state.positions[k];
+    // Every 30s in the first hour (when memecoins usually peak), then every 3 min.
+    const open = state.buys.filter((b) => b.h24 == null && now - (b.last || 0) >= (now - b.at < HOUR ? 25_000 : sampleMs - 5000));
     const byChain = new Map();
     for (const b of open) {
       if (!byChain.has(b.chain)) byChain.set(b.chain, new Set());
@@ -118,6 +190,7 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
           if (age >= WINDOW_MS) (b.h24 = 0), (dirty = true); // no price after 24h: treat as dead
           continue;
         }
+        b.last = now;
         const m = p / b.entry;
         if (m > b.peak) b.peak = m;
         for (const [k, t] of Object.entries(CHECKPOINTS)) if (b[k] == null && age >= t) b[k] = m;
@@ -146,10 +219,10 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
       await sample().catch((e) => log(`[stats] ${e.message}`));
       running = false;
       maybeReport();
-    }, sampleMs).unref();
+    }, 30_000).unref();
     setInterval(save, 30_000).unref();
     for (const sig of ['SIGTERM', 'SIGINT']) process.once(sig, () => (save(), process.exit(0)));
   }
 
-  return { recordBuy, lineFor, leaderboard, sample, start, get size() { return state.buys.length; } };
+  return { recordBuy, recordSell, lineFor, walletCard, leaderboard, sample, start, get size() { return state.buys.length; } };
 }
