@@ -5,7 +5,8 @@ import { loadWallets } from './wallets.js';
 import { startSolana } from './solana.js';
 import { startEvm, CHAINS } from './evm.js';
 import { createTelegram } from './telegram.js';
-import { tokenInfo, nativeUsd, startPriceFeed } from './enrich.js';
+import { tokenInfo, nativeUsd, startPriceFeed, pricesFor } from './enrich.js';
+import { createStats } from './stats.js';
 import { formatBuy } from './format.js';
 import { withTimeout, log } from './util.js';
 
@@ -27,6 +28,17 @@ const ALERT_SELLS = env.ALERT_SELLS !== '0';
 const wallets = loadWallets(resolve(root, env.WALLETS_FILE || 'wallets.csv'));
 const tg = createTelegram({ token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID, dryRun: DRY });
 startPriceFeed();
+
+// Wallet hit-rate tracking. Mount a Railway volume at /data and set DATA_DIR=/data to keep
+// the history across deploys; otherwise it starts over on every deploy.
+const stats = createStats({
+  dataDir: resolve(root, env.DATA_DIR || 'data'),
+  getPrices: pricesFor,
+  post: (t) => tg.post(t),
+  hitMultiple: Number(env.HIT_MULTIPLE || 2),
+  reportHourUtc: Number(env.REPORT_HOUR_UTC || 0),
+});
+stats.start();
 
 // token -> Map(personKey -> { name, at }) ; used for "N wallets in" clusters.
 const holders = new Map();
@@ -71,7 +83,14 @@ async function onBuy(buy) {
   // Enrichment is capped so a slow API can never hold an alert back.
   const info =
     (await withTimeout(tokenInfo(buy.chain, buy.token, { solanaHttpUrl, evmMeta: buy.meta }), ENRICH_MS)) || {};
-  tg.post(formatBuy(buy, info, { spentUsd, buyers, nth }));
+  let record = null;
+  if (buy.side === 'buy') {
+    // Entry = the wallet's own execution price when we know the USD paid; else the market price.
+    const entry = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : info.priceUsd;
+    record = stats.lineFor(buy.name);
+    stats.recordBuy(buy, entry);
+  }
+  tg.post(formatBuy(buy, info, { spentUsd, buyers, nth, record }));
   log(
     `[${buy.side}] ${buy.chain} ${buy.name} ${info.symbol || buy.token} ${buy.spent.amount.toFixed(3)} ${buy.spent.symbol} ` +
       `(+${Date.now() - buy.detectedAt}ms enrich)`

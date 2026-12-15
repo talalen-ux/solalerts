@@ -38,7 +38,7 @@ const WALLET = {
 };
 
 /** Build the Telegram (HTML) message for one buy or sell. */
-export function formatBuy(buy, info, { spentUsd, buyers, nth }) {
+export function formatBuy(buy, info, { spentUsd, buyers, nth, record }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const name = info.name && info.name !== info.symbol ? ` (${esc(info.name)})` : '';
   const sell = buy.side === 'sell';
@@ -59,6 +59,7 @@ export function formatBuy(buy, info, { spentUsd, buyers, nth }) {
   ].filter(Boolean);
   if (stats.length) lines.push(`📊 ${stats.join(' · ')}`);
   if (!sell && buyers.length >= 2) lines.push(`👥 ${buyers.map(esc).join(', ')}`);
+  if (record) lines.push(`🎯 ${esc(buy.name)}: ${esc(record)}`);
   lines.push(`<code>${buy.token}</code>`);
 
   const links = [

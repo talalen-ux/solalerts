@@ -69,3 +69,23 @@ async function metaFallback(chain, token, { solanaHttpUrl, evmMeta }) {
   } catch {}
   return null;
 }
+
+/** Current USD price for many tokens on one chain (DexScreener, 30 per request). */
+export async function pricesFor(chain, tokens) {
+  const out = new Map();
+  for (let i = 0; i < tokens.length; i += 30) {
+    const chunk = tokens.slice(i, i + 30);
+    const pairs = await fetchJson(`https://api.dexscreener.com/tokens/v1/${DS_CHAIN[chain]}/${chunk.join(',')}`, { timeout: 8000 });
+    const best = new Map(); // token(lower) -> pair with most liquidity
+    for (const p of Array.isArray(pairs) ? pairs : []) {
+      const t = p.baseToken?.address?.toLowerCase();
+      if (!t || !(Number(p.priceUsd) > 0)) continue;
+      if (!best.has(t) || (p.liquidity?.usd || 0) > (best.get(t).liquidity?.usd || 0)) best.set(t, p);
+    }
+    for (const t of chunk) {
+      const p = best.get(t.toLowerCase());
+      if (p) out.set(t, Number(p.priceUsd));
+    }
+  }
+  return out;
+}
