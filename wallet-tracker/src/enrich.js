@@ -87,3 +87,22 @@ export async function pricesFor(chain, tokens) {
   }
   return out;
 }
+
+const supplyCache = new Map();
+/** Total supply (UI units). pump.fun mints are always 1B; others cost one cheap RPC call, cached. */
+export async function tokenSupply(chain, token, { solanaHttpUrl, evmMeta } = {}) {
+  if (chain === 'solana' && token.endsWith('pump')) return 1e9;
+  const key = `${chain}:${token}`;
+  if (!supplyCache.has(key)) {
+    const p = (async () => {
+      if (chain === 'solana') {
+        const r = await rpcHttp(solanaHttpUrl, 'getTokenSupply', [token], 2500);
+        return Number(r?.value?.uiAmountString) || null;
+      }
+      return evmMeta ? await evmMeta.supplyOf(token) : null;
+    })().catch(() => null);
+    supplyCache.set(key, p);
+    if (supplyCache.size > 5000) supplyCache.delete(supplyCache.keys().next().value);
+  }
+  return supplyCache.get(key);
+}

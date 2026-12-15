@@ -5,7 +5,7 @@ import { loadWallets } from './wallets.js';
 import { startSolana } from './solana.js';
 import { startEvm, CHAINS } from './evm.js';
 import { createTelegram } from './telegram.js';
-import { tokenInfo, nativeUsd, startPriceFeed, pricesFor } from './enrich.js';
+import { tokenInfo, nativeUsd, startPriceFeed, pricesFor, tokenSupply } from './enrich.js';
 import { createStats } from './stats.js';
 import { createWebhook } from './webhook.js';
 import { formatBuy } from './format.js';
@@ -116,8 +116,18 @@ async function onBuy(buy) {
   }
 
   // Enrichment is capped so a slow API can never hold an alert back.
-  const info =
-    (await withTimeout(tokenInfo(buy.chain, buy.token, { solanaHttpUrl, evmMeta: buy.meta }), ENRICH_MS)) || {};
+  const meta = { solanaHttpUrl, evmMeta: buy.meta };
+  const info = { ...((await withTimeout(tokenInfo(buy.chain, buy.token, meta), ENRICH_MS)) || {}) };
+  // Brand-new pairs often have no price/mcap on DexScreener yet: derive them from this trade.
+  const execPrice = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : null;
+  if (!info.mcap && execPrice) {
+    const supply = await withTimeout(tokenSupply(buy.chain, buy.token, meta), 800);
+    if (supply > 0) {
+      info.mcap = execPrice * supply;
+      info.mcapEstimated = true;
+    }
+    info.priceUsd ||= execPrice;
+  }
   if (buy.side === 'buy') {
     // Entry = the wallet's own execution price when we know the USD paid; else the market price.
     const entry = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : info.priceUsd;

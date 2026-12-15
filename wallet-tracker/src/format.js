@@ -52,7 +52,7 @@ export function formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl }) {
     sell ? `💰 ${amt(buy.amount)} ${sym} → ${quote}` : `💰 ${quote} → ${amt(buy.amount)} ${sym}`,
   ];
   const stats = [
-    info.mcap && `MC ${usd(info.mcap)}`,
+    info.mcap && `MC ${info.mcapEstimated ? '~' : ''}${usd(info.mcap)}`,
     info.liquidity && `Liq ${usd(info.liquidity)}`,
     info.pairCreatedAt && `Age ${age(Date.now() - info.pairCreatedAt)}`,
     info.change1h != null && `1h ${info.change1h > 0 ? '+' : ''}${info.change1h}%`,

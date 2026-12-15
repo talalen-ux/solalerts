@@ -157,6 +157,10 @@ export function startEvm({ chain, wsUrl, wallets, onBuy, concurrency = 8 }) {
   };
   const symbolOf = (t) => call(t, '0x95d89b41').then(decodeString, () => null);
   const nameOf = (t) => call(t, '0x06fdde03').then(decodeString, () => null);
+  const supplyOf = async (t) => {
+    const [raw, dec] = await Promise.all([call(t, '0x18160ddd').then(BigInt), decimalsOf(t)]);
+    return toNum(raw, dec);
+  };
 
   const handle = async (hash, hinted) => {
     const [tx, receipt] = await Promise.all([
@@ -171,7 +175,7 @@ export function startEvm({ chain, wsUrl, wallets, onBuy, concurrency = 8 }) {
       const buy = await parseEvmTrade(chain, tx, receipt, w, decimalsOf, before);
       if (!buy) continue;
       if (buy.spent.token) buy.spent.symbol = (await symbolOf(buy.spent.token)) || 'tokens';
-      onBuy({ ...buy, sig: hash, name: wallets.get(w), detectedAt: Date.now(), meta: { symbolOf, nameOf } });
+      onBuy({ ...buy, sig: hash, name: wallets.get(w), detectedAt: Date.now(), meta: { symbolOf, nameOf, supplyOf } });
     }
   };
 
