@@ -8140,3 +8140,16 @@ alert2:
 
 # 6H REVIEW 2026-12-15 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (193rd review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 169 (2026-12-15 02:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=109, 2x+ 56.0%, 10x+ 3, median 2.23x, ev +0.027 / ev_lcb -0.070 (ok - the c167/
+#     c168 alarm CLEARS; count reset to 0)
+#   155 72h n=31, 2x+ 48.4%, 10x+ 2, median 2.00x, ev -0.067 / ev_lcb -0.240 -> alarm 3 (rollback
+#     already checked at c168: rev 3864 fails lint; nothing to restore)
+#   New catch: NANA 0x4953 - 152 at $23.5k = 16.4x, 155 at $33.7k = 11.4x.
+#   Mooners 24h: mostly the c168 list (WT 0xb811 77x, ARBIHOOD, KEEPR, CALYPSO 0xede1 - the
+#     top_maker >= 50 slice, logged at c168) plus pons launches no slot covers: NANA 0xa81a
+#     51.6x, JINJI 0xcf62 38.7x (now 1.28x - a full round trip), Devin 0x0df8 33.7x.
+#   candidates.py: [] (all neighbours in cooldown). Nothing tested.
+#   Sends last 24h: 152 46, 155 20, 154 0. RH backtests: 2 (2 today).
