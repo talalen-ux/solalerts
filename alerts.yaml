@@ -8209,3 +8209,23 @@ alert2:
 
 # 6H REVIEW 2026-12-15 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (196th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 171 (2026-12-15 18:48 UTC): health + baseline refresh + top_maker >= 80
+#   stream re-test, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=117, 2x+ 50.4%, 10x+ 3, median 2.02x, ev -0.041 / ev_lcb -0.134 -> ALARM 1
+#   155 72h n=37, 2x+ 40.5%, 10x+ 2, median 1.81x, ev -0.164 / ev_lcb -0.315 -> alarm 5 (rev 3864
+#     fails lint; nothing to restore)
+#   Baselines (168h): 152 n=222, 2x+ 55.0%, ev_lcb -0.054 -> FAIL (7th; better than -0.073) |
+#     155 n=104, 2x+ 51.0%, ev_lcb -0.134 -> FAIL (7th; from -0.139) | 154 -> FAIL (35th; c165
+#     files reused - still 0 sends since 12-11).
+#   CANDIDATE (REPLACE-ME path, slot 154 = dead slot): top_maker >= 80 stream
+#     "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy > 5x sell AND
+#      top_maker_pct >= 80 AND mc 15k-100k" on 154's windows:
+#     336h n=58, 10x+ 10, ladder_3_10 ev +0.238 / ev_lcb -0.051; 168h n=51, ev +0.314 / ev_lcb
+#     -0.005; older half n=7 (ev -0.319). ledger.py eval: FAIL ('half sizes 7/51 < 10', lcb < 0)
+#     -> NO DEPLOYMENT. The stream is ~1 week old; a fair 154 re-test needs ~12-22.
+#   Mooners 24h: mostly pons launches (DFLEX 66x, QUOIN 58x, MCAT 54x, SANTA 37x, ZOGE 35x).
+#     DRAIN: BUNRUN 0x198a - $11.2k launch, 39x to $440k ATH, now mc ~0 (4e-25): a zero-floor
+#     drain within 12h. NANA 0xa81a 57x -> 8.3x, JINJI 0xcf62 -> 0.81x.
+#   candidates.py: [] otherwise. Sends last 24h: 152 34, 155 11, 154 0. RH backtests: 6 (15 today).

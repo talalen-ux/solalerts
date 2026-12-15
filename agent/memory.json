@@ -207,6 +207,11 @@
    "sum_delta": 0.4429,
    "tests": 1,
    "wins": 0
+  },
+  "queue:top80_stream": {
+   "sum_delta": 0.6146,
+   "tests": 1,
+   "wins": 0
   }
  },
  "created": "2026-10-14T11:23:27Z",
@@ -456,6 +461,12 @@
    "passed": 0,
    "run": "runs/c166_eval.json",
    "tested": 1
+  },
+  {
+   "at": "2026-12-15T18:49:14Z",
+   "passed": 0,
+   "run": "runs/c171_eval.json",
+   "tested": 1
   }
  ],
  "facts": [
@@ -548,7 +559,8 @@
   "[2026-12-13] d1213: entry-band shift on 152. In the last 24h 25 of 152's 34 entries (74%) came in at $45-100k (VERIQ x2, LATCH x2, Nautilo, OFFROUTER, CALYPSO 0xda6d at $41-49k): 2x+ 56%, 5x+ 0, ladder ev -0.277 / lcb -0.434. The <$45k part (= the cap45 variant) had n=9, 2x+ 89%, ladder ev +0.429, scalp lcb +0.106. One day only (n=9/25); it adds weight to the held cap45 idea (720h-positive at c145/d1207) but the decision stays with the user. 155 sent only 7-8 in 24h (lowest in weeks) - the flow has moved above its $45k cap.",
   "[2026-12-14] d1214: mc floor still a no-op (law holds). BLOCKRISE 0xf53e (55x, priced at $12.4k) and CALYPSO 0xede1 (25.9x, priced at $13.5k) were missed by both slots; 152's frame with mc > 12000 instead of 15000 gives the IDENTICAL 24h set (n=42), so the blocking wall is buyers/ratio/top_maker, not the floor.",
   "[2026-12-14] c168: the 12-14 copy-wave mooners (BLOCKRISE 0xf53e 38.6x from $17.7k, WT 0xb811 33.9x, ARBIHOOD 0x3d6c 23.5x, KEEPR 0xb3aa 15.0x, CALYPSO 0xede1 11.5x) are walled by top_maker_pct < 50: one sender bought 70-97% of supply. 152's frame with top_maker >= 50 instead: 168h n=58, 10x+ 15.5% (live 5.2%), ladder_3_10 ev +0.173 / lcb -0.104; 720h n=94 (58 of them in the last 7 days - a new December pattern), best scalp_2 ev +0.033 / lcb -0.073. Too thin to pass; the approximate union with live 152 lifts 168h lcb only -0.073 -> -0.066. Re-test at the 12-20 law review once n grows; not queued (it would burn 2 backtests a cycle with no new data).",
-  "[2026-12-15] d1215: the c168 top_maker >= 50 slice concentrates at >= 80 (volume-bot/bundler signature). 152's frame with top_maker_pct >= 80: 168h n=50, 2x+ 54%, 10x+ 10 (20%), ladder_3_10 ev +0.310 / ev_lcb -0.013 - fails ONLY the lcb > 0 gate (halves n=16/34, ev +0.660 / +0.145 both > 0). 72h n=34 ev +0.145 / lcb -0.200; 720h n=57 (50 of them in the last 7 days) ev +0.254 / lcb -0.040. Disjoint from 152/155 (they need top < 50 / < 40). Best home if it ever passes is dead slot 154 - but 154's champion baseline is on 336h, so the eval needs a 336h long window. Re-test at the c171 baseline. Caveats: a >= 80% single-sender buyer can dump, churn volume can paint mc, the pattern is one week old."
+  "[2026-12-15] d1215: the c168 top_maker >= 50 slice concentrates at >= 80 (volume-bot/bundler signature). 152's frame with top_maker_pct >= 80: 168h n=50, 2x+ 54%, 10x+ 10 (20%), ladder_3_10 ev +0.310 / ev_lcb -0.013 - fails ONLY the lcb > 0 gate (halves n=16/34, ev +0.660 / +0.145 both > 0). 72h n=34 ev +0.145 / lcb -0.200; 720h n=57 (50 of them in the last 7 days) ev +0.254 / lcb -0.040. Disjoint from 152/155 (they need top < 50 / < 40). Best home if it ever passes is dead slot 154 - but 154's champion baseline is on 336h, so the eval needs a 336h long window. Re-test at the c171 baseline. Caveats: a >= 80% single-sender buyer can dump, churn volume can paint mc, the pattern is one week old.",
+  "[2026-12-15] c171: the top_maker >= 80 stream cannot pass on slot 154's windows yet - 336h n=58 but the older 168h half holds only 7 tokens (gate needs >= 10); ev_lcb -0.051. On 168h it is n=51, ladder_3_10 ev +0.314 / lcb -0.005. Earliest fair re-test for 154: ~12-22, when the pattern has two full weeks. BUNRUN 0x198a (plain-style 1.2k launch, 39x to $440k ATH) drained to mc ~0 (4e-25) within 12h - a zero-floor drain, total loss for any holder."
  ],
  "held": [
   "f442cb1e1265",
@@ -558,16 +570,16 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 0,
+   "alarms": 1,
    "baseline": {
-    "ev_lcb": -0.0733,
+    "ev_lcb": -0.0535,
     "hours": 168.0,
-    "n": 231,
-    "source": "2026-12-14T18:49:31Z"
+    "n": 222,
+    "source": "2026-12-15T18:48:56Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 6,
+   "failures": 7,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -579,11 +591,11 @@
     "ev_lcb": -0.6655,
     "hours": 336.0,
     "n": 1,
-    "source": "2026-12-14T18:49:31Z"
+    "source": "2026-12-15T18:48:57Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 34,
+   "failures": 35,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -597,15 +609,15 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 4,
+   "alarms": 5,
    "baseline": {
-    "ev_lcb": -0.1385,
+    "ev_lcb": -0.1335,
     "hours": 168.0,
-    "n": 120,
-    "source": "2026-12-14T18:49:31Z"
+    "n": 104,
+    "source": "2026-12-15T18:48:57Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 6,
+   "failures": 7,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -793,6 +805,15 @@
    "pass": false,
    "slot": "155"
   },
+  "9e539c48b534": {
+   "arm": "queue:top80_stream",
+   "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct >= 80 AND mc > 15000 AND mc < 100000",
+   "date": "2026-12-15T18:49:14Z",
+   "ev_lcb": -0.0509,
+   "n": 58,
+   "pass": false,
+   "slot": "154"
+  },
   "9ee4be181f3f": {
    "arm": "plain_v4:pred:clean_dev",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000 AND (dev_funder_devs IS NULL OR dev_funder_devs = 0)",
@@ -969,6 +990,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-15T10:48:34Z",
+ "updated": "2026-12-15T18:49:32Z",
  "version": 1
 }
