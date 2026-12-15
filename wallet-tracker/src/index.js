@@ -7,6 +7,7 @@ import { startEvm, CHAINS } from './evm.js';
 import { createTelegram } from './telegram.js';
 import { tokenInfo, nativeUsd, startPriceFeed, pricesFor } from './enrich.js';
 import { createStats } from './stats.js';
+import { createWebhook } from './webhook.js';
 import { formatBuy } from './format.js';
 import { withTimeout, log, rpcUsage } from './util.js';
 
@@ -39,6 +40,9 @@ const stats = createStats({
   reportHourUtc: Number(env.REPORT_HOUR_UTC || 0),
 });
 stats.start();
+
+// Optional machine feed for a trading agent (see README "Agent webhook").
+const webhook = createWebhook({ urls: env.AGENT_WEBHOOK_URL, secret: env.AGENT_WEBHOOK_SECRET });
 
 // Channel commands: "/stats" = leaderboard, "/stats <wallet>" = one wallet's card.
 tg.onCommand((cmd, arg) => {
@@ -86,18 +90,38 @@ async function onBuy(buy) {
     buyers = trackCluster(buy);
   }
 
+  // Stats before this trade is counted (a wallet's record shouldn't include the call itself).
+  const record = buy.side === 'buy' ? stats.lineFor(buy.name) : null;
+  const pnl = buy.side === 'sell' ? stats.recordSell(buy, spentUsd) : null;
+
+  // The agent feed goes out first, before any network enrichment.
+  if (webhook.enabled) {
+    webhook.send({
+      type: 'trade',
+      side: buy.side,
+      chain: buy.chain,
+      token: buy.token,
+      wallet: buy.wallet,
+      walletName: buy.name,
+      tokenAmount: buy.amount,
+      quote: { amount: buy.spent.amount, symbol: buy.spent.symbol, usd: spentUsd },
+      soldPct: buy.soldPct ?? null,
+      realizedPnl: pnl,
+      buyNumber: nth || null,
+      clusterWallets: buyers, // tracked people who bought this token within CLUSTER_WINDOW_HOURS
+      walletStats: stats.statsFor(buy.name),
+      tx: buy.sig,
+      detectedAt: buy.detectedAt,
+    });
+  }
+
   // Enrichment is capped so a slow API can never hold an alert back.
   const info =
     (await withTimeout(tokenInfo(buy.chain, buy.token, { solanaHttpUrl, evmMeta: buy.meta }), ENRICH_MS)) || {};
-  let record = null;
-  let pnl = null;
   if (buy.side === 'buy') {
     // Entry = the wallet's own execution price when we know the USD paid; else the market price.
     const entry = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : info.priceUsd;
-    record = stats.lineFor(buy.name);
     stats.recordBuy(buy, entry, spentUsd);
-  } else {
-    pnl = stats.recordSell(buy, spentUsd);
   }
   tg.post(formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl }));
   log(

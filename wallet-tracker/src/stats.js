@@ -123,6 +123,21 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
   const x = (m) => (m >= 10 ? m.toFixed(0) : m.toFixed(1)) + 'x';
 
   /** One line for an alert, e.g. "kenzo pf: 7/12 buys hit 2x (58%) · median peak 2.4x". */
+  /** Numbers for machine consumers (webhook): null fields when there is no data yet. */
+  function statsFor(name) {
+    const s = summary().get(person(name));
+    if (!s) return { buysFollowed: 0, hitRate: null, medianPeak: null, closedTrades: 0, profitableRate: null, realizedPnlUsd: 0 };
+    return {
+      buysFollowed: s.n,
+      hitRate: s.n ? s.hits / s.n : null,
+      hitMultiple,
+      medianPeak: median(s.peaks),
+      closedTrades: s.closed,
+      profitableRate: s.closed ? s.wins / s.closed : null,
+      realizedPnlUsd: Math.round(s.pnl),
+    };
+  }
+
   function lineFor(name, minSample = 3) {
     const s = summary().get(person(name));
     if (!s) return null;
@@ -224,5 +239,5 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
     for (const sig of ['SIGTERM', 'SIGINT']) process.once(sig, () => (save(), process.exit(0)));
   }
 
-  return { recordBuy, recordSell, lineFor, walletCard, leaderboard, sample, start, get size() { return state.buys.length; } };
+  return { recordBuy, recordSell, statsFor, lineFor, walletCard, leaderboard, sample, start, get size() { return state.buys.length; } };
 }
