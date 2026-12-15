@@ -8203,3 +8203,6 @@ alert2:
 #   candidates.py: [] (all neighbours in cooldown). Nothing tested. The top_maker >= 80 stream
 #     (d1215: 168h ev_lcb -0.013) is re-tested at the c171 baseline.
 #   Sends last 24h: 152 27, 155 9, 154 0. RH backtests: 2 (9 today).
+
+# 6H REVIEW 2026-12-15 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (195th review in a row). No changes.
