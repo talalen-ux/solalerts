@@ -102,7 +102,7 @@ export function startSolana({ wallets, wsUrl, httpUrl, mode, onBuy, concurrency 
       try {
         const tx = await rpcHttp(httpUrl, 'getTransaction', [
           sig,
-          { encoding: 'jsonParsed', commitment: 'confirmed', maxSupportedTransactionVersion: 0 },
+          { encoding: 'jsonParsed', commitment: 'confirmed', maxSupportedTransactionVersion: 1 },
         ]);
         if (tx) return handleTx(sig, tx, wallet);
       } catch (e) {
@@ -122,7 +122,7 @@ export function startSolana({ wallets, wsUrl, httpUrl, mode, onBuy, concurrency 
             commitment: 'processed',
             encoding: 'jsonParsed',
             transactionDetails: 'full',
-            maxSupportedTransactionVersion: 0,
+            maxSupportedTransactionVersion: 1,
           },
         ]);
         log(`[solana/helius] watching ${addrs.length} wallets`);
