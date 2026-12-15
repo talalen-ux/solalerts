@@ -79,7 +79,7 @@ export class RpcSocket extends EventEmitter {
   }
 
   connect() {
-    const ws = (this.ws = new WebSocket(this.url, { perMessageDeflate: false }));
+    const ws = (this.ws = new WebSocket(this.url, { perMessageDeflate: false, agent: globalThis.__wsAgent }));
     let alive = true;
     let pinger;
 

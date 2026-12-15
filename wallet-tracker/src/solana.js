@@ -12,6 +12,9 @@ const QUOTES = new Map([
   [USD1, 'USD1'],
 ]);
 
+const SUB_BATCH = Number(process.env.SOLANA_SUB_BATCH || 5);
+const SUB_GAP_MS = Number(process.env.SOLANA_SUB_GAP_MS || 600);
+
 const keyOf = (k) => (typeof k === 'string' ? k : k.pubkey);
 
 /**
@@ -165,14 +168,32 @@ export function startSolana({ wallets, wsUrl, httpUrl, mode, onBuy, concurrency 
     name: 'solana',
     onOpen: async (s) => {
       subToWallet.clear();
-      // Subscribe in parallel; providers handle hundreds of subs on one socket.
-      await Promise.all(
-        addrs.map(async (a) => {
-          const id = await s.request('logsSubscribe', [{ mentions: [a] }, { commitment: 'confirmed' }]);
-          subToWallet.set(id, a);
-        })
-      );
-      log(`[solana] watching ${addrs.length} wallets`);
+      const ws = s.ws; // stop this loop if the socket reconnects underneath us
+      // Paced (free RPC plans allow ~10 req/s); failures are retried, never fatal.
+      let todo = addrs;
+      for (let round = 0; todo.length && round < 20; round++) {
+        const failed = [];
+        let lastErr;
+        for (let i = 0; i < todo.length; i += SUB_BATCH) {
+          if (s.ws !== ws) return;
+          await Promise.all(
+            todo.slice(i, i + SUB_BATCH).map(async (a) => {
+              try {
+                const id = await s.request('logsSubscribe', [{ mentions: [a] }, { commitment: 'confirmed' }]);
+                if (s.ws === ws) subToWallet.set(id, a);
+              } catch (e) {
+                failed.push(a);
+                lastErr = e.message;
+              }
+            })
+          );
+          await sleep(SUB_GAP_MS);
+        }
+        if (failed.length) log(`[solana] ${failed.length} subscriptions failed (${lastErr}), retrying`);
+        todo = failed;
+        if (todo.length) await sleep(2000);
+      }
+      if (s.ws === ws) log(`[solana] watching ${subToWallet.size}/${addrs.length} wallets`);
     },
   });
   sock.on('notification', (p, method) => {

@@ -5,7 +5,8 @@ import { sleep, log } from './util.js';
  * group/channel and answers 429 with retry_after when exceeded; we pace to ~1/s
  * and honour retry_after so nothing is dropped during bursts.
  */
-export function createTelegram({ token, chatId, minGapMs = 1000, dryRun = false }) {
+export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, dryRun = false }) {
+  let chatId = initialChatId;
   const queue = [];
   let running = false;
   let last = 0;
@@ -62,12 +63,50 @@ export function createTelegram({ token, chatId, minGapMs = 1000, dryRun = false 
     return res.json();
   }
 
+  /**
+   * TELEGRAM_CHAT_ID didn't work: try the common "-100" prefix mistake, then look at the
+   * bot's recent updates for a channel it was added to. Returns a working chat id or null.
+   */
+  async function discoverChat(reason) {
+    const raw = String(chatId ?? '').trim();
+    const candidates = [];
+    if (/^\d+$/.test(raw)) candidates.push(`-100${raw}`, `-${raw}`);
+    if (/^-\d+$/.test(raw) && !raw.startsWith('-100')) candidates.push(`-100${raw.slice(1)}`);
+    if (raw && !/^-?\d+$/.test(raw) && !raw.startsWith('@')) candidates.push(`@${raw.replace(/^https?:\/\/t\.me\//, '')}`);
+    for (const c of candidates) {
+      if ((await api('getChat', { chat_id: c })).ok) {
+        log(`[telegram] TELEGRAM_CHAT_ID "${raw}" didn't work, "${c}" does. Using it (set TELEGRAM_CHAT_ID=${c} to make it permanent).`);
+        return c;
+      }
+    }
+    const up = await api('getUpdates', { allowed_updates: ['my_chat_member', 'channel_post', 'message'], timeout: 0 });
+    const chats = new Map();
+    for (const u of up.result || []) {
+      const c = (u.my_chat_member || u.channel_post || u.message)?.chat;
+      if (c && (c.type === 'channel' || c.type === 'supergroup' || c.type === 'group')) chats.set(String(c.id), c.title);
+    }
+    if (chats.size === 1) {
+      const [[id, title]] = chats;
+      log(`[telegram] TELEGRAM_CHAT_ID "${raw}" not found (${reason}). Found the bot's channel "${title}" = ${id}, using it (set TELEGRAM_CHAT_ID=${id} to make it permanent).`);
+      return id;
+    }
+    if (chats.size > 1) log(`[telegram] bot is in several chats, set TELEGRAM_CHAT_ID to one of: ${[...chats].map(([i, t]) => `${t}=${i}`).join(', ')}`);
+    return null;
+  }
+
   /** Verify token, chat and posting rights at startup; logs a plain-English reason if not. */
   async function check() {
     try {
       const me = await api('getMe');
       if (!me.ok) return log(`[telegram] PROBLEM: TELEGRAM_BOT_TOKEN rejected (${me.description}). Copy it again from @BotFather.`);
-      const chat = await api('getChat', { chat_id: chatId });
+      let chat = await api('getChat', { chat_id: chatId });
+      if (!chat.ok) {
+        const found = await discoverChat(chat.description);
+        if (found) {
+          chatId = found;
+          chat = await api('getChat', { chat_id: chatId });
+        }
+      }
       if (!chat.ok) {
         return log(
           `[telegram] PROBLEM: can't open chat "${chatId}" (${chat.description}). ` +
