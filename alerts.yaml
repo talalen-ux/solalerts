@@ -8191,3 +8191,15 @@ alert2:
 #     baseline; if it passes, its natural home is dead slot 154 (needs a 336h long window to be
 #     compared with 154's champion). Repurposing 154 would be the user's approval.
 #   RH backtests: 5 (7 today).
+
+# STRATEGY AGENT CYCLE 170 (2026-12-15 10:48 UTC): health only, no deployment.
+#   Live conditions match memory (edits 6/8/3).
+#   152 72h n=113, 2x+ 54.9%, 10x+ 3, median 2.23x, ev +0.014 / ev_lcb -0.082 (ok)
+#   155 72h n=33, 2x+ 42.4%, 10x+ 2, median 1.83x, ev -0.140 / ev_lcb -0.302 -> alarm 4 (rev 3864
+#     fails lint; nothing to restore). 155 sent 9 in 24h - flow sits above its $45k cap.
+#   Mooners 24h: the daily-ops list (ARBIHOOD, KEEPR = top_maker >= 80 slice; EDUCK unattributed;
+#     QUOIN / NANA 0xa81a / TENOR other venues). Drains since 07:06: Devin 33.7x -> 0.64x, JINJI
+#     0xcf62 -> 1.02x.
+#   candidates.py: [] (all neighbours in cooldown). Nothing tested. The top_maker >= 80 stream
+#     (d1215: 168h ev_lcb -0.013) is re-tested at the c171 baseline.
+#   Sends last 24h: 152 27, 155 9, 154 0. RH backtests: 2 (9 today).
