@@ -52,7 +52,41 @@ export function createTelegram({ token, chatId, minGapMs = 1000, dryRun = false 
     running = false;
   }
 
+  async function api(method, body) {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body || {}),
+      signal: AbortSignal.timeout(10_000),
+    });
+    return res.json();
+  }
+
+  /** Verify token, chat and posting rights at startup; logs a plain-English reason if not. */
+  async function check() {
+    try {
+      const me = await api('getMe');
+      if (!me.ok) return log(`[telegram] PROBLEM: TELEGRAM_BOT_TOKEN rejected (${me.description}). Copy it again from @BotFather.`);
+      const chat = await api('getChat', { chat_id: chatId });
+      if (!chat.ok) {
+        return log(
+          `[telegram] PROBLEM: can't open chat "${chatId}" (${chat.description}). ` +
+            `TELEGRAM_CHAT_ID must be the channel's -100... id or @username, and @${me.result.username} must be an admin of it.`
+        );
+      }
+      const m = await api('getChatMember', { chat_id: chatId, user_id: me.result.id });
+      const st = m.result?.status;
+      if (chat.result.type === 'channel' && !(st === 'administrator' && m.result.can_post_messages !== false)) {
+        return log(`[telegram] PROBLEM: @${me.result.username} is "${st || 'not a member'}" in the channel. Make it an admin with "Post messages".`);
+      }
+      log(`[telegram] OK: @${me.result.username} can post to "${chat.result.title || chatId}"`);
+    } catch (e) {
+      log(`[telegram] check failed: ${e.message}`);
+    }
+  }
+
   return {
+    check,
     post(text) {
       queue.push(text);
       pump();

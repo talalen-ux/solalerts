@@ -15,15 +15,17 @@ const QUOTES = new Map([
 const keyOf = (k) => (typeof k === 'string' ? k : k.pubkey);
 
 /**
- * Work out what `wallet` bought in a parsed transaction (jsonParsed / getTransaction shape).
- * Returns null if it isn't a buy (no non-quote token gained, or nothing was paid).
+ * Work out what `wallet` traded in a parsed transaction (jsonParsed / getTransaction shape).
+ * Returns { side: 'buy' | 'sell', token, amount, spent, soldPct? } or null.
+ * `spent` is the quote side: what was paid for a buy, or received for a sell.
+ * Token arriving or leaving with nothing paid/received (transfers, airdrops) gives null.
  */
-export function parseSolanaBuy(tx, wallet, { minSpendSol = 0.001 } = {}) {
+export function parseSolanaTrade(tx, wallet, { minQuoteSol = 0.001 } = {}) {
   const meta = tx?.meta;
   if (!meta || meta.err) return null;
   const msg = tx.transaction.message;
   const keys = msg.accountKeys.map(keyOf);
-  // v0 transactions not in jsonParsed form keep looked-up keys in meta.loadedAddresses.
+  // Non-jsonParsed v0/v1 transactions keep looked-up keys in meta.loadedAddresses.
   if (meta.loadedAddresses && keys.length < meta.preBalances.length) {
     keys.push(...meta.loadedAddresses.writable, ...meta.loadedAddresses.readonly);
   }
@@ -37,44 +39,62 @@ export function parseSolanaBuy(tx, wallet, { minSpendSol = 0.001 } = {}) {
   }
 
   // Token changes for accounts owned by the wallet.
-  const deltas = new Map(); // mint -> { delta, decimals }
+  const deltas = new Map(); // mint -> { delta, pre }
   const add = (b, sign) => {
     if (b.owner !== wallet) return;
     const amt = Number(b.uiTokenAmount.uiAmountString ?? b.uiTokenAmount.uiAmount ?? 0);
-    const d = deltas.get(b.mint) || { delta: 0, decimals: b.uiTokenAmount.decimals };
+    const d = deltas.get(b.mint) || { delta: 0, pre: 0 };
     d.delta += sign * amt;
+    if (sign < 0) d.pre += amt;
     deltas.set(b.mint, d);
   };
   for (const b of meta.preTokenBalances || []) add(b, -1);
   for (const b of meta.postTokenBalances || []) add(b, +1);
 
-  // Largest non-quote token gained = the token bought.
-  let bought = null;
-  for (const [mint, d] of deltas) {
-    if (QUOTES.has(mint) || d.delta <= 0) continue;
-    if (!bought || d.delta > bought.amount) bought = { mint, amount: d.delta, decimals: d.decimals };
-  }
-  if (!bought) return null;
-
-  // What was paid: SOL (native + wrapped) or a stablecoin.
-  const solSpent = -(solDelta + (deltas.get(WSOL)?.delta || 0));
-  let spent = null;
-  if (solSpent >= minSpendSol) spent = { amount: solSpent, symbol: 'SOL' };
-  // A stablecoin outflow wins over SOL (the SOL change is then just fees/rent).
+  // Quote-side flow: + = wallet received, - = wallet paid. A stablecoin move wins
+  // over SOL (the SOL change is then just fees/rent).
+  let quote = null;
   for (const [mint, sym] of QUOTES) {
     const d = deltas.get(mint)?.delta || 0;
-    if (mint !== WSOL && d < 0) {
-      spent = { amount: -d, symbol: sym };
+    if (mint !== WSOL && d !== 0) {
+      quote = { amount: d, symbol: sym };
       break;
     }
   }
-  if (!spent) return null; // token arrived without payment: transfer / airdrop
+  if (!quote) {
+    const sol = solDelta + (deltas.get(WSOL)?.delta || 0);
+    if (Math.abs(sol) >= minQuoteSol) quote = { amount: sol, symbol: 'SOL' };
+  }
+  if (!quote) return null;
 
-  return { chain: 'solana', wallet, token: bought.mint, amount: bought.amount, spent };
+  // Largest non-quote token gained (buy) or lost (sell).
+  let gained = null;
+  let lost = null;
+  for (const [mint, d] of deltas) {
+    if (QUOTES.has(mint)) continue;
+    if (d.delta > 0 && (!gained || d.delta > gained.d.delta)) gained = { mint, d };
+    if (d.delta < 0 && (!lost || d.delta < lost.d.delta)) lost = { mint, d };
+  }
+
+  if (gained && quote.amount < 0) {
+    return { side: 'buy', chain: 'solana', wallet, token: gained.mint, amount: gained.d.delta, spent: { amount: -quote.amount, symbol: quote.symbol } };
+  }
+  if (lost && !gained && quote.amount > 0) {
+    const sold = -lost.d.delta;
+    const soldPct = lost.d.pre > 0 ? Math.min(100, (sold / lost.d.pre) * 100) : null;
+    return { side: 'sell', chain: 'solana', wallet, token: lost.mint, amount: sold, soldPct, spent: { amount: quote.amount, symbol: quote.symbol } };
+  }
+  return null;
+}
+
+/** Buy-only view of parseSolanaTrade (kept for callers/tests that want just buys). */
+export function parseSolanaBuy(tx, wallet, opts) {
+  const t = parseSolanaTrade(tx, wallet, opts);
+  return t?.side === 'buy' ? t : null;
 }
 
 /**
- * Streams Solana buys for the given wallets.
+ * Streams Solana buys and sells for the given wallets.
  *
  * Mode "logs" (works with any RPC): one logsSubscribe per wallet on a single socket,
  * then a getTransaction per hit (retried until the RPC has it).
@@ -92,7 +112,7 @@ export function startSolana({ wallets, wsUrl, httpUrl, mode, onBuy, concurrency 
     const keys = hint ? null : new Set(tx.transaction.message.accountKeys.map(keyOf));
     for (const w of candidates) {
       if (keys && !keys.has(w)) continue;
-      const buy = parseSolanaBuy(tx, w);
+      const buy = parseSolanaTrade(tx, w);
       if (buy && seen.add(`${sig}:${w}`)) onBuy({ ...buy, sig, name: wallets.get(w), detectedAt: Date.now() });
     }
   };

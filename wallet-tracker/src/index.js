@@ -22,6 +22,7 @@ if (!DRY && (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID)) {
 const MIN_BUY_USD = Number(env.MIN_BUY_USD || 0);
 const CLUSTER_MS = Number(env.CLUSTER_WINDOW_HOURS || 6) * 3600_000;
 const ENRICH_MS = Number(env.ENRICH_TIMEOUT_MS || 900);
+const ALERT_SELLS = env.ALERT_SELLS !== '0';
 
 const wallets = loadWallets(resolve(root, env.WALLETS_FILE || 'wallets.csv'));
 const tg = createTelegram({ token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID, dryRun: DRY });
@@ -55,19 +56,24 @@ const solanaHttpUrl =
 async function onBuy(buy) {
   const spentUsd = nativeUsd[buy.spent.symbol] ? buy.spent.amount * nativeUsd[buy.spent.symbol] : null;
   if (MIN_BUY_USD && spentUsd != null && spentUsd < MIN_BUY_USD) return;
+  if (buy.side === 'sell' && !ALERT_SELLS) return;
 
-  const k = `${buy.wallet}:${buy.token}`;
-  const nth = (buyCount.get(k) || 0) + 1;
-  buyCount.set(k, nth);
-  if (buyCount.size > 100_000) buyCount.delete(buyCount.keys().next().value);
-  const buyers = trackCluster(buy);
+  let nth = 0;
+  let buyers = [];
+  if (buy.side === 'buy') {
+    const k = `${buy.wallet}:${buy.token}`;
+    nth = (buyCount.get(k) || 0) + 1;
+    buyCount.set(k, nth);
+    if (buyCount.size > 100_000) buyCount.delete(buyCount.keys().next().value);
+    buyers = trackCluster(buy);
+  }
 
   // Enrichment is capped so a slow API can never hold an alert back.
   const info =
     (await withTimeout(tokenInfo(buy.chain, buy.token, { solanaHttpUrl, evmMeta: buy.meta }), ENRICH_MS)) || {};
   tg.post(formatBuy(buy, info, { spentUsd, buyers, nth }));
   log(
-    `[buy] ${buy.chain} ${buy.name} ${info.symbol || buy.token} ${buy.spent.amount.toFixed(3)} ${buy.spent.symbol} ` +
+    `[${buy.side}] ${buy.chain} ${buy.name} ${info.symbol || buy.token} ${buy.spent.amount.toFixed(3)} ${buy.spent.symbol} ` +
       `(+${Date.now() - buy.detectedAt}ms enrich)`
   );
 }
@@ -99,6 +105,7 @@ if (!started.length) {
   process.exit(1);
 }
 log(`tracking: ${started.join(', ')}`);
+if (!DRY) await tg.check(); // logs exactly what's wrong with the token / chat / admin rights
 if (env.STARTUP_MESSAGE !== '0') tg.post(`✅ Wallet tracker online\n${started.join('\n')}`);
 
 process.on('unhandledRejection', (e) => log('[unhandled]', e?.message || e));

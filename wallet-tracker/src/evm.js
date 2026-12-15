@@ -42,15 +42,23 @@ const pad = (a) => '0x' + a.slice(2).padStart(64, '0');
 const unpad = (t) => '0x' + t.slice(26).toLowerCase();
 const toNum = (raw, dec) => Number(raw) / 10 ** dec;
 
+const WITHDRAWAL = '0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65'; // WETH Withdrawal(src, wad)
+const WRAPPED = { ethereum: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2', base: '0x4200000000000000000000000000000000000006', bsc: '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c' };
+
 /**
- * Decide what `wallet` bought in a mined tx. `tx`/`receipt` are the raw RPC objects.
+ * Decide what `wallet` traded in a mined tx. `tx`/`receipt` are the raw RPC objects.
  * `decimalsOf(token)` resolves a token's decimals (async, cached by caller).
+ * Returns { side: 'buy' | 'sell', token, amount, spent, soldPct? } or null; `spent` is the
+ * quote side (paid for a buy, received for a sell).
  */
-export async function parseEvmBuy(chain, tx, receipt, wallet, decimalsOf) {
+export async function parseEvmTrade(chain, tx, receipt, wallet, decimalsOf, balanceBefore) {
   if (receipt.status !== '0x1') return null;
   const cfg = CHAINS[chain];
+  const fromWallet = tx.from.toLowerCase() === wallet;
   const net = new Map(); // token -> BigInt net change for wallet
+  let unwrapped = 0n; // WETH unwrapped in the tx (native paid out by a router on sells)
   for (const l of receipt.logs) {
+    if (l.topics[0] === WITHDRAWAL && l.address.toLowerCase() === WRAPPED[chain]) unwrapped += BigInt(l.data.slice(0, 66));
     if (l.topics[0] !== TRANSFER || l.topics.length !== 3 || l.data === '0x') continue;
     const from = unpad(l.topics[1]);
     const to = unpad(l.topics[2]);
@@ -60,29 +68,50 @@ export async function parseEvmBuy(chain, tx, receipt, wallet, decimalsOf) {
     net.set(token, (net.get(token) || 0n) + (to === wallet ? v : 0n) - (from === wallet ? v : 0n));
   }
 
-  // Bought = largest non-quote gain (by raw units, decimals resolved after).
-  let token = null;
-  for (const [t, d] of net) if (!cfg.quotes[t] && d > 0n && (!token || d > net.get(token))) token = t;
-  if (!token) return null;
-
-  // Paid with: native value sent by the wallet, else a quote token, else any other token.
-  let spent = null;
-  const value = tx.from.toLowerCase() === wallet ? BigInt(tx.value) : 0n;
-  if (value > 0n) spent = { amount: toNum(value, 18), symbol: cfg.native };
-  else {
-    for (const [t, d] of net) {
-      if (d >= 0n) continue;
-      if (cfg.quotes[t]) {
-        const [sym, dec] = cfg.quotes[t];
-        spent = { amount: toNum(-d, dec), symbol: sym };
-        break;
-      }
-      spent ||= { amount: toNum(-d, await decimalsOf(t)), symbol: null, token: t };
-    }
+  let gained = null;
+  let lost = null;
+  for (const [t, d] of net) {
+    if (cfg.quotes[t]) continue;
+    if (d > 0n && (!gained || d > net.get(gained))) gained = t;
+    if (d < 0n && (!lost || d < net.get(lost))) lost = t;
   }
-  if (!spent) return null; // tokens arrived with nothing paid: transfer / airdrop
 
-  return { chain, wallet, token, amount: toNum(net.get(token), await decimalsOf(token)), spent };
+  // Quote token movements for the wallet (sign: + received, - paid).
+  let quote = null;
+  for (const [t, d] of net) {
+    if (!cfg.quotes[t] || d === 0n) continue;
+    const [sym, dec] = cfg.quotes[t];
+    quote = { amount: (d > 0n ? 1 : -1) * toNum(d > 0n ? d : -d, dec), symbol: sym };
+    break;
+  }
+
+  if (gained) {
+    // Paid with: native value, else a quote token, else any other token (token->token).
+    let spent = null;
+    const value = fromWallet ? BigInt(tx.value) : 0n;
+    if (value > 0n) spent = { amount: toNum(value, 18), symbol: cfg.native };
+    else if (quote && quote.amount < 0) spent = { amount: -quote.amount, symbol: quote.symbol };
+    else if (lost) spent = { amount: toNum(-net.get(lost), await decimalsOf(lost)), symbol: null, token: lost };
+    if (!spent) return null; // tokens arrived with nothing paid: transfer / airdrop
+    return { side: 'buy', chain, wallet, token: gained, amount: toNum(net.get(gained), await decimalsOf(gained)), spent };
+  }
+
+  if (lost) {
+    // Received: a quote token, else native unwrapped by the router (only when the wallet sent the tx).
+    let spent = null;
+    if (quote && quote.amount > 0) spent = quote;
+    else if (fromWallet && unwrapped > 0n) spent = { amount: toNum(unwrapped, 18), symbol: cfg.native };
+    if (!spent) return null; // tokens left with nothing back: transfer out
+    const dec = await decimalsOf(lost);
+    const sold = toNum(-net.get(lost), dec);
+    let soldPct = null;
+    if (balanceBefore) {
+      const pre = await balanceBefore(lost).catch(() => null);
+      if (pre) soldPct = Math.min(100, (sold / toNum(pre, dec)) * 100);
+    }
+    return { side: 'sell', chain, wallet, token: lost, amount: sold, soldPct, spent };
+  }
+  return null;
 }
 
 /** Decode an ABI `string` (or legacy bytes32) return value. */
@@ -97,8 +126,8 @@ export function decodeString(hex) {
 }
 
 /**
- * Streams buys on one EVM chain: a single eth_subscribe("logs") for ERC-20 Transfer
- * events *to* any tracked wallet (one topic filter covers all of them), then one
+ * Streams buys and sells on one EVM chain: two eth_subscribe("logs") filters for ERC-20
+ * Transfer events to / from any tracked wallet (one topic filter each covers all of them), then one
  * tx + receipt fetch per hit over the same socket.
  */
 export function startEvm({ chain, wsUrl, wallets, onBuy, concurrency = 8 }) {
@@ -109,12 +138,14 @@ export function startEvm({ chain, wsUrl, wallets, onBuy, concurrency = 8 }) {
   const sock = new RpcSocket(wsUrl, {
     name: chain,
     onOpen: async (s) => {
-      await s.request('eth_subscribe', ['logs', { topics: [TRANSFER, null, addrs.map(pad)] }]);
+      const padded = addrs.map(pad);
+      await s.request('eth_subscribe', ['logs', { topics: [TRANSFER, null, padded] }]); // tokens in (buys)
+      await s.request('eth_subscribe', ['logs', { topics: [TRANSFER, padded] }]); // tokens out (sells)
       log(`[${chain}] watching ${addrs.length} wallets`);
     },
   });
 
-  const call = (to, data) => sock.request('eth_call', [{ to, data }, 'latest']);
+  const call = (to, data, block = 'latest') => sock.request('eth_call', [{ to, data }, block]);
   const decimalsOf = async (t) => {
     if (!decimals.has(t)) {
       decimals.set(
@@ -134,7 +165,10 @@ export function startEvm({ chain, wsUrl, wallets, onBuy, concurrency = 8 }) {
     ]);
     if (!tx || !receipt) return;
     for (const w of hinted) {
-      const buy = await parseEvmBuy(chain, tx, receipt, w, decimalsOf);
+      // Balance at the previous block, for "sold N%" on sells.
+      const before = (t) =>
+        call(t, '0x70a08231' + w.slice(2).padStart(64, '0'), '0x' + (BigInt(receipt.blockNumber) - 1n).toString(16)).then(BigInt);
+      const buy = await parseEvmTrade(chain, tx, receipt, w, decimalsOf, before);
       if (!buy) continue;
       if (buy.spent.token) buy.spent.symbol = (await symbolOf(buy.spent.token)) || 'tokens';
       onBuy({ ...buy, sig: hash, name: wallets.get(w), detectedAt: Date.now(), meta: { symbolOf, nameOf } });
@@ -146,8 +180,8 @@ export function startEvm({ chain, wsUrl, wallets, onBuy, concurrency = 8 }) {
   sock.on('notification', (p) => {
     const l = p?.result;
     if (!l?.transactionHash || l.removed) return;
-    const w = unpad(l.topics[2]);
-    if (!wallets.has(w) || !seen.add(`${l.transactionHash}:${w}`)) return;
+    const w = [unpad(l.topics[2] || '0x'), unpad(l.topics[1] || '0x')].find((a) => wallets.has(a));
+    if (!w || !seen.add(`${l.transactionHash}:${w}`)) return;
     let set = batch.get(l.transactionHash);
     if (!set) {
       batch.set(l.transactionHash, (set = new Set()));

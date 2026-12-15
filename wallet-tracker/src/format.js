@@ -37,16 +37,19 @@ const WALLET = {
   bsc: (a) => `https://gmgn.ai/bsc/address/${a}`,
 };
 
-/** Build the Telegram (HTML) message for one buy. */
+/** Build the Telegram (HTML) message for one buy or sell. */
 export function formatBuy(buy, info, { spentUsd, buyers, nth }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const name = info.name && info.name !== info.symbol ? ` (${esc(info.name)})` : '';
-  const head = buyers.length >= 2 ? `🔥 <b>${buyers.length} WALLETS IN</b>` : '🟢 <b>BUY</b>';
+  const sell = buy.side === 'sell';
+  const head = sell ? '🔴 <b>SELL</b>' : buyers.length >= 2 ? `🔥 <b>${buyers.length} WALLETS IN</b>` : '🟢 <b>BUY</b>';
+  const quote = `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}${spentUsd ? ` (${usd(spentUsd)})` : ''}`;
+  const pct = sell && buy.soldPct != null ? ` · sold ${buy.soldPct >= 99.5 ? '100' : buy.soldPct.toFixed(0)}%` : '';
 
   const lines = [
     `${head} · ${CHAIN_LABEL[buy.chain]} · ${sym}${name}`,
-    `👤 <a href="${WALLET[buy.chain](buy.wallet)}">${esc(buy.name)}</a>${nth > 1 ? ` (buy #${nth})` : ''}`,
-    `💰 ${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}${spentUsd ? ` (${usd(spentUsd)})` : ''} → ${amt(buy.amount)} ${sym}`,
+    `👤 <a href="${WALLET[buy.chain](buy.wallet)}">${esc(buy.name)}</a>${!sell && nth > 1 ? ` (buy #${nth})` : ''}${pct}`,
+    sell ? `💰 ${amt(buy.amount)} ${sym} → ${quote}` : `💰 ${quote} → ${amt(buy.amount)} ${sym}`,
   ];
   const stats = [
     info.mcap && `MC ${usd(info.mcap)}`,
@@ -55,7 +58,7 @@ export function formatBuy(buy, info, { spentUsd, buyers, nth }) {
     info.change1h != null && `1h ${info.change1h > 0 ? '+' : ''}${info.change1h}%`,
   ].filter(Boolean);
   if (stats.length) lines.push(`📊 ${stats.join(' · ')}`);
-  if (buyers.length >= 2) lines.push(`👥 ${buyers.map(esc).join(', ')}`);
+  if (!sell && buyers.length >= 2) lines.push(`👥 ${buyers.map(esc).join(', ')}`);
   lines.push(`<code>${buy.token}</code>`);
 
   const links = [
