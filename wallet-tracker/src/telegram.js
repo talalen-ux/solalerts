@@ -7,6 +7,7 @@ import { sleep, log } from './util.js';
  */
 export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, dryRun = false }) {
   // Values pasted into dashboards often carry quotes, spaces or invisible characters.
+  let disabled = false;
   let chatId = String(initialChatId ?? '').replace(/[\s"'`\u200b-\u200f\ufeff]/g, '');
   const queue = [];
   let running = false;
@@ -86,12 +87,14 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
       const c = (u.my_chat_member || u.channel_post || u.message)?.chat;
       if (c && (c.type === 'channel' || c.type === 'supergroup' || c.type === 'group')) chats.set(String(c.id), c.title);
     }
-    if (chats.size === 1) {
-      const [[id, title]] = chats;
-      log(`[telegram] TELEGRAM_CHAT_ID "${raw}" not found (${reason}). Found the bot's channel "${title}" = ${id}, using it (set TELEGRAM_CHAT_ID=${id} to make it permanent).`);
-      return id;
-    }
-    if (chats.size > 1) log(`[telegram] bot is in several chats, set TELEGRAM_CHAT_ID to one of: ${[...chats].map(([i, t]) => `${t}=${i}`).join(', ')}`);
+    // Never switch to another chat on our own: that could post alerts somewhere unintended.
+    log(
+      `[telegram] PROBLEM: TELEGRAM_CHAT_ID "${raw}" not found (${reason}); NOT posting anywhere. ` +
+        (chats.size
+          ? `Chats this bot can see: ${[...chats].map(([i, t]) => `"${t}" = ${i}`).join(', ')}. `
+          : 'This bot has seen no channel in the last 24h. ') +
+        `Make this bot an admin of your channel, post a message there, and redeploy.`
+    );
     return null;
   }
 
@@ -113,6 +116,7 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
         }
       }
       if (!chat.ok) {
+        disabled = true;
         return log(
           `[telegram] PROBLEM: can't open chat "${chatId}" (${chat.description}). ` +
             `TELEGRAM_CHAT_ID must be the channel's -100... id or @username, and @${me.result.username} must be an admin of it.`
@@ -132,6 +136,7 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
   return {
     check,
     post(text) {
+      if (disabled) return;
       queue.push(text);
       pump();
     },
