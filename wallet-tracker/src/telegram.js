@@ -6,7 +6,8 @@ import { sleep, log } from './util.js';
  * and honour retry_after so nothing is dropped during bursts.
  */
 export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, dryRun = false }) {
-  let chatId = initialChatId;
+  // Values pasted into dashboards often carry quotes, spaces or invisible characters.
+  let chatId = String(initialChatId ?? '').replace(/[\s"'`\u200b-\u200f\ufeff]/g, '');
   const queue = [];
   let running = false;
   let last = 0;
@@ -99,6 +100,10 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
     try {
       const me = await api('getMe');
       if (!me.ok) return log(`[telegram] PROBLEM: TELEGRAM_BOT_TOKEN rejected (${me.description}). Copy it again from @BotFather.`);
+      log(`[telegram] bot is @${me.result.username}, TELEGRAM_CHAT_ID is "${chatId}"`);
+      if (chatId.replace(/^-(100)?/, '') === String(me.result.id)) {
+        log(`[telegram] PROBLEM: TELEGRAM_CHAT_ID is the bot's own id, not the channel's. Looking for the channel instead.`);
+      }
       let chat = await api('getChat', { chat_id: chatId });
       if (!chat.ok) {
         const found = await discoverChat(chat.description);
