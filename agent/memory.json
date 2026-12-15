@@ -547,7 +547,8 @@
   "[2026-12-12] d1212: ASTRA 0xebe9 (plain v4, launch $37k, now $1.95M) was priced at $32.6k but neither slot matched; 152's frame WITHOUT the ratio and top_maker clauses matches it at $47.3k = 54x, so the blocking wall is buy > 5x sell or top_maker < 50 (a ratio-5-law cost, like RAM). The vanity '...7777' launcher shipped 3 ASTRA copies, all 1.1-1.9x - the 7777 copies are not the runners.",
   "[2026-12-13] d1213: entry-band shift on 152. In the last 24h 25 of 152's 34 entries (74%) came in at $45-100k (VERIQ x2, LATCH x2, Nautilo, OFFROUTER, CALYPSO 0xda6d at $41-49k): 2x+ 56%, 5x+ 0, ladder ev -0.277 / lcb -0.434. The <$45k part (= the cap45 variant) had n=9, 2x+ 89%, ladder ev +0.429, scalp lcb +0.106. One day only (n=9/25); it adds weight to the held cap45 idea (720h-positive at c145/d1207) but the decision stays with the user. 155 sent only 7-8 in 24h (lowest in weeks) - the flow has moved above its $45k cap.",
   "[2026-12-14] d1214: mc floor still a no-op (law holds). BLOCKRISE 0xf53e (55x, priced at $12.4k) and CALYPSO 0xede1 (25.9x, priced at $13.5k) were missed by both slots; 152's frame with mc > 12000 instead of 15000 gives the IDENTICAL 24h set (n=42), so the blocking wall is buyers/ratio/top_maker, not the floor.",
-  "[2026-12-14] c168: the 12-14 copy-wave mooners (BLOCKRISE 0xf53e 38.6x from $17.7k, WT 0xb811 33.9x, ARBIHOOD 0x3d6c 23.5x, KEEPR 0xb3aa 15.0x, CALYPSO 0xede1 11.5x) are walled by top_maker_pct < 50: one sender bought 70-97% of supply. 152's frame with top_maker >= 50 instead: 168h n=58, 10x+ 15.5% (live 5.2%), ladder_3_10 ev +0.173 / lcb -0.104; 720h n=94 (58 of them in the last 7 days - a new December pattern), best scalp_2 ev +0.033 / lcb -0.073. Too thin to pass; the approximate union with live 152 lifts 168h lcb only -0.073 -> -0.066. Re-test at the 12-20 law review once n grows; not queued (it would burn 2 backtests a cycle with no new data)."
+  "[2026-12-14] c168: the 12-14 copy-wave mooners (BLOCKRISE 0xf53e 38.6x from $17.7k, WT 0xb811 33.9x, ARBIHOOD 0x3d6c 23.5x, KEEPR 0xb3aa 15.0x, CALYPSO 0xede1 11.5x) are walled by top_maker_pct < 50: one sender bought 70-97% of supply. 152's frame with top_maker >= 50 instead: 168h n=58, 10x+ 15.5% (live 5.2%), ladder_3_10 ev +0.173 / lcb -0.104; 720h n=94 (58 of them in the last 7 days - a new December pattern), best scalp_2 ev +0.033 / lcb -0.073. Too thin to pass; the approximate union with live 152 lifts 168h lcb only -0.073 -> -0.066. Re-test at the 12-20 law review once n grows; not queued (it would burn 2 backtests a cycle with no new data).",
+  "[2026-12-15] d1215: the c168 top_maker >= 50 slice concentrates at >= 80 (volume-bot/bundler signature). 152's frame with top_maker_pct >= 80: 168h n=50, 2x+ 54%, 10x+ 10 (20%), ladder_3_10 ev +0.310 / ev_lcb -0.013 - fails ONLY the lcb > 0 gate (halves n=16/34, ev +0.660 / +0.145 both > 0). 72h n=34 ev +0.145 / lcb -0.200; 720h n=57 (50 of them in the last 7 days) ev +0.254 / lcb -0.040. Disjoint from 152/155 (they need top < 50 / < 40). Best home if it ever passes is dead slot 154 - but 154's champion baseline is on 336h, so the eval needs a 336h long window. Re-test at the c171 baseline. Caveats: a >= 80% single-sender buyer can dump, churn volume can paint mc, the pattern is one week old."
  ],
  "held": [
   "f442cb1e1265",
@@ -968,6 +969,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-15T02:48:34Z",
+ "updated": "2026-12-15T07:07:58Z",
  "version": 1
 }
