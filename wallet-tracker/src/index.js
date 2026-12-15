@@ -8,7 +8,7 @@ import { createTelegram } from './telegram.js';
 import { tokenInfo, nativeUsd, startPriceFeed, pricesFor } from './enrich.js';
 import { createStats } from './stats.js';
 import { formatBuy } from './format.js';
-import { withTimeout, log } from './util.js';
+import { withTimeout, log, rpcUsage } from './util.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 if (existsSync(resolve(root, '.env'))) process.loadEnvFile(resolve(root, '.env'));
@@ -135,5 +135,11 @@ if (!started.length) {
 log(`tracking: ${started.join(', ')}`);
 if (!DRY) await tg.check(); // logs exactly what's wrong with the token / chat / admin rights
 if (env.STARTUP_MESSAGE !== '0') tg.post(`✅ Wallet tracker online\n${started.join('\n')}`);
+
+// Daily usage line so RPC credit burn is visible in the logs (getTransaction ~1 credit, getAsset ~10).
+setInterval(() => {
+  log(`[usage] Solana RPC calls in the last 24h: ${[...rpcUsage].map(([m, n]) => `${m}=${n}`).join(', ') || 'none'}`);
+  rpcUsage.clear();
+}, 24 * 3600_000).unref();
 
 process.on('unhandledRejection', (e) => log('[unhandled]', e?.message || e));

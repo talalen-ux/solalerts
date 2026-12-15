@@ -146,7 +146,9 @@ export class RpcSocket extends EventEmitter {
 }
 
 /** Plain HTTP JSON-RPC call with keep-alive (undici pools connections). */
+export const rpcUsage = new Map(); // method -> calls since the last daily log
 export async function rpcHttp(url, method, params, timeout = 5000) {
+  rpcUsage.set(method, (rpcUsage.get(method) || 0) + 1);
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

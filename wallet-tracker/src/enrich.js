@@ -28,13 +28,11 @@ export async function tokenInfo(chain, token, { solanaHttpUrl, evmMeta } = {}) {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.info;
 
-  const [ds, fallback] = await Promise.all([
-    fetchJson(`https://api.dexscreener.com/tokens/v1/${DS_CHAIN[chain]}/${token}`, { timeout: 2500 }).catch(() => null),
-    metaFallback(chain, token, { solanaHttpUrl, evmMeta }),
-  ]);
-
-  let info = { name: fallback?.name, symbol: fallback?.symbol };
+  const ds = await fetchJson(`https://api.dexscreener.com/tokens/v1/${DS_CHAIN[chain]}/${token}`, { timeout: 2500 }).catch(() => null);
   const pairs = Array.isArray(ds) ? ds.filter((p) => p.baseToken?.address?.toLowerCase() === token.toLowerCase()) : [];
+  // RPC metadata lookup (DAS getAsset costs Helius credits) only when DexScreener doesn't know the token.
+  const fallback = pairs.length ? null : await metaFallback(chain, token, { solanaHttpUrl, evmMeta });
+  let info = { name: fallback?.name, symbol: fallback?.symbol };
   if (pairs.length) {
     const p = pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
     info = {
