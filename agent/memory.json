@@ -563,7 +563,8 @@
   "[2026-12-15] c171: the top_maker >= 80 stream cannot pass on slot 154's windows yet - 336h n=58 but the older 168h half holds only 7 tokens (gate needs >= 10); ev_lcb -0.051. On 168h it is n=51, ladder_3_10 ev +0.314 / lcb -0.005. Earliest fair re-test for 154: ~12-22, when the pattern has two full weeks. BUNRUN 0x198a (plain-style 1.2k launch, 39x to $440k ATH) drained to mc ~0 (4e-25) within 12h - a zero-floor drain, total loss for any holder.",
   "[2026-12-16] c172 (12-16): 24h hooked mooners CLANK 0x536c 98x, DFLEX 0x34c2 66x, ZOGE 0xff6e 35x, EDUCK 0xa4d2 35x, BI 0x61ff 15x, BUNRUN 0x198a 39x (drained) all read round_trip_back < 0.6 (none in 0.6-0.85, none >= 0.85); COLONY 0x84e6 69x, QUOIN 0x14c4 58x, BROK, GRID read rtb NULL. This is the 12-02 WETH hooked template, not a 154 miss; EDUCK is now attributed. Caveat kept visible: CLANK/QUOIN/DFLEX show 786-1,468 sells and still trade 20-57x, so rtb < 0.6 may be a heavy hook tax rather than a hard block; lint (hooked needs rtb >= 0.85) is a hard limit and only the user can change it. Plain v4 misses: NANA 0x7541 27x has top_maker 94.6% (another top80-slice datapoint), HAMX 0x5ddf 10.7x has top_maker 0.7% and 3,709 buys / 2,193 sells (two-sided flow walled by the ratio-5 rule).",
   "[2026-12-16] d1216: hooked uniswap_v4 with round_trip_back < 0.6 is NOT a honeypot class by sell counts: 0 tokens with buyers >= 100 have < 10 sellers; 15 in 24h have >= 100 sellers. Stream (hooked AND rtb < 0.6 AND buyers >= 25 AND sellers >= 10 AND buy > 2x sell AND top_maker < 50 AND mc 15-100k): 720h n=21 (18 in last 7d), median 7.9x, ladder_3_10 ev_lcb +0.573 at default friction but -0.060 if the hook takes ~45% on exit (rtb ~0.5) and -0.436 at rtb ~0.3. Value depends entirely on the real sell tax; a backtest cannot measure it. Fails lint (hooked needs rtb >= 0.85) - only the user can change that, ideally after one tiny real round trip.",
-  "[2026-12-16] x1216: TWO-SIDED ORGANIC plain stream (buyers >= 25, sellers >= 10, buy 2-5x sell, top_maker < 20, mc 15-100k, NOT hooked) passes score.verdict as a 2x SCALP: 168h n=506 scalp_2 ev_lcb +0.073, 72h n=281 +0.099, older half +0.066 EV; ladders negative; 720h = same data (stream ~1 week old). Second-touch entries of 152 tokens are common. Left for the user (slot-155 swap changes the slot's purpose). Dead on plain v4: quote_symbol WETH, bundle_buyers, dormant_pct, exempt_buy_pct."
+  "[2026-12-16] x1216: TWO-SIDED ORGANIC plain stream (buyers >= 25, sellers >= 10, buy 2-5x sell, top_maker < 20, mc 15-100k, NOT hooked) passes score.verdict as a 2x SCALP: 168h n=506 scalp_2 ev_lcb +0.073, 72h n=281 +0.099, older half +0.066 EV; ladders negative; 720h = same data (stream ~1 week old). Second-touch entries of 152 tokens are common. Left for the user (slot-155 swap changes the slot's purpose). Dead on plain v4: quote_symbol WETH, bundle_buyers, dormant_pct, exempt_buy_pct.",
+  "[2026-12-16] c174: 152 alarm 4, 155 alarm 8, 4144 identical (9th). Baselines 152 lcb -0.070 n=218, 155 lcb -0.092 n=93. Organic stream 24h n=125 scalp_2 lcb +0.087 (overlaps x1216 window); ~$40k templated-symbol cluster (DMR x3, BROK x2); missed CPOP/Achi 0x1a44."
  ],
  "held": [
   "f442cb1e1265",
@@ -573,16 +574,16 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 3,
+   "alarms": 4,
    "baseline": {
-    "ev_lcb": -0.0535,
+    "ev_lcb": -0.07,
     "hours": 168.0,
-    "n": 222,
-    "source": "2026-12-15T18:48:56Z"
+    "n": 218,
+    "source": "2026-12-16T18:49:57Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 7,
+   "failures": 8,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -594,11 +595,11 @@
     "ev_lcb": -0.6655,
     "hours": 336.0,
     "n": 1,
-    "source": "2026-12-15T18:48:57Z"
+    "source": "2026-12-16T18:49:59Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 35,
+   "failures": 36,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -612,15 +613,15 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 7,
+   "alarms": 8,
    "baseline": {
-    "ev_lcb": -0.1335,
+    "ev_lcb": -0.0919,
     "hours": 168.0,
-    "n": 104,
-    "source": "2026-12-15T18:48:57Z"
+    "n": 93,
+    "source": "2026-12-16T18:49:57Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 7,
+   "failures": 8,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -993,6 +994,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-16T10:55:31Z",
+ "updated": "2026-12-16T18:50:37Z",
  "version": 1
 }
