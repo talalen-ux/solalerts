@@ -24,6 +24,36 @@ Each wallet's first buy of a token is followed for 24h, with the price checked e
 - A leaderboard is posted daily at `REPORT_HOUR_UTC` (default 00:00 UTC).
 - History covers the last 30 days and is stored in `DATA_DIR`. On Railway, add a **Volume** mounted at `/data` and set `DATA_DIR=/data`. Without a volume, the history resets on every deploy.
 
+## First-alert button (DRBT alerts)
+
+When several filters alert the same token, every repeat alert gets a reply with the market cap at the token's **first** alert, which filter fired first, how long ago, how far it has moved since, and a **⏮ First alert** button that jumps to that first message:
+
+    ↩️ $NANA first alerted at $23.5K MC
+    🕐 2h 14m ago · Filter 1 - PLAIN-BROAD (complement of tight)
+    📈 $71.0K now = 3.02x since the first alert
+    🔁 alert #2 for this token
+    [⏮ First alert]
+
+The bot can't edit DRBT's messages, so it replies to them. Type `/first <contract or $SYMBOL>` in the alerts chat or the tracker chat to get the same card for any token.
+
+Setup:
+1. Create a Telegram **channel** for the alerts (or reuse one). Add the DRBT bot and this bot as admins. This bot needs "Post messages".
+2. In DRBT, point every filter's destination at that channel. That covers the Robinhood filters and the Solana ones.
+3. Set `FIRST_ALERT_CHAT_IDS` to the channel's `-100…` id or `@username` and redeploy. Use commas for more than one chat.
+4. In the logs, `[first-alert] seeing alerts in "…"` means it works.
+   - If nothing shows up within 6h, the log says what's wrong.
+   - If posts arrive but none can be read, the log includes one sample message. Paste it to Claude to tune the parser.
+
+Notes:
+- Telegram never delivers one bot's messages to another bot **in a group**. That's why alerts should go to a channel, where posts arrive as channel posts.
+  - If channel posts still don't arrive, link a discussion group to the channel, add this bot to the group, and watch the group's id instead. Channel posts are auto-forwarded there.
+- Button links work in channels and supergroups. A basic group has no message links: the card says so and leaves the button out.
+- Optional settings:
+  - `FIRST_ALERT_SOURCE_BOTS`: only count posts from these bots.
+  - `FIRST_ALERT_MARK_FIRST=1`: also reply "🥇 First alert at $X" to first alerts.
+- History is kept for 30 days in `DATA_DIR/first-alerts.json`. Use the same `/data` volume as the hit-rate stats.
+- A token is matched by its contract address, so the same token counts as a repeat across filters and chats.
+
 ## Agent webhook (feed for a trading bot)
 
 Set `AGENT_WEBHOOK_URL` (one or more URLs, comma-separated) and `AGENT_WEBHOOK_SECRET` (any long random string, the same one on both sides). Every buy and sell is then POSTed as JSON the moment it's detected, before any enrichment and before Telegram.

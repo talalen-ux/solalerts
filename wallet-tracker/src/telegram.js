@@ -13,19 +13,34 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
   let running = false;
   let last = 0;
 
-  async function send(text) {
-    if (dryRun) return console.log('\n' + text.replace(/<[^>]+>/g, '') + '\n');
+  let botId = null;
+  let stopped = false;
+  const postHandlers = [];
+  let polling = false;
+
+  // Queue items are { text } for the tracker chat, or { chatId, text, replyTo, replyMarkup }.
+  async function send(item) {
+    const { text } = item;
+    if (dryRun) {
+      const btn = item.replyMarkup?.inline_keyboard?.flat().map((b) => `[${b.text} -> ${b.url}]`).join(' ');
+      const where = item.chatId != null ? ` (to ${item.chatId}${item.replyTo ? `, reply to #${item.replyTo}` : ''})` : '';
+      return console.log('\n' + text.replace(/<[^>]+>/g, '') + (btn ? `\n${btn}` : '') + where + '\n');
+    }
+    const body = {
+      chat_id: item.chatId ?? chatId,
+      text,
+      parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
+    };
+    // allow_sending_without_reply: if the alert was deleted, still post the card.
+    if (item.replyTo) body.reply_parameters = { message_id: item.replyTo, allow_sending_without_reply: true };
+    if (item.replyMarkup) body.reply_markup = item.replyMarkup;
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
         const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text,
-            parse_mode: 'HTML',
-            link_preview_options: { is_disabled: true },
-          }),
+          body: JSON.stringify(body),
           signal: AbortSignal.timeout(10_000),
         });
         const j = await res.json();
@@ -103,6 +118,7 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
     try {
       const me = await api('getMe');
       if (!me.ok) return log(`[telegram] PROBLEM: TELEGRAM_BOT_TOKEN rejected (${me.description}). Copy it again from @BotFather.`);
+      botId = me.result.id;
       log(`[telegram] bot is @${me.result.username}, TELEGRAM_CHAT_ID is "${chatId}"`);
       if (chatId.replace(/^-(100)?/, '') === String(me.result.id)) {
         log(`[telegram] PROBLEM: TELEGRAM_CHAT_ID is the bot's own id, not the channel's. Looking for the channel instead.`);
@@ -134,14 +150,15 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
   }
 
   /**
-   * Long-poll for "/command arg" posts in the configured chat (channel posts included).
-   * Only messages from that chat are honoured.
+   * ONE long-poll loop for the whole bot (a second getUpdates poller on the same token gets
+   * 409 Conflict). Every channel post / message goes to each handler registered with onPost.
    */
-  function onCommand(handler) {
-    if (dryRun) return;
+  function startPolling() {
+    if (dryRun || polling) return;
+    polling = true;
     let offset = 0;
     (async function loop() {
-      for (;;) {
+      while (!stopped) {
         try {
           const res = await fetch(`https://api.telegram.org/bot${token}/getUpdates`, {
             method: 'POST',
@@ -157,24 +174,60 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
           for (const u of j.result) {
             offset = u.update_id + 1;
             const m = u.channel_post || u.message;
-            if (!m?.text || String(m.chat.id) !== String(chatId)) continue;
-            const hit = m.text.trim().match(/^\/(\w+)(?:@\w+)?\s*(.*)$/s);
-            if (hit) handler(hit[1].toLowerCase(), hit[2].trim());
+            if (!m) continue;
+            for (const h of postHandlers) {
+              try {
+                await h(m);
+              } catch (e) {
+                log(`[telegram] update handler failed: ${e.message}`);
+              }
+            }
           }
         } catch {
           await sleep(5000);
         }
       }
+      polling = false;
     })();
+  }
+
+  /** Receive every message / channel post from any chat this bot is in. */
+  function onPost(handler) {
+    postHandlers.push(handler);
+    startPolling();
+  }
+
+  /**
+   * "/command arg" posts in the configured chat (channel posts included).
+   * Only messages from that chat are honoured.
+   */
+  function onCommand(handler) {
+    onPost((m) => {
+      if (!m?.text || String(m.chat.id) !== String(chatId)) return;
+      const hit = m.text.trim().match(/^\/(\w+)(?:@\w+)?\s*(.*)$/s);
+      if (hit) return handler(hit[1].toLowerCase(), hit[2].trim(), m);
+    });
   }
 
   return {
     check,
     onCommand,
+    onPost,
     post(text) {
       if (disabled) return;
-      queue.push(text);
+      queue.push({ text });
       pump();
+    },
+    /** Send to any chat (e.g. the alerts channel), optionally as a reply with buttons. */
+    sendReply(toChatId, text, { replyTo, replyMarkup } = {}) {
+      queue.push({ chatId: toChatId, text, replyTo, replyMarkup });
+      pump();
+    },
+    get botId() {
+      return botId;
+    },
+    stop() {
+      stopped = true;
     },
     get backlog() {
       return queue.length;

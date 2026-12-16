@@ -8,6 +8,7 @@ import { createTelegram } from './telegram.js';
 import { tokenInfo, nativeUsd, startPriceFeed, pricesFor, tokenSupply } from './enrich.js';
 import { createStats } from './stats.js';
 import { createWebhook } from './webhook.js';
+import { startFirstAlerts } from './firstalert.js';
 import { formatBuy } from './format.js';
 import { withTimeout, log, rpcUsage } from './util.js';
 
@@ -44,8 +45,23 @@ stats.start();
 // Optional machine feed for a trading agent (see README "Agent webhook").
 const webhook = createWebhook({ urls: env.AGENT_WEBHOOK_URL, secret: env.AGENT_WEBHOOK_SECRET });
 
-// Channel commands: "/stats" = leaderboard, "/stats <wallet>" = one wallet's card.
-tg.onCommand((cmd, arg) => {
+// First-alert button: reply to repeat alerts in the alerts channel(s) with the first alert's
+// market cap and a link to it. Off unless FIRST_ALERT_CHAT_IDS is set (see README).
+const firstAlerts = DRY
+  ? null
+  : startFirstAlerts({
+      tg,
+      chatIds: env.FIRST_ALERT_CHAT_IDS,
+      sourceBots: env.FIRST_ALERT_SOURCE_BOTS,
+      markFirst: env.FIRST_ALERT_MARK_FIRST === '1',
+      dataDir: resolve(root, env.DATA_DIR || 'data'),
+    });
+
+// Channel commands: "/stats" = leaderboard, "/stats <wallet>" = one wallet's card,
+// "/first <address or $SYMBOL>" = first alert of a token (when the first-alert feature is on).
+tg.onCommand((cmd, arg, m) => {
+  // (In a watched alerts chat the first-alert module answers /first itself.)
+  if (cmd === 'first' && firstAlerts && !firstAlerts.watches(m.chat)) return firstAlerts.answer(arg, m.chat.id, m.message_id);
   if (cmd !== 'stats') return;
   tg.post(arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h.');
 });
@@ -162,6 +178,7 @@ for (const chain of Object.keys(CHAINS)) {
   started.push(`${chain} (${wallets.evm.size})`);
 }
 
+if (firstAlerts) started.push('First-alert button');
 if (!started.length) {
   console.error('No chains configured. See .env.example.');
   process.exit(1);
