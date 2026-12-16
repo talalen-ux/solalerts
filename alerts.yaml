@@ -8340,3 +8340,6 @@ alert2:
 #      top_maker < 20 vs 20-50 on 720h, keep slices with higher 10x+ share (4-6).
 #   5. symbol_reuse split re-test in the December regime (Nov: copies were stronger) (2).
 #   6. Solana T20-PRIME backlog: blocked until defirobot sign-in.
+
+# 6H REVIEW 2026-12-16 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (199th review in a row). No changes.
