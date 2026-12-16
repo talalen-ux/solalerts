@@ -38,17 +38,26 @@ const WALLET = {
 };
 
 /** Build the Telegram (HTML) message for one buy or sell. */
-export function formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl }) {
+export function formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, top = new Set(), weak = new Set() }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const name = info.name && info.name !== info.symbol ? ` (${esc(info.name)})` : '';
   const sell = buy.side === 'sell';
-  const head = sell ? '🔴 <b>SELL</b>' : buyers.length >= 2 ? `🔥 <b>${buyers.length} WALLETS IN</b>` : '🟢 <b>BUY</b>';
+  const mins = (ms) => (ms < 60_000 ? `${Math.max(1, Math.round(ms / 1000))}s` : `${Math.round(ms / 60_000)}m`);
+  const head = sell
+    ? '🔴 <b>SELL</b>'
+    : tier
+      ? `${tier.level === 'S' ? '🚨' : '⚡'} <b>${tier.level}-TIER · ${tier.count} WALLETS IN</b>`
+      : buyers.length >= 2
+        ? `🔥 <b>${buyers.length} WALLETS IN</b>`
+        : '🟢 <b>BUY</b>';
+  const key = (n) => n.trim().toLowerCase();
+  const tag = (n) => `${esc(n)}${top.has(key(n)) ? ' ⭐' : weak.has(key(n)) ? ' ⚠️' : ''}`;
   const quote = `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}${spentUsd ? ` (${usd(spentUsd)})` : ''}`;
   const pct = sell && buy.soldPct != null ? ` · sold ${buy.soldPct >= 99.5 ? '100' : buy.soldPct.toFixed(0)}%` : '';
 
   const lines = [
     `${head} · ${CHAIN_LABEL[buy.chain]} · ${sym}${name}`,
-    `👤 <a href="${WALLET[buy.chain](buy.wallet)}">${esc(buy.name)}</a>${!sell && nth > 1 ? ` (buy #${nth})` : ''}${pct}`,
+    `👤 <a href="${WALLET[buy.chain](buy.wallet)}">${tag(buy.name)}</a>${!sell && nth > 1 ? ` (buy #${nth})` : ''}${pct}`,
     sell ? `💰 ${amt(buy.amount)} ${sym} → ${quote}` : `💰 ${quote} → ${amt(buy.amount)} ${sym}`,
   ];
   const stats = [
@@ -58,7 +67,8 @@ export function formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl }) {
     info.change1h != null && `1h ${info.change1h > 0 ? '+' : ''}${info.change1h}%`,
   ].filter(Boolean);
   if (stats.length) lines.push(`📊 ${stats.join(' · ')}`);
-  if (!sell && buyers.length >= 2) lines.push(`👥 ${buyers.map(esc).join(', ')}`);
+  if (tier) lines.push(`⏱ ${mins(tier.fastMs)} after ${esc(tier.firstName)} (first in)${tier.top.length ? ` · ⭐ ${tier.top.map(esc).join(', ')}` : ''}`);
+  if (!sell && buyers.length >= 2) lines.push(`👥 ${buyers.map(tag).join(', ')}`);
   if (pnl) {
     const sign = pnl.pnlUsd >= 0 ? '+' : '-';
     lines.push(`${pnl.pnlUsd >= 0 ? '📈' : '📉'} PnL ${sign}${usd(Math.abs(pnl.pnlUsd))} (${sign}${Math.abs(pnl.pnlPct).toFixed(0)}%)`);

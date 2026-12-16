@@ -10,6 +10,7 @@ import { createStats } from './stats.js';
 import { createWebhook } from './webhook.js';
 import { startFirstAlerts } from './firstalert.js';
 import { formatBuy } from './format.js';
+import { computeTier, parseNames } from './tier.js';
 import { withTimeout, log, rpcUsage } from './util.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,6 +27,10 @@ const MIN_BUY_USD = Number(env.MIN_BUY_USD || 0);
 const CLUSTER_MS = Number(env.CLUSTER_WINDOW_HOURS || 6) * 3600_000;
 const ENRICH_MS = Number(env.ENRICH_TIMEOUT_MS || 900);
 const ALERT_SELLS = env.ALERT_SELLS !== '0';
+// Alert tiers (see src/tier.js). Defaults come from research/report-2026-12-16.md; override in Railway.
+const TIER_FAST_MS = Number(env.TIER_FAST_MINUTES || 10) * 60_000;
+const TOP_WALLETS = parseNames(env.TOP_WALLETS ?? 'Tomj pf,coyote pf,kenzo pf,CGJ PF,solofnf pf');
+const WEAK_WALLETS = parseNames(env.WEAK_WALLETS ?? 'Vee alt fomo,Moneyman PF,Venom PF,adam sol');
 
 const wallets = loadWallets(resolve(root, env.WALLETS_FILE || 'wallets.csv'));
 const tg = createTelegram({ token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID, dryRun: DRY });
@@ -93,9 +98,11 @@ function trackCluster(buy) {
   let m = holders.get(buy.token);
   if (!m) holders.set(buy.token, (m = new Map()));
   // The same person often has a SOL and an EVM wallet with one label; count them once.
-  m.set(buy.name.toLowerCase(), { name: buy.name, at: now });
+  const key = buy.name.trim().toLowerCase();
+  const prev = m.get(key);
+  m.set(key, { name: buy.name, at: now, first: prev?.first ?? now });
   for (const [k, v] of m) if (now - v.at > CLUSTER_MS) m.delete(k);
-  return [...m.values()].map((v) => v.name);
+  return { names: [...m.values()].map((v) => v.name), tier: prev ? null : computeTier(m, key, now, { fastMs: TIER_FAST_MS, top: TOP_WALLETS, weak: WEAK_WALLETS }) };
 }
 setInterval(() => {
   const now = Date.now();
@@ -115,12 +122,13 @@ async function onBuy(buy) {
 
   let nth = 0;
   let buyers = [];
+  let tier = null;
   if (buy.side === 'buy') {
     const k = `${buy.wallet}:${buy.token}`;
     nth = (buyCount.get(k) || 0) + 1;
     buyCount.set(k, nth);
     if (buyCount.size > 100_000) buyCount.delete(buyCount.keys().next().value);
-    buyers = trackCluster(buy);
+    ({ names: buyers, tier } = trackCluster(buy));
   }
 
   // Stats before this trade is counted (a wallet's record shouldn't include the call itself).
@@ -141,6 +149,7 @@ async function onBuy(buy) {
       soldPct: buy.soldPct ?? null,
       realizedPnl: pnl,
       buyNumber: nth || null,
+      tier: tier && { level: tier.level, wallets: tier.count, secsAfterFirstWallet: Math.round(tier.fastMs / 1000), firstWallet: tier.firstName, topWallets: tier.top },
       clusterWallets: buyers, // tracked people who bought this token within CLUSTER_WINDOW_HOURS
       walletStats: stats.statsFor(buy.name),
       tx: buy.sig,
@@ -166,9 +175,9 @@ async function onBuy(buy) {
     const entry = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : info.priceUsd;
     stats.recordBuy(buy, entry, spentUsd, info.symbol);
   }
-  tg.post(formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl }));
+  tg.post(formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, top: TOP_WALLETS, weak: WEAK_WALLETS }));
   log(
-    `[${buy.side}] ${buy.chain} ${buy.name} ${info.symbol || buy.token} ${buy.spent.amount.toFixed(3)} ${buy.spent.symbol} ` +
+    `[${buy.side}${tier ? ` ${tier.level}-tier` : ''}] ${buy.chain} ${buy.name} ${info.symbol || buy.token} ${buy.spent.amount.toFixed(3)} ${buy.spent.symbol} ` +
       `(+${Date.now() - buy.detectedAt}ms enrich)`
   );
 }
