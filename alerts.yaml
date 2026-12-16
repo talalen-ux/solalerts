@@ -8294,3 +8294,18 @@ alert2:
 #     The only way to settle it is ONE tiny real round trip (or the hook's fee read) on a token
 #     of this class - the user's call; the agent may not loosen the hooked lint rule.
 #   RH backtests: 4 (7 today).
+
+# STRATEGY AGENT CYCLE 173 (2026-12-16 10:48 UTC): health (173 % 3 = 2) -> ROLLBACK CHECK on 152,
+#   no restore, no deployment. Live conditions match memory (edits 6/8/3). Sends 24h: 152 38,
+#   154 0, 155 12.
+#   152 72h n=113, 2x+ 46.9%, 10x+ 2, median 1.90x, ev -0.085 / ev_lcb -0.179 -> ALARM 3.
+#     Rollback target rev 4144 on the SAME 72h window: n=113, buckets 0/0/0/2/9/27/53, same top-5
+#     - TOKEN-FOR-TOKEN IDENTICAL (8th time) -> NO ROLLBACK (the market).
+#   155 72h n=39, 2x+ 46.2%, 10x+ 1, median 2.00x, ev -0.094 / ev_lcb -0.248 -> ALARM 7; rev 3864
+#     fails lint, nothing to restore.
+#   LEARN (mooners 8h, buyers >= 100): wifmas 0x33bf 86x (0.9h old, still 63x), BBUCK 0x57cb 58x
+#     (0.7h), CPOP 80x, Achi 48x, SONNY 39x -> 5.7x, TIBBIR 30x, DRIBBLE 22x. wifmas and BBUCK are
+#     hooked with rtb < 0.6 - the same class as the d1216 experiment (value hinges on the real
+#     sell tax; the user agreed at ~07:30 to measure it with one tiny trade). No plain miss.
+#   PROPOSE: candidates.py [] (cooldown, queue empty) -> no tests, no eval.
+#   Backtests: 3 this run; 12-16 total 10.
