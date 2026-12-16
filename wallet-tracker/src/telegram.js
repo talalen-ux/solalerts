@@ -1,0 +1,183 @@
+import { sleep, log } from './util.js';
+
+/**
+ * Telegram sender with a FIFO queue. Telegram allows ~20 messages/minute into one
+ * group/channel and answers 429 with retry_after when exceeded; we pace to ~1/s
+ * and honour retry_after so nothing is dropped during bursts.
+ */
+export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, dryRun = false }) {
+  // Values pasted into dashboards often carry quotes, spaces or invisible characters.
+  let disabled = false;
+  let chatId = String(initialChatId ?? '').replace(/[\s"'`\u200b-\u200f\ufeff]/g, '');
+  const queue = [];
+  let running = false;
+  let last = 0;
+
+  async function send(text) {
+    if (dryRun) return console.log('\n' + text.replace(/<[^>]+>/g, '') + '\n');
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text,
+            parse_mode: 'HTML',
+            link_preview_options: { is_disabled: true },
+          }),
+          signal: AbortSignal.timeout(10_000),
+        });
+        const j = await res.json();
+        if (j.ok) return;
+        if (j.error_code === 429) {
+          await sleep((j.parameters?.retry_after || 3) * 1000);
+          continue;
+        }
+        log(`[telegram] ${j.error_code} ${j.description}`);
+        return;
+      } catch (e) {
+        log(`[telegram] ${e.message}`);
+        await sleep(1000 * (attempt + 1));
+      }
+    }
+  }
+
+  async function pump() {
+    if (running) return;
+    running = true;
+    while (queue.length) {
+      const wait = last + minGapMs - Date.now();
+      if (wait > 0) await sleep(wait);
+      last = Date.now();
+      await send(queue.shift());
+    }
+    running = false;
+  }
+
+  async function api(method, body) {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body || {}),
+      signal: AbortSignal.timeout(10_000),
+    });
+    return res.json();
+  }
+
+  /**
+   * TELEGRAM_CHAT_ID didn't work: try the common "-100" prefix mistake, then look at the
+   * bot's recent updates for a channel it was added to. Returns a working chat id or null.
+   */
+  async function discoverChat(reason) {
+    const raw = String(chatId ?? '').trim();
+    const candidates = [];
+    if (/^\d+$/.test(raw)) candidates.push(`-100${raw}`, `-${raw}`);
+    if (/^-\d+$/.test(raw) && !raw.startsWith('-100')) candidates.push(`-100${raw.slice(1)}`);
+    if (raw && !/^-?\d+$/.test(raw) && !raw.startsWith('@')) candidates.push(`@${raw.replace(/^https?:\/\/t\.me\//, '')}`);
+    for (const c of candidates) {
+      if ((await api('getChat', { chat_id: c })).ok) {
+        log(`[telegram] TELEGRAM_CHAT_ID "${raw}" didn't work, "${c}" does. Using it (set TELEGRAM_CHAT_ID=${c} to make it permanent).`);
+        return c;
+      }
+    }
+    const up = await api('getUpdates', { allowed_updates: ['my_chat_member', 'channel_post', 'message'], timeout: 0 });
+    const chats = new Map();
+    for (const u of up.result || []) {
+      const c = (u.my_chat_member || u.channel_post || u.message)?.chat;
+      if (c && (c.type === 'channel' || c.type === 'supergroup' || c.type === 'group')) chats.set(String(c.id), c.title);
+    }
+    // Never switch to another chat on our own: that could post alerts somewhere unintended.
+    log(
+      `[telegram] PROBLEM: TELEGRAM_CHAT_ID "${raw}" not found (${reason}); NOT posting anywhere. ` +
+        (chats.size
+          ? `Chats this bot can see: ${[...chats].map(([i, t]) => `"${t}" = ${i}`).join(', ')}. `
+          : 'This bot has seen no channel in the last 24h. ') +
+        `Make this bot an admin of your channel, post a message there, and redeploy.`
+    );
+    return null;
+  }
+
+  /** Verify token, chat and posting rights at startup; logs a plain-English reason if not. */
+  async function check() {
+    try {
+      const me = await api('getMe');
+      if (!me.ok) return log(`[telegram] PROBLEM: TELEGRAM_BOT_TOKEN rejected (${me.description}). Copy it again from @BotFather.`);
+      log(`[telegram] bot is @${me.result.username}, TELEGRAM_CHAT_ID is "${chatId}"`);
+      if (chatId.replace(/^-(100)?/, '') === String(me.result.id)) {
+        log(`[telegram] PROBLEM: TELEGRAM_CHAT_ID is the bot's own id, not the channel's. Looking for the channel instead.`);
+      }
+      let chat = await api('getChat', { chat_id: chatId });
+      if (!chat.ok) {
+        const found = await discoverChat(chat.description);
+        if (found) {
+          chatId = found;
+          chat = await api('getChat', { chat_id: chatId });
+        }
+      }
+      if (!chat.ok) {
+        disabled = true;
+        return log(
+          `[telegram] PROBLEM: can't open chat "${chatId}" (${chat.description}). ` +
+            `TELEGRAM_CHAT_ID must be the channel's -100... id or @username, and @${me.result.username} must be an admin of it.`
+        );
+      }
+      const m = await api('getChatMember', { chat_id: chatId, user_id: me.result.id });
+      const st = m.result?.status;
+      if (chat.result.type === 'channel' && !(st === 'administrator' && m.result.can_post_messages !== false)) {
+        return log(`[telegram] PROBLEM: @${me.result.username} is "${st || 'not a member'}" in the channel. Make it an admin with "Post messages".`);
+      }
+      log(`[telegram] OK: @${me.result.username} can post to "${chat.result.title || chatId}"`);
+    } catch (e) {
+      log(`[telegram] check failed: ${e.message}`);
+    }
+  }
+
+  /**
+   * Long-poll for "/command arg" posts in the configured chat (channel posts included).
+   * Only messages from that chat are honoured.
+   */
+  function onCommand(handler) {
+    if (dryRun) return;
+    let offset = 0;
+    (async function loop() {
+      for (;;) {
+        try {
+          const res = await fetch(`https://api.telegram.org/bot${token}/getUpdates`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ offset, timeout: 25, allowed_updates: ['message', 'channel_post'] }),
+            signal: AbortSignal.timeout(35_000),
+          });
+          const j = await res.json();
+          if (!j.ok) {
+            await sleep(j.error_code === 409 ? 30_000 : 5000); // 409: another instance is polling
+            continue;
+          }
+          for (const u of j.result) {
+            offset = u.update_id + 1;
+            const m = u.channel_post || u.message;
+            if (!m?.text || String(m.chat.id) !== String(chatId)) continue;
+            const hit = m.text.trim().match(/^\/(\w+)(?:@\w+)?\s*(.*)$/s);
+            if (hit) handler(hit[1].toLowerCase(), hit[2].trim());
+          }
+        } catch {
+          await sleep(5000);
+        }
+      }
+    })();
+  }
+
+  return {
+    check,
+    onCommand,
+    post(text) {
+      if (disabled) return;
+      queue.push(text);
+      pump();
+    },
+    get backlog() {
+      return queue.length;
+    },
+  };
+}

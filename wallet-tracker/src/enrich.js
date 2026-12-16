@@ -1,0 +1,108 @@
+import { fetchJson, rpcHttp, log } from './util.js';
+
+const DS_CHAIN = { solana: 'solana', ethereum: 'ethereum', base: 'base', bsc: 'bsc' };
+const CG_ID = { SOL: 'solana', ETH: 'ethereum', BNB: 'binancecoin' };
+
+/** USD prices of the native coins, refreshed in the background (never on the alert path). */
+export const nativeUsd = { SOL: 0, ETH: 0, BNB: 0, USDC: 1, USDT: 1, DAI: 1, USD1: 1, USDbC: 1, BUSD: 1 };
+export function startPriceFeed(everyMs = 60_000) {
+  const tick = async () => {
+    try {
+      const ids = Object.values(CG_ID).join(',');
+      const j = await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd`, { timeout: 5000 });
+      for (const [sym, id] of Object.entries(CG_ID)) if (j[id]?.usd) nativeUsd[sym] = j[id].usd;
+    } catch (e) {
+      log(`[prices] ${e.message}`);
+    }
+  };
+  tick();
+  setInterval(tick, everyMs).unref();
+}
+
+const cache = new Map(); // `${chain}:${token}` -> { at, info }
+const CACHE_MS = 20_000;
+
+/** Best-effort token info: name, symbol, price, mcap, liquidity, pair age. */
+export async function tokenInfo(chain, token, { solanaHttpUrl, evmMeta } = {}) {
+  const key = `${chain}:${token}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.info;
+
+  const ds = await fetchJson(`https://api.dexscreener.com/tokens/v1/${DS_CHAIN[chain]}/${token}`, { timeout: 2500 }).catch(() => null);
+  const pairs = Array.isArray(ds) ? ds.filter((p) => p.baseToken?.address?.toLowerCase() === token.toLowerCase()) : [];
+  // RPC metadata lookup (DAS getAsset costs Helius credits) only when DexScreener doesn't know the token.
+  const fallback = pairs.length ? null : await metaFallback(chain, token, { solanaHttpUrl, evmMeta });
+  let info = { name: fallback?.name, symbol: fallback?.symbol };
+  if (pairs.length) {
+    const p = pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
+    info = {
+      name: p.baseToken.name || info.name,
+      symbol: p.baseToken.symbol || info.symbol,
+      priceUsd: Number(p.priceUsd) || null,
+      mcap: p.marketCap || p.fdv || null,
+      liquidity: p.liquidity?.usd || null,
+      pairCreatedAt: p.pairCreatedAt || null,
+      dex: p.dexId,
+      change1h: p.priceChange?.h1,
+      twitter: p.info?.socials?.find((s) => s.type === 'twitter')?.url,
+    };
+  }
+  cache.set(key, { at: Date.now(), info });
+  if (cache.size > 5000) cache.delete(cache.keys().next().value);
+  return info;
+}
+
+async function metaFallback(chain, token, { solanaHttpUrl, evmMeta }) {
+  try {
+    if (chain === 'solana') {
+      // DAS getAsset (Helius and most paid RPCs). Ignored if unsupported.
+      const a = await rpcHttp(solanaHttpUrl, 'getAsset', { id: token }, 2500);
+      const m = a?.content?.metadata;
+      return m ? { name: m.name, symbol: m.symbol } : null;
+    }
+    if (evmMeta) {
+      const [name, symbol] = await Promise.all([evmMeta.nameOf(token), evmMeta.symbolOf(token)]);
+      return { name, symbol };
+    }
+  } catch {}
+  return null;
+}
+
+/** Current USD price for many tokens on one chain (DexScreener, 30 per request). */
+export async function pricesFor(chain, tokens) {
+  const out = new Map();
+  for (let i = 0; i < tokens.length; i += 30) {
+    const chunk = tokens.slice(i, i + 30);
+    const pairs = await fetchJson(`https://api.dexscreener.com/tokens/v1/${DS_CHAIN[chain]}/${chunk.join(',')}`, { timeout: 8000 });
+    const best = new Map(); // token(lower) -> pair with most liquidity
+    for (const p of Array.isArray(pairs) ? pairs : []) {
+      const t = p.baseToken?.address?.toLowerCase();
+      if (!t || !(Number(p.priceUsd) > 0)) continue;
+      if (!best.has(t) || (p.liquidity?.usd || 0) > (best.get(t).liquidity?.usd || 0)) best.set(t, p);
+    }
+    for (const t of chunk) {
+      const p = best.get(t.toLowerCase());
+      if (p) out.set(t, Number(p.priceUsd));
+    }
+  }
+  return out;
+}
+
+const supplyCache = new Map();
+/** Total supply (UI units). pump.fun mints are always 1B; others cost one cheap RPC call, cached. */
+export async function tokenSupply(chain, token, { solanaHttpUrl, evmMeta } = {}) {
+  if (chain === 'solana' && token.endsWith('pump')) return 1e9;
+  const key = `${chain}:${token}`;
+  if (!supplyCache.has(key)) {
+    const p = (async () => {
+      if (chain === 'solana') {
+        const r = await rpcHttp(solanaHttpUrl, 'getTokenSupply', [token], 2500);
+        return Number(r?.value?.uiAmountString) || null;
+      }
+      return evmMeta ? await evmMeta.supplyOf(token) : null;
+    })().catch(() => null);
+    supplyCache.set(key, p);
+    if (supplyCache.size > 5000) supplyCache.delete(supplyCache.keys().next().value);
+  }
+  return supplyCache.get(key);
+}
