@@ -60,3 +60,28 @@ test('realized PnL from buy and sell, leaderboard ranking, wallet card', async (
   assert.match(s.lineFor('wins'), /3\/3 trades in profit, \+\$150/);
   assert.match(s.walletCard('miss'), /Closed trades: 1\/1 in profit, realized \+\$488/);
 });
+
+test('/top ranks by realized + open PnL; /mooners lists runners by first entry', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'stats-'));
+  const prices = new Map([['OPEN', 3]]);
+  const s = createStats({ dataDir: dir, getPrices: async () => prices, post: () => {} });
+  const t = (name, token, amount) => ({ name, chain: 'solana', token, amount });
+  // rookie: closed +50 and open position 100 tokens @1 now worth 3 (+200)
+  s.recordBuy(t('Rookie', 'A', 10), 10, 100, 'AAA');
+  s.recordSell(t('Rookie', 'A', 10), 150);
+  s.recordBuy(t('Rookie', 'OPEN', 100), 1, 100, 'OPN');
+  // loser: two closed losses
+  for (const tok of ['B', 'C']) {
+    s.recordBuy(t('Loser', tok, 10), 10, 100, tok);
+    s.recordSell(t('Loser', tok, 10), 40);
+  }
+  const top = await s.topPerformers();
+  assert.ok(top.indexOf('Rookie') < top.indexOf('Loser'));
+  assert.match(top, /Rookie<\/b> \+\$250 \(\+125%\)/);
+  assert.match(top, /best 3\.0x \$OPN/);
+  await s.sample(); // OPEN priced at 3x entry
+  s.recordBuy(t('Kenzo', 'OPEN', 5), 2, 10, 'OPN'); // later buyer
+  const m = s.mooners(24);
+  assert.match(m, /\$OPN<\/b> peak <b>3\.0x<\/b> · first: Rookie/);
+  assert.match(m, /\+1 more wallet/);
+});

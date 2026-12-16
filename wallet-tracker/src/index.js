@@ -57,13 +57,30 @@ const firstAlerts = DRY
       dataDir: resolve(root, env.DATA_DIR || 'data'),
     });
 
-// Channel commands: "/stats" = leaderboard, "/stats <wallet>" = one wallet's card,
-// "/first <address or $SYMBOL>" = first alert of a token (when the first-alert feature is on).
-tg.onCommand((cmd, arg, m) => {
-  // (In a watched alerts chat the first-alert module answers /first itself.)
-  if (cmd === 'first' && firstAlerts && !firstAlerts.watches(m.chat)) return firstAlerts.answer(arg, m.chat.id, m.message_id);
-  if (cmd !== 'stats') return;
-  tg.post(arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h.');
+// Channel commands. "/first <address or $SYMBOL>" = first alert of a token (when the
+// first-alert feature is on; in a watched alerts chat that module answers /first itself).
+const HELP = [
+  '<b>Commands</b>',
+  '/top: wallets ranked by PnL (realized + open positions)',
+  '/mooners [24h|7d]: biggest runners our wallets bought',
+  '/stats: hit-rate leaderboard (buys reaching 2x in 24h)',
+  '/stats &lt;wallet&gt;: one wallet in detail',
+  '/first &lt;address or $SYMBOL&gt;: first alert of a token',
+].join('\n');
+tg.onCommand(async (cmd, arg, m) => {
+  try {
+    if (cmd === 'first' && firstAlerts && !firstAlerts.watches(m.chat)) return firstAlerts.answer(arg, m.chat.id, m.message_id);
+    if (cmd === 'top' || cmd === 'top_performers' || cmd === 'topperformers') return tg.post(await stats.topPerformers());
+    if (cmd === 'mooners') {
+      const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
+      const hours = w ? Number(w[1]) * (w[2]?.toLowerCase() === 'd' ? 24 : 1) : 24;
+      return tg.post(stats.mooners(Math.min(hours, 30 * 24)));
+    }
+    if (cmd === 'stats') return tg.post(arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.');
+    if (cmd === 'help' || cmd === 'start') return tg.post(HELP);
+  } catch (e) {
+    log(`[command] /${cmd}: ${e.message}`);
+  }
 });
 
 // token -> Map(personKey -> { name, at }) ; used for "N wallets in" clusters.
@@ -147,7 +164,7 @@ async function onBuy(buy) {
   if (buy.side === 'buy') {
     // Entry = the wallet's own execution price when we know the USD paid; else the market price.
     const entry = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : info.priceUsd;
-    stats.recordBuy(buy, entry, spentUsd);
+    stats.recordBuy(buy, entry, spentUsd, info.symbol);
   }
   tg.post(formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl }));
   log(
