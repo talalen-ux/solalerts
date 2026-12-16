@@ -8250,3 +8250,6 @@ alert2:
 #     two-sided flow walled by ratio-5).
 #   PROPOSE: candidates.py [] (all neighbours in cooldown, queue empty) -> no tests, no eval.
 #   Backtests: 3 this run (152, 155, rev 4144); 12-16 total 3.
+
+# 6H REVIEW 2026-12-16 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (198th review in a row). No changes.
