@@ -8309,3 +8309,34 @@ alert2:
 #     sell tax; the user agreed at ~07:30 to measure it with one tiny trade). No plain miss.
 #   PROPOSE: candidates.py [] (cooldown, queue empty) -> no tests, no eval.
 #   Backtests: 3 this run; 12-16 total 10.
+
+# EXPERIMENTS 2026-12-16 ~11:30 UTC (user asked at ~07:30: "think of more experiments to help us
+#   catch the best of the best alerts"). RH backtests: 3 (13 today). No live filter changed.
+# A) Dead columns on plain v4 (validate_condition, 72h, no backtests): quote_symbol = 'WETH' -> 0
+#   (plain v4 is all ETH-quoted), bundle_buyers >= 1 -> 2 of ~all, dormant_pct/exempt_buy_pct > 0
+#   -> 0. Do not spend backtests on them.
+# B) TWO-SIDED ORGANIC STREAM (the HAMX/ASTRA/RAM class the ratio-5 rule walls off):
+#     launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND sellers >= 10 AND
+#     buy_volume_usd > 2 * sell_volume_usd AND NOT (buy_volume_usd > 5 * sell_volume_usd) AND
+#     top_maker_pct < 20 AND mc > 15000 AND mc < 100000
+#   168h n=506 (72/day), 2x+ 63.2%, 3x+ 20.8%, 10x+ 2 (TESSERA 19.3x, パンチ 10.8x), median 2.25x,
+#     post-ATH 8 | 72h n=281, 2x+ 66.5%, 5x+ 3 | 720h n=508 (only 2 tokens older than 7 days:
+#     the stream is ~1 week old, so the 30-day check adds no independent data).
+#   Modelled (score.py): scalp_2 is the only positive policy - 168h ev +0.117 / ev_lcb +0.073;
+#     72h +0.158 / +0.099; older 96h +0.066 / -0.002; ladders negative (ladder_3_10 lcb -0.44).
+#     score.verdict(168h, 72h) = PASS (n >= 30, both halves EV > 0, ev_lcb > 0). It beats the
+#     155 baseline (ev_lcb -0.134) and 152 (-0.054) by far more than the 0.05 margin.
+#   Caveats: a 2x SCALP stream (take profit at 2x; it does not catch moonshots); one week of
+#     history; many of its tokens were alerted earlier by 152 at a lower mc (NANA $23.5k on 152,
+#     $40.5k here) - it is a second-touch entry; 2x scalps are the most sensitive to the 15s free
+#     tier delay and pool slippage (model assumes 92% fill at 2x). Lint-clean.
+#   NOT queued and NOT deployed: swapping slot 155 (7 alarms) to a scalp stream changes what the
+#     slot is for, so it is the user's decision. If approved, it would need a forward week.
+# C) Ranked backlog for the next runs (cost in backtests):
+#   1. Hooked low sell-test class: waiting for the user's tiny round-trip trade (0).
+#   2. Organic stream forward test: re-run 72h daily for 5 days and track scalp_2 ev_lcb (5).
+#   3. top_maker >= 80 copy-wave stream re-test on 154's windows ~12-22 (2).
+#   4. Premium tier inside 152 ("best of the best"): split 152 by buyers 15-24 / 25-39 / 40+ and
+#      top_maker < 20 vs 20-50 on 720h, keep slices with higher 10x+ share (4-6).
+#   5. symbol_reuse split re-test in the December regime (Nov: copies were stronger) (2).
+#   6. Solana T20-PRIME backlog: blocked until defirobot sign-in.
