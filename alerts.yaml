@@ -8232,3 +8232,21 @@ alert2:
 
 # 6H REVIEW 2026-12-16 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (197th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 172 (2026-12-16 02:48 UTC): health (172 % 3 = 1, no baseline) ->
+#   ROLLBACK CHECK on 152 and 155, no restore, no deployment. New container (repo in sync).
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 36, 154 0, 155 14.
+#   152 72h n=113, 2x+ 50.4%, 10x+ 2, median 2.02x, ev -0.041 / ev_lcb -0.136 -> ALARM 2 (2nd in
+#     a row). Rollback target rev 4144 (buy > 4x sell) on the SAME 72h window: n=113, buckets
+#     0/0/0/2/9/28/57, same top-5 - TOKEN-FOR-TOKEN IDENTICAL -> NO ROLLBACK (the market).
+#   155 72h n=37, 2x+ 43.2%, 10x+ 1, median 1.81x, ev -0.130 / ev_lcb -0.285 -> ALARM 6. Its
+#     only earlier version (rev 3864) fails lint (no hooked guard) -> cannot be restored.
+#   LEARN (mooners 24h): the top movers are hooked uniswap_v4 - CLANK 98x, DFLEX 66x, ZOGE 35x,
+#     EDUCK 35x, BI 15x, BUNRUN 39x (drained) all rtb < 0.6; COLONY 69x, QUOIN 58x rtb NULL.
+#     = the 12-02 WETH hooked template (unsellable by the sell test), not a 154 miss. Caveat:
+#     several still trade 20-57x with 786-1,468 sells, so rtb < 0.6 may be a heavy hook tax;
+#     lint (hooked needs rtb >= 0.85) is the user's call. Pons: SANTA 37x, SPORE 30x (pons_v3/v2).
+#     Plain v4 misses: NANA 0x7541 27x (top_maker 94.6% - top80 slice), HAMX 10.7x (top 0.7%,
+#     two-sided flow walled by ratio-5).
+#   PROPOSE: candidates.py [] (all neighbours in cooldown, queue empty) -> no tests, no eval.
+#   Backtests: 3 this run (152, 155, rev 4144); 12-16 total 3.
