@@ -13,6 +13,8 @@ const CACHE = join(HERE, 'cache');
 mkdirSync(CACHE, { recursive: true });
 const DAYS = Number(process.env.DAYS || 5);
 const MAX_SIGS = Number(process.env.MAX_SIGS || 600);
+const TAG = process.env.TAG ? `-${process.env.TAG}` : '';
+const WALLETS_FILE = process.env.WALLETS || join(HERE, '..', 'wallets.csv');
 const RPC = process.env.SOLANA_RPC_URL || 'https://solana-rpc.publicnode.com';
 const NOW = Date.now();
 const START = NOW - DAYS * 86400_000;
@@ -59,9 +61,9 @@ const fdur = (ms) => ms == null ? '?' : ms < 3600_000 ? `${Math.round(ms / 60000
 // ---------- 1. trades of every tracked Solana wallet ----------
 const sol = (await getJson('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd'))?.solana?.usd;
 if (!sol) throw new Error('no SOL price');
-const { solana } = loadWallets(join(HERE, '..', 'wallets.csv'));
+const { solana } = loadWallets(WALLETS_FILE);
 const day = new Date(NOW).toISOString().slice(0, 10);
-const trades = await cached(`trades-${day}-${DAYS}d.json`, async () => {
+const trades = await cached(`trades-${day}-${DAYS}d${TAG}.json`, async () => {
   const out = [];
   let done = 0;
   const list = [...solana];
@@ -92,7 +94,7 @@ say(`${trades.length} trades in ${DAYS}d across ${new Set(trades.map((t) => t.wh
 
 // ---------- 2. token data: DexScreener now + GeckoTerminal 15m candles ----------
 const tokens = [...new Set(trades.filter((t) => t.side === 'buy').map((t) => t.token))];
-const tokData = await cached(`tokens-${day}-${DAYS}d.json`, async () => {
+const tokData = await cached(`tokens-${day}-${DAYS}d${TAG}.json`, async () => {
   const out = {};
   for (let i = 0; i < tokens.length; i += 30) {
     const batch = tokens.slice(i, i + 30);
@@ -311,7 +313,7 @@ L.push('| Rule | Train hits | Test hits | All |', '|---|---|---|---|');
 for (const r of rules.slice(0, 10)) L.push(`| ${r.name} | ${r.tr.w}/${r.tr.n} (${fp(r.tr.rate)}) | ${r.te.n ? `${r.te.w}/${r.te.n} (${fp(r.te.rate)})` : 'no matches'} | ${r.all.w}/${r.all.n} |`);
 L.push('', '### Winners list', '', '| Token | First buyer | Entry MC | Peak | Wallets in |', '|---|---|---|---|---|');
 for (const r of W.sort((a, b) => b.peak - a.peak)) L.push(`| ${r.symbol} | ${r.first} | ${f$(r.entryMcap)} | ${fx(r.peak)} | ${r.nBuyers} |`);
-const outFile = join(HERE, `report-${day}.md`);
+const outFile = join(HERE, `report-${day}${TAG}.md`);
 writeFileSync(outFile, L.join('\n') + '\n');
-writeFileSync(join(CACHE, `summary-${day}.json`), JSON.stringify({ ranked, rows, lifts, rules: rules.slice(0, 10).map(({ fns, ...r }) => r) }));
+writeFileSync(join(CACHE, `summary-${day}${TAG}.json`), JSON.stringify({ ranked, rows, lifts, rules: rules.slice(0, 10).map(({ fns, ...r }) => r) }));
 say('wrote', outFile);

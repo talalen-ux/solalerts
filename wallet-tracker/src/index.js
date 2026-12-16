@@ -27,10 +27,10 @@ const MIN_BUY_USD = Number(env.MIN_BUY_USD || 0);
 const CLUSTER_MS = Number(env.CLUSTER_WINDOW_HOURS || 6) * 3600_000;
 const ENRICH_MS = Number(env.ENRICH_TIMEOUT_MS || 900);
 const ALERT_SELLS = env.ALERT_SELLS !== '0';
-// Alert tiers (see src/tier.js). Defaults come from research/report-2026-12-16.md; override in Railway.
+// Alert tiers (see src/tier.js). Defaults come from research/report-2026-12-16*.md; override in Railway.
 const TIER_FAST_MS = Number(env.TIER_FAST_MINUTES || 10) * 60_000;
-const TOP_WALLETS = parseNames(env.TOP_WALLETS ?? 'Tomj pf,coyote pf,kenzo pf,CGJ PF,solofnf pf');
-const WEAK_WALLETS = parseNames(env.WEAK_WALLETS ?? 'Vee alt fomo,Moneyman PF,Venom PF,adam sol');
+const TOP_WALLETS = parseNames(env.TOP_WALLETS ?? 'Tomj pf,coyote pf,kenzo pf,CGJ PF,solofnf pf,Corey PF,The caller #1,Xet FOMO');
+const WEAK_WALLETS = parseNames(env.WEAK_WALLETS ?? 'Vee alt fomo,Moneyman PF,Venom PF,adam sol,Rookiexbt,Cortez PF,lyxe pf,Xander #1,0xsneaky fomo sol,Jacksondegen,wuzie');
 
 const wallets = loadWallets(resolve(root, env.WALLETS_FILE || 'wallets.csv'));
 const tg = createTelegram({ token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID, dryRun: DRY });
