@@ -39,12 +39,13 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
 
   const person = (name) => name.trim().toLowerCase();
 
-  function recordBuy(buy, entryPrice, spentUsd) {
+  function recordBuy(buy, entryPrice, spentUsd, symbol) {
     const who = person(buy.name);
     const now = Date.now();
     if (spentUsd > 0) {
       const k = `${who}:${buy.token}`;
       const pos = (state.positions[k] ||= { name: buy.name, chain: buy.chain, token: buy.token, cost: 0, bought: 0, proceeds: 0, sold: 0, at: now });
+      if (symbol) pos.symbol = symbol;
       pos.cost += spentUsd;
       pos.bought += buy.amount;
       pos.at = now;
@@ -53,7 +54,7 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
     if (!(entryPrice > 0)) return;
     // Only the first buy of a token per person counts (adds/DCA don't inflate the record).
     if (state.buys.some((b) => b.who === who && b.token === buy.token && now - b.at < WINDOW_MS)) return;
-    state.buys.push({ who, name: buy.name, chain: buy.chain, token: buy.token, at: now, entry: entryPrice, peak: 1 });
+    state.buys.push({ who, name: buy.name, chain: buy.chain, token: buy.token, symbol, at: now, entry: entryPrice, peak: 1 });
     dirty = true;
   }
 
@@ -74,7 +75,7 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
     dirty = true;
     // Position closed (>= 90% sold): count it as a finished trade.
     if (pos.sold >= pos.bought * 0.9) {
-      state.closed.push({ who: person(sell.name), name: sell.name, token: sell.token, at: Date.now(), cost: pos.cost, proceeds: pos.proceeds });
+      state.closed.push({ who: person(sell.name), name: sell.name, token: sell.token, symbol: pos.symbol, at: Date.now(), cost: pos.cost, proceeds: pos.proceeds });
       delete state.positions[k];
     }
     return { pnlUsd: receivedUsd - costOfSold, pnlPct: (receivedUsd / costOfSold - 1) * 100 };
@@ -145,6 +146,99 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
     if (s.n >= minSample) parts.push(`${s.hits}/${s.n} buys hit ${hitMultiple}x (${Math.round((s.hits / s.n) * 100)}%) · median peak ${x(median(s.peaks))}`);
     if (s.closed >= minSample) parts.push(`${s.wins}/${s.closed} trades in profit, ${money(s.pnl)}`);
     return parts.length ? parts.join(' · ') : null;
+  }
+
+  /**
+   * /top: wallets ranked by total PnL = realized (closed + partial sells) + open positions
+   * at current prices, over everything seen in the last 30 days. Works from the first trade,
+   * no 24h wait. Open positions with no price are counted at cost (0 PnL), not as losses.
+   */
+  async function topPerformers(limit = 10) {
+    const by = new Map();
+    const row = (who, name) => {
+      if (!by.has(who)) by.set(who, { name, cost: 0, realized: 0, open: 0, tokens: 0, wins: 0, best: null });
+      return by.get(who);
+    };
+    const open = Object.entries(state.positions);
+    const prices = new Map();
+    const byChain = new Map();
+    for (const [, p] of open) {
+      if (!byChain.has(p.chain)) byChain.set(p.chain, new Set());
+      byChain.get(p.chain).add(p.token);
+    }
+    for (const [chain, toks] of byChain) {
+      try {
+        for (const [t, v] of await getPrices(chain, [...toks])) prices.set(t, v);
+      } catch {}
+    }
+    const track = (r, pnl, cost, label) => {
+      r.cost += cost;
+      r.tokens++;
+      if (pnl > 0) r.wins++;
+      const m = (cost + pnl) / cost;
+      if (!r.best || m > r.best.m) r.best = { m, label };
+    };
+    for (const [k, p] of open) {
+      if (!(p.cost > 0 && p.bought > 0)) continue;
+      const r = row(k.split(':')[0], p.name);
+      const avg = p.cost / p.bought;
+      const rem = p.bought - p.sold;
+      const realized = p.proceeds - avg * p.sold;
+      const price = prices.get(p.token);
+      const unreal = price ? rem * price - avg * rem : 0;
+      r.realized += realized;
+      r.open += unreal;
+      track(r, realized + unreal, p.cost, p.symbol || p.token.slice(0, 6));
+    }
+    for (const c of state.closed) {
+      const r = row(c.who, c.name);
+      r.realized += c.proceeds - c.cost;
+      track(r, c.proceeds - c.cost, c.cost, c.symbol || c.token.slice(0, 6));
+    }
+    const rows = [...by.values()].filter((r) => r.tokens >= 2 && r.cost > 0);
+    if (!rows.length) return 'Not enough trades yet: a wallet needs 2+ tokens bought while the bot was running.';
+    rows.sort((a, b) => b.realized + b.open - (a.realized + a.open));
+    const fmt = (r, i) => {
+      const tot = r.realized + r.open;
+      return (
+        `${i + 1}. <b>${esc(r.name)}</b> ${money(tot)} (${tot >= 0 ? '+' : ''}${Math.round((tot / r.cost) * 100)}%) · ` +
+        `${r.wins}/${r.tokens} in profit · best ${x(r.best.m)} $${esc(r.best.label)}` +
+        (Math.abs(r.open) >= 1 ? ` · open ${money(r.open)}` : '')
+      );
+    };
+    const top = rows.slice(0, limit).map(fmt);
+    const worst = rows.length > limit ? rows.slice(-3).reverse().map((r) => `${esc(r.name)} ${money(r.realized + r.open)}`) : [];
+    return (
+      `🏆 <b>Top performers</b> (PnL since tracking, open positions at current price)\n\n${top.join('\n')}` +
+      (worst.length ? `\n\n🥶 Worst: ${worst.join(' · ')}` : '')
+    );
+  }
+
+  /** /mooners: tokens tracked wallets bought that ran the most, measured from the first tracked entry. */
+  function mooners(hours = 24, limit = 10) {
+    const since = Date.now() - hours * HOUR;
+    const byTok = new Map();
+    for (const b of state.buys) {
+      if (b.at < since) continue;
+      if (!byTok.has(b.token)) byTok.set(b.token, { first: b, buyers: new Set() });
+      const t = byTok.get(b.token);
+      if (b.at < t.first.at) t.first = b;
+      t.buyers.add(b.name);
+    }
+    const rows = [...byTok.values()].filter((t) => t.first.peak >= 1.5).sort((a, b) => b.first.peak - a.first.peak).slice(0, limit);
+    if (!rows.length) return `No token bought by tracked wallets has run 1.5x+ in the last ${hours}h yet.`;
+    const ago = (ms) => (ms < HOUR ? `${Math.round(ms / 60000)}m` : `${Math.round(ms / HOUR)}h`);
+    const lines = rows.map((t, i) => {
+      const f = t.first;
+      const others = t.buyers.size - 1;
+      return (
+        `${i + 1}. <b>$${esc(f.symbol || f.token.slice(0, 6))}</b> peak <b>${x(f.peak)}</b>` +
+        ` · first: ${esc(f.name)} ${ago(Date.now() - f.at)} ago` +
+        (others > 0 ? ` · +${others} more wallet${others > 1 ? 's' : ''}` : '') +
+        `\n<code>${f.token}</code>`
+      );
+    });
+    return `🚀 <b>Mooners, last ${hours}h</b> (peak from the first tracked wallet's entry)\n\n${lines.join('\n')}`;
   }
 
   /** Detailed card for /stats <name>. */
@@ -239,5 +333,5 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
     for (const sig of ['SIGTERM', 'SIGINT']) process.once(sig, () => (save(), process.exit(0)));
   }
 
-  return { recordBuy, recordSell, statsFor, lineFor, walletCard, leaderboard, sample, start, get size() { return state.buys.length; } };
+  return { recordBuy, recordSell, statsFor, topPerformers, mooners, lineFor, walletCard, leaderboard, sample, start, get size() { return state.buys.length; } };
 }

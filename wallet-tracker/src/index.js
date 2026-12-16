@@ -45,9 +45,26 @@ stats.start();
 const webhook = createWebhook({ urls: env.AGENT_WEBHOOK_URL, secret: env.AGENT_WEBHOOK_SECRET });
 
 // Channel commands: "/stats" = leaderboard, "/stats <wallet>" = one wallet's card.
-tg.onCommand((cmd, arg) => {
-  if (cmd !== 'stats') return;
-  tg.post(arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h.');
+const HELP = [
+  '<b>Commands</b>',
+  '/top: wallets ranked by PnL (realized + open positions)',
+  '/mooners [24h|7d]: biggest runners our wallets bought',
+  '/stats: hit-rate leaderboard (buys reaching 2x in 24h)',
+  '/stats &lt;wallet&gt;: one wallet in detail',
+].join('\n');
+tg.onCommand(async (cmd, arg) => {
+  try {
+    if (cmd === 'top' || cmd === 'top_performers' || cmd === 'topperformers') return tg.post(await stats.topPerformers());
+    if (cmd === 'mooners') {
+      const m = /^(\d+)\s*([hd])?$/i.exec(arg || '');
+      const hours = m ? Number(m[1]) * (m[2]?.toLowerCase() === 'd' ? 24 : 1) : 24;
+      return tg.post(stats.mooners(Math.min(hours, 30 * 24)));
+    }
+    if (cmd === 'stats') return tg.post(arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.');
+    if (cmd === 'help' || cmd === 'start') return tg.post(HELP);
+  } catch (e) {
+    log(`[command] /${cmd}: ${e.message}`);
+  }
 });
 
 // token -> Map(personKey -> { name, at }) ; used for "N wallets in" clusters.
@@ -131,7 +148,7 @@ async function onBuy(buy) {
   if (buy.side === 'buy') {
     // Entry = the wallet's own execution price when we know the USD paid; else the market price.
     const entry = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : info.priceUsd;
-    stats.recordBuy(buy, entry, spentUsd);
+    stats.recordBuy(buy, entry, spentUsd, info.symbol);
   }
   tg.post(formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl }));
   log(
