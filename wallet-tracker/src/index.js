@@ -79,6 +79,8 @@ const calls = createCalls({
   getPrices: pricesFor,
   getMarket: marketFor,
   reply: (text, msgId) => tg.post(text, { replyTo: msgId }),
+  // Agent feed: 🚪 exits (2 tracked buyers sold a called token).
+  notify: (e) => webhook.enabled && webhook.send({ ...e, at: Date.now() }),
   milestones: String(env.MILESTONES || '2,5,10,25,50,100').split(',').map(Number).filter((x) => x > 1),
   trackHours: Number(env.CALL_TRACK_HOURS || 72),
 });
@@ -340,6 +342,37 @@ async function onBuy(buy) {
     formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, scout, copycat, top: TOP_PEOPLE, weak: WEAK_PEOPLE, personKey }),
     { replyMarkup: alertButtons(buy, info) }
   ).then((msgId) => {
+    // Agent feed: the alert as posted, with everything the filters need (see README "Agent webhook").
+    if (buy.side === 'buy' && webhook.enabled) {
+      webhook.send({
+        type: 'alert',
+        chain: buy.chain,
+        token: buy.token,
+        symbol: info.symbol || null,
+        wallet: buy.wallet,
+        walletName: buy.name,
+        person,
+        tier: tier?.curve ? 'CURVE' : tier?.level || null,
+        scout,
+        people: buyers.length,
+        buyers,
+        buyNumber: nth,
+        weak: WEAK_PEOPLE.has(person),
+        spentUsd,
+        priceUsd: info.priceUsd || execPrice || null,
+        mcap: info.mcap || null,
+        liquidity: info.liquidity || null,
+        onCurve: !!info.onCurve,
+        hasSocials: !!info.hasSocials,
+        twitter: info.twitter || null,
+        copycat: !!copycat,
+        safety: safetyRes?.level || null,
+        pairCreatedAt: info.pairCreatedAt || null,
+        tx: buy.sig,
+        detectedAt: buy.detectedAt,
+        at: Date.now(),
+      });
+    }
     if (buy.side === 'buy' && msgId) {
       calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: tier?.curve ? 'CURVE' : tier?.level || (scout ? 'SCOUT' : null), hasSocials: info.hasSocials, onCurve: info.onCurve });
     }
