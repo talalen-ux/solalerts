@@ -113,3 +113,64 @@ export async function tokenSupply(chain, token, { solanaHttpUrl, evmMeta } = {})
   }
   return supplyCache.get(key);
 }
+
+/**
+ * One DexScreener request per 30 tokens: price plus what follow-up replies need
+ * (socials, curve/graduated, 5-minute buys/sells, 1h change). Map token -> snapshot.
+ */
+export async function marketFor(chain, tokens) {
+  const out = new Map();
+  for (let i = 0; i < tokens.length; i += 30) {
+    const chunk = tokens.slice(i, i + 30);
+    const pairs = await fetchJson(`https://api.dexscreener.com/tokens/v1/${DS_CHAIN[chain]}/${chunk.join(',')}`, { timeout: 8000 });
+    const best = new Map();
+    for (const p of Array.isArray(pairs) ? pairs : []) {
+      const t = p.baseToken?.address?.toLowerCase();
+      if (!t || !(Number(p.priceUsd) > 0)) continue;
+      if (!best.has(t) || (p.liquidity?.usd || 0) > (best.get(t).liquidity?.usd || 0)) best.set(t, p);
+    }
+    for (const t of chunk) {
+      const p = best.get(t.toLowerCase());
+      if (!p) continue;
+      out.set(t, {
+        price: Number(p.priceUsd),
+        mcap: p.marketCap || p.fdv || null,
+        liquidity: p.liquidity?.usd || null,
+        dex: p.dexId,
+        onCurve: CURVE_DEX.has(p.dexId),
+        hasSocials: !!(p.info?.socials?.length || p.info?.websites?.length),
+        twitter: p.info?.socials?.find((s) => s.type === 'twitter')?.url,
+        buys5m: p.txns?.m5?.buys ?? null,
+        sells5m: p.txns?.m5?.sells ?? null,
+        change1h: p.priceChange?.h1 ?? null,
+      });
+    }
+  }
+  return out;
+}
+
+const copyCache = new Map();
+/**
+ * Copycat check: is there an older or much bigger token on the same chain with the same ticker?
+ * (Copies of a running token pump briefly and die; 2026-12-17: the copy DMR and two copy GEORGEs.)
+ * Returns { symbol, mcap, address } of the original, or null.
+ */
+export async function copycatOf(chain, token, symbol, { liquidity = 0, pairCreatedAt = 0 } = {}) {
+  if (!symbol || symbol.length < 2) return null;
+  const key = `${chain}:${symbol.toLowerCase()}`;
+  let hit = copyCache.get(key);
+  if (!hit || Date.now() - hit.at > 10 * 60_000) {
+    const j = await fetchJson(`https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(symbol)}`, { timeout: 2500 }).catch(() => null);
+    hit = { at: Date.now(), pairs: (j?.pairs || []).filter((p) => p.chainId === DS_CHAIN[chain] && p.baseToken?.symbol?.toLowerCase() === symbol.toLowerCase()) };
+    copyCache.set(key, hit);
+    if (copyCache.size > 3000) copyCache.delete(copyCache.keys().next().value);
+  }
+  let orig = null;
+  for (const p of hit.pairs) {
+    if (p.baseToken.address.toLowerCase() === token.toLowerCase()) continue;
+    const bigger = (p.liquidity?.usd || 0) >= Math.max(20_000, 3 * liquidity);
+    const older = pairCreatedAt && p.pairCreatedAt && pairCreatedAt - p.pairCreatedAt > 86400_000 && (p.liquidity?.usd || 0) >= 10_000;
+    if ((bigger || older) && (!orig || (p.liquidity?.usd || 0) > (orig.liquidity?.usd || 0))) orig = p;
+  }
+  return orig && { symbol: orig.baseToken.symbol, mcap: orig.marketCap || orig.fdv || null, address: orig.baseToken.address };
+}

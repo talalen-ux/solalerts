@@ -5,7 +5,7 @@ import { loadWallets, parseExtraWallets } from './wallets.js';
 import { startSolana } from './solana.js';
 import { startEvm, CHAINS } from './evm.js';
 import { createTelegram } from './telegram.js';
-import { tokenInfo, nativeUsd, startPriceFeed, pricesFor, tokenSupply } from './enrich.js';
+import { tokenInfo, nativeUsd, startPriceFeed, pricesFor, tokenSupply, marketFor, copycatOf } from './enrich.js';
 import { createStats } from './stats.js';
 import { createWebhook } from './webhook.js';
 import { startFirstAlerts } from './firstalert.js';
@@ -43,6 +43,10 @@ const SAFETY = env.SAFETY_CHECK !== '0';
 // 'compact' posts them as one short line, 'mute' drops them, 'full' alerts as normal.
 const SOLO_NO_SOCIALS = ['compact', 'mute', 'full'].includes(env.SOLO_NO_SOCIALS) ? env.SOLO_NO_SOCIALS : 'compact';
 const CURVE_TIER = env.CURVE_TIER !== '0';
+const COPYCAT_CHECK = env.COPYCAT_CHECK !== '0';
+// Scouts: people who are usually FIRST into tokens that run (SCOUT_WALLETS, kept in Railway). Their first buy of a
+// token is marked 🔭. The list also learns from live calls: 4+ calls in 14 days with 30%+ reaching 3x.
+const SCOUT_SEED = parseNames(env.SCOUT_WALLETS || ''); // set privately in Railway
 const TOP_WALLETS = parseNames(env.TOP_WALLETS ?? 'Tomj pf,coyote pf,kenzo pf,CGJ PF,solofnf pf,Corey PF,The caller #1,Xet FOMO');
 const WEAK_WALLETS = parseNames(env.WEAK_WALLETS ?? 'Vee alt fomo,Moneyman PF,Venom PF,adam sol,Rookiexbt,Cortez PF,lyxe pf,Xander #1,0xsneaky fomo sol,Jacksondegen,wuzie');
 
@@ -73,11 +77,25 @@ stats.start();
 const calls = createCalls({
   dataDir: resolve(root, env.DATA_DIR || 'data'),
   getPrices: pricesFor,
+  getMarket: marketFor,
   reply: (text, msgId) => tg.post(text, { replyTo: msgId }),
   milestones: String(env.MILESTONES || '2,5,10,25,50,100').split(',').map(Number).filter((x) => x > 1),
   trackHours: Number(env.CALL_TRACK_HOURS || 72),
 });
 if (env.MILESTONES !== '0') calls.start();
+const SCOUT_PEOPLE = new Set([...SCOUT_SEED].map(personKey));
+function isScout(key) {
+  if (SCOUT_PEOPLE.has(key)) return true;
+  const s = calls.scoutStats().get(key);
+  return !!s && s.n >= 4 && s.hit3 / s.n >= 0.3;
+}
+function scoutsCard() {
+  const live = [...calls.scoutStats()].filter(([, s]) => s.n >= 2).sort((a, b) => b[1].hit3 / b[1].n - a[1].hit3 / a[1].n || b[1].n - a[1].n);
+  const lines = ['<b>🔭 Scouts</b> (first into tokens that run)', ''];
+  if (!live.length) lines.push('No live call history yet: the list learns from /calls as alerts age.');
+  for (const [k, s] of live.slice(0, 15)) lines.push(`${isScout(k) ? '🔭' : '▫️'} ${s.name}: ${s.hit3}/${s.n} calls hit 3x · best ${s.best >= 10 ? Math.round(s.best) : s.best.toFixed(1)}x`);
+  return lines.join('\n');
+}
 
 // Optional machine feed for a trading agent (see README "Agent webhook").
 const webhook = createWebhook({ urls: env.AGENT_WEBHOOK_URL, secret: env.AGENT_WEBHOOK_SECRET });
@@ -99,34 +117,86 @@ const firstAlerts = DRY
 const HELP = [
   '<b>Commands</b>',
   '/top: wallets ranked by PnL (realized + open positions)',
-  '/calls [24h|7d]: our calls ranked by peak x since the alert',
+  '/menu: tap-button menu (pin it in the channel)',
+  '/calls [24h|7d]: our calls ranked by peak x since the alert, with hit rate per alert type',
+  '/scouts: who is first into tokens that run',
   '/mooners [24h|7d]: biggest runners our wallets bought',
   '/stats: hit-rate leaderboard (buys reaching 2x in 24h)',
   '/stats &lt;wallet&gt;: one wallet in detail',
   '/first &lt;address or $SYMBOL&gt;: first alert of a token',
   '/links: wallets our wallets funded that started trading',
 ].join('\n');
+const hoursArg = (arg) => {
+  const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
+  return Math.min(w ? Number(w[1]) * (w[2]?.toLowerCase() === 'd' ? 24 : 1) : 24, 30 * 24);
+};
+/** The text a command answers with (null = unknown command). */
+async function commandText(cmd, arg) {
+  if (cmd === 'top' || cmd === 'top_performers' || cmd === 'topperformers') return stats.topPerformers();
+  if (cmd === 'mooners') return stats.mooners(hoursArg(arg));
+  if (cmd === 'calls') return calls.summary(hoursArg(arg));
+  if (cmd === 'scouts') return scoutsCard();
+  if (cmd === 'stats') return arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.';
+  if (cmd === 'links') return links ? links.summary() : 'Linked-wallet tracking is off (LINK_WATCH=0).';
+  if (cmd === 'help' || cmd === 'start') return HELP;
+  return null;
+}
 tg.onCommand(async (cmd, arg, m) => {
   try {
+    const priv = m.chat.type === 'private';
+    // Private chats: only admins of the alerts channel get answers (wallet names stay inside the channel).
+    if (priv && !(m.from && (await tg.isAdmin(m.from.id)))) return tg.sendReply(m.chat.id, 'This bot answers admins of its alerts channel only.');
+    if (cmd === 'menu') return priv ? tg.sendReply(m.chat.id, MENU_TEXT, { replyMarkup: MENU }) : postMenu();
     if (cmd === 'first' && firstAlerts && !firstAlerts.watches(m.chat)) return firstAlerts.answer(arg, m.chat.id, m.message_id);
-    if (cmd === 'top' || cmd === 'top_performers' || cmd === 'topperformers') return tg.post(await stats.topPerformers());
-    if (cmd === 'mooners') {
-      const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
-      const hours = w ? Number(w[1]) * (w[2]?.toLowerCase() === 'd' ? 24 : 1) : 24;
-      return tg.post(stats.mooners(Math.min(hours, 30 * 24)));
-    }
-    if (cmd === 'calls') {
-      const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
-      const hours = w ? Number(w[1]) * (w[2]?.toLowerCase() === 'd' ? 24 : 1) : 24;
-      return tg.post(calls.summary(Math.min(hours, 30 * 24)));
-    }
-    if (cmd === 'stats') return tg.post(arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.');
-    if (cmd === 'links') return tg.post(links ? links.summary() : 'Linked-wallet tracking is off (LINK_WATCH=0).');
-    if (cmd === 'help' || cmd === 'start') return tg.post(HELP);
+    const text = await commandText(cmd, arg);
+    if (text) return priv ? tg.sendReply(m.chat.id, text) : tg.post(text);
   } catch (e) {
     log(`[command] /${cmd}: ${e.message}`);
   }
 });
+
+// Telegram channels have no "/" menu, so the channel gets a pinned message with tap buttons.
+// Each button posts its answer to the channel at most once per 10 minutes (anyone can tap).
+const MENU_TEXT = '<b>📋 Menu</b>: tap a button';
+const MENU = {
+  inline_keyboard: [
+    [{ text: '📊 Calls 24h', callback_data: 'calls' }, { text: '📊 Calls 7d', callback_data: 'calls 7d' }],
+    [{ text: '🏆 Top wallets', callback_data: 'top' }, { text: '🔭 Scouts', callback_data: 'scouts' }],
+    [{ text: '🚀 Mooners 24h', callback_data: 'mooners' }, { text: '🎯 Hit rates', callback_data: 'stats' }],
+    [{ text: '🔗 Linked wallets', callback_data: 'links' }, { text: '❓ Help', callback_data: 'help' }],
+  ],
+};
+async function postMenu() {
+  const id = await tg.post(MENU_TEXT, { replyMarkup: MENU });
+  tg.pin(id);
+}
+const lastTap = new Map(); // command -> time it was last posted from a button
+tg.onCallback(async (q) => {
+  const [cmd, ...rest] = String(q.data || '').split(' ');
+  const inChannel = String(q.message?.chat?.id) === String(tg.chatId);
+  if (!inChannel) {
+    if (!(await tg.isAdmin(q.from.id))) return tg.answerCallback(q.id, 'Admins only.');
+    const text = await commandText(cmd, rest.join(' '));
+    tg.answerCallback(q.id, '');
+    return text && tg.sendReply(q.message.chat.id, text);
+  }
+  const ago = Date.now() - (lastTap.get(q.data) || 0);
+  if (ago < 600_000) return tg.answerCallback(q.id, `Posted ${Math.max(1, Math.round(ago / 60_000))}m ago: scroll up.`, false);
+  lastTap.set(q.data, Date.now());
+  tg.answerCallback(q.id, 'Posting…');
+  const text = await commandText(cmd, rest.join(' '));
+  if (text) tg.post(text);
+});
+tg.setCommands([
+  { command: 'calls', description: 'Our calls ranked by peak x (add 7d for a week)' },
+  { command: 'top', description: 'Wallets ranked by PnL' },
+  { command: 'scouts', description: 'Who finds winners first' },
+  { command: 'mooners', description: 'Biggest runners our wallets bought' },
+  { command: 'stats', description: 'Hit-rate leaderboard, or /stats <wallet>' },
+  { command: 'links', description: 'Wallets our wallets funded' },
+  { command: 'menu', description: 'Post the tap-button menu' },
+  { command: 'help', description: 'All commands' },
+]);
 
 // token -> Map(personKey -> { name, at }) ; used for "N wallets in" clusters.
 const holders = new Map();
@@ -181,6 +251,7 @@ async function onBuy(buy) {
   // Stats before this trade is counted (a wallet's record shouldn't include the call itself).
   const record = buy.side === 'buy' ? stats.lineFor(buy.name) : null;
   const pnl = buy.side === 'sell' ? stats.recordSell(buy, spentUsd) : null;
+  if (buy.side === 'sell' && (buy.soldPct == null || buy.soldPct >= 50)) calls.exit(buy.chain, buy.token, buy.name, person);
 
   // The agent feed goes out first, before any network enrichment.
   if (webhook.enabled) {
@@ -218,6 +289,7 @@ async function onBuy(buy) {
   }
   // Safety check runs alongside the market lookup (rugcheck ~0.4s; cached 15 min per token).
   const safetyP = SAFETY && buy.side === 'buy' ? withTimeout(tokenSafety(buy.chain, buy.token), ENRICH_MS + 600) : null;
+  const scout = buy.side === 'buy' && nth === 1 && buyers.length === 1 && isScout(person);
   const info = { ...((await withTimeout(tokenInfo(buy.chain, buy.token, meta), ENRICH_MS)) || {}) };
   // Brand-new pairs often have no price/mcap on DexScreener yet: derive them from this trade.
   if (!info.mcap && execPrice) {
@@ -257,17 +329,19 @@ async function onBuy(buy) {
   // Solo buy, token with no socials at all: the weakest pattern. Short line or muted (SOLO_NO_SOCIALS).
   if (buy.side === 'buy' && !tier && buyers.length < 2 && info.known && !info.hasSocials && SOLO_NO_SOCIALS !== 'full') {
     muted.set('solo-no-socials', (muted.get('solo-no-socials') || 0) + 1);
-    if (SOLO_NO_SOCIALS === 'compact') tg.post(formatCompact(buy, info, { spentUsd, nth }));
+    if (SOLO_NO_SOCIALS === 'compact') tg.post(formatCompact(buy, info, { spentUsd, nth, scout }));
     return;
   }
-  const safety = safetyP ? safetyLine(await safetyP) : null;
+  const copycatP = COPYCAT_CHECK && buy.side === 'buy' && info.symbol ? withTimeout(copycatOf(buy.chain, buy.token, info.symbol, info), 1200) : null;
+  const [safetyRes, copycat] = await Promise.all([safetyP, copycatP]);
+  const safety = safetyRes ? safetyLine(safetyRes) : null;
   // Not awaited: the send queue paces posts, and detection must never wait on it.
   tg.post(
-    formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, top: TOP_PEOPLE, weak: WEAK_PEOPLE, personKey }),
+    formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, scout, copycat, top: TOP_PEOPLE, weak: WEAK_PEOPLE, personKey }),
     { replyMarkup: alertButtons(buy, info) }
   ).then((msgId) => {
     if (buy.side === 'buy' && msgId) {
-      calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, msgId, tier: tier?.level });
+      calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: tier?.curve ? 'CURVE' : tier?.level || (scout ? 'SCOUT' : null), hasSocials: info.hasSocials, onCurve: info.onCurve });
     }
   });
   log(
