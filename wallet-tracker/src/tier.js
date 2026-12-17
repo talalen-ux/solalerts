@@ -9,11 +9,15 @@
  * me: person key of the current buyer. Returns null or
  *   { level: 'S'|'A', count, fastMs, firstName, top: [names] }.
  */
-export function computeTier(holders, me, now, { fastMs = 10 * 60_000, top = new Set(), weak = new Set() } = {}) {
+export function computeTier(holders, me, now, { fastMs = 10 * 60_000, bundleMs = 0, top = new Set(), weak = new Set() } = {}) {
   if (!holders || !holders.has(me) || weak.has(me)) return null;
-  const strong = [...holders].filter(([k]) => !weak.has(k)).sort((a, b) => a[1].first - b[1].first);
-  if (strong.length < 2) return null;
-  const [firstKey, first] = strong[0];
+  const sorted = [...holders].filter(([k]) => !weak.has(k)).sort((a, b) => a[1].first - b[1].first);
+  if (sorted.length < 2) return null;
+  const [firstKey, first] = sorted[0];
+  // Wallets buying within bundleMs of the first are usually the same person (2026-12-17 research:
+  // on flops the 2nd "buyer" came a median 6s after the first, on winners ~14 min): don't count them.
+  const strong = sorted.filter(([k, v], i) => i === 0 || v.first - first.first >= bundleMs);
+  if (strong.length < 2 || !strong.some(([k]) => k === me)) return null;
   const mine = holders.get(me);
   if (firstKey === me) return null; // the first wallet's adds are not a new signal
   const gap = mine.first - first.first;

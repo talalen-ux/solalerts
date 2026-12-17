@@ -45,11 +45,11 @@ const WALLET = {
 };
 
 /** Build the Telegram (HTML) message for one buy or sell. */
-export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, tier, top = new Set(), weak = new Set() }) {
+export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, tier, safety, top = new Set(), weak = new Set(), personKey = (n) => n.trim().toLowerCase() }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const sell = buy.side === 'sell';
   const mins = (ms) => (ms < 60_000 ? `${Math.max(1, Math.round(ms / 1000))}s` : `${Math.round(ms / 60_000)}m`);
-  const key = (n) => n.trim().toLowerCase();
+  const key = personKey;
   const tag = (n) => `${esc(n)}${top.has(key(n)) ? ' ⭐' : weak.has(key(n)) ? ' ⚠️' : ''}`;
 
   // Line 1: kind of alert, market-cap title, token.
@@ -85,6 +85,7 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
     info.change1h != null && `1h ${info.change1h > 0 ? '+' : ''}${info.change1h}%`,
   ].filter(Boolean);
   if (mkt.length) lines.push(mkt.join(' · '));
+  if (safety && !sell) lines.push(esc(safety));
 
   // Cluster and track record, only when there is something to say.
   if (!sell && buyers.length >= 2) {
@@ -93,17 +94,21 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
   if (record) lines.push(`🎯 ${esc(record)}`);
 
   lines.push(`<code>${buy.token}</code>`);
-  // X: the project's account when DexScreener knows it, otherwise a live X search for the contract.
-  const x = info.twitter
-    ? `<a href="${esc(info.twitter)}">X</a>`
-    : `<a href="https://x.com/search?q=${buy.token}&amp;f=live">X 🔎</a>`;
-  const links = [
-    `<a href="https://dexscreener.com/${buy.chain}/${buy.token}">DS</a>`,
-    `<a href="https://gmgn.ai/${GMGN[buy.chain]}/token/${buy.token}">GMGN</a>`,
-    buy.chain === 'solana' && `<a href="https://axiom.trade/t/${buy.token}">Axiom</a>`,
-    x,
-    `<a href="${EXPLORER[buy.chain](buy.sig)}">Tx</a>`,
-  ].filter(Boolean);
-  lines.push(links.join(' · '));
   return lines.join('\n');
+}
+
+/** Tap-to-trade buttons under an alert (Telegram inline keyboard). */
+export function alertButtons(buy, info = {}) {
+  const t = buy.token;
+  const row1 = [
+    buy.chain === 'solana' && { text: '⚡ Axiom', url: `https://axiom.trade/t/${t}` },
+    { text: '🦎 GMGN', url: `https://gmgn.ai/${GMGN[buy.chain]}/token/${t}` },
+    { text: '📊 Chart', url: `https://dexscreener.com/${buy.chain}/${t}` },
+  ].filter(Boolean);
+  // X: the project's account when DexScreener knows it, otherwise a live X search for the contract.
+  const row2 = [
+    /^https:\/\//.test(info.twitter || '') ? { text: '𝕏 Account', url: info.twitter } : { text: '𝕏 Search', url: `https://x.com/search?q=${t}&f=live` },
+    buy.sig && { text: '🧾 Tx', url: EXPLORER[buy.chain](buy.sig) },
+  ].filter(Boolean);
+  return { inline_keyboard: [row1, row2] };
 }

@@ -24,7 +24,8 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
     if (dryRun) {
       const btn = item.replyMarkup?.inline_keyboard?.flat().map((b) => `[${b.text} -> ${b.url}]`).join(' ');
       const where = item.chatId != null ? ` (to ${item.chatId}${item.replyTo ? `, reply to #${item.replyTo}` : ''})` : '';
-      return console.log('\n' + text.replace(/<[^>]+>/g, '') + (btn ? `\n${btn}` : '') + where + '\n');
+      console.log('\n' + text.replace(/<[^>]+>/g, '') + (btn ? `\n${btn}` : '') + where + '\n');
+      return null;
     }
     const body = {
       chat_id: item.chatId ?? chatId,
@@ -44,18 +45,19 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
           signal: AbortSignal.timeout(10_000),
         });
         const j = await res.json();
-        if (j.ok) return;
+        if (j.ok) return j.result?.message_id ?? null;
         if (j.error_code === 429) {
           await sleep((j.parameters?.retry_after || 3) * 1000);
           continue;
         }
         log(`[telegram] ${j.error_code} ${j.description}`);
-        return;
+        return null;
       } catch (e) {
         log(`[telegram] ${e.message}`);
         await sleep(1000 * (attempt + 1));
       }
     }
+    return null;
   }
 
   async function pump() {
@@ -65,7 +67,9 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
       const wait = last + minGapMs - Date.now();
       if (wait > 0) await sleep(wait);
       last = Date.now();
-      await send(queue.shift());
+      const item = queue.shift();
+      const id = await send(item);
+      item.done?.(id);
     }
     running = false;
   }
@@ -213,10 +217,13 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
     check,
     onCommand,
     onPost,
-    post(text) {
-      if (disabled) return;
-      queue.push({ text });
-      pump();
+    /** Post to the tracker chat. Resolves to the message id (null if not sent). */
+    post(text, { replyTo, replyMarkup } = {}) {
+      if (disabled) return Promise.resolve(null);
+      return new Promise((done) => {
+        queue.push({ text, replyTo, replyMarkup, done });
+        pump();
+      });
     },
     /** Send to any chat (e.g. the alerts channel), optionally as a reply with buttons. */
     sendReply(toChatId, text, { replyTo, replyMarkup } = {}) {
