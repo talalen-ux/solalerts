@@ -8395,3 +8395,6 @@ alert2:
 #     (token_history needs the user's pre-approval). Unit tests 12/12 green. No predicate added.
 #   PROPOSE: candidates.py [] (cooldown, queue empty) -> no tests, no eval.
 #   Backtests: 3 this run; 12-17 total 3.
+
+# 6H REVIEW 2026-12-17 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (202nd review in a row). No changes.
