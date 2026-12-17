@@ -8435,3 +8435,22 @@ alert2:
 #     12-22); stop counting this class as 152/155 misses in mooner audits. No live filter needs
 #     a change - 152/155 already exclude it (top_maker < 50 / < 40). Nothing queued or deployed.
 #   RH backtests: 2 (5 today).
+
+# STRATEGY AGENT CYCLE 176 (2026-12-17 10:48 UTC): health (176 % 3 = 2), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 26, 154 0, 155 12.
+#   152 72h n=91, 2x+ 57.1%, 10x+ 1, median 2.30x, ev +0.042 / ev_lcb -0.065 -> OK (alarm streak
+#     reset from 5 to 0; the late-12-13 losers aged out of the window). Best NANA 16.4x, Web4
+#     9.5x, CUBEY 8.3x, DMR 7.1x, STEVE 6.7x.
+#   155 72h n=33, 2x+ 63.6%, 10x+ 1, median 2.86x, ev +0.122 / ev_lcb -0.055 -> OK (streak reset
+#     from 9 to 0). No rollback check needed.
+#   LEARN (mooners 12h, buyers >= 100): SAL0 0xcff5 69x (2.9h old, still 32x), SPACECHIP 0x11a3
+#     58x (hooked), Pnut 0xf465 / AGI 0xc144 / WALLETS (frozen at ATH - the d1217 frozen-peak
+#     class, not misses), 1nu 12x, spcx 10x -> 0.06x (rug), C 0x111d 8x (caught by 155 at $25.0k
+#     for 4.6x).
+#   PROPOSE: candidates.py -> 1 (155 plain_v4:ratio:up, buy > 6x sell). TEST 168h n=83, 2x+ 55.4%,
+#     10x+ 4 | 72h n=31, 2x+ 61.3%. EVAL: ev_lcb -0.091 (delta +0.001 vs live), older half ev
+#     -0.023 -> FAIL. NO DEPLOYMENT (ledger printed no DEPLOY ADVICE). Ratio-5 law holds again:
+#     moving the ratio wall changes almost nothing.
+#   Note: another session pushed wallet-tracker research to this branch (linked-wallet detection,
+#     24h winner-DNA report); no overlap with agent/ or this log.
+#   Backtests: 4 this run; 12-17 total 9.
