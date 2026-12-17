@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { loadWallets } from './wallets.js';
+import { loadWallets, parseExtraWallets } from './wallets.js';
 import { startSolana } from './solana.js';
 import { startEvm, CHAINS } from './evm.js';
 import { createTelegram } from './telegram.js';
@@ -36,6 +36,11 @@ const TOP_WALLETS = parseNames(env.TOP_WALLETS ?? 'Tomj pf,coyote pf,kenzo pf,CG
 const WEAK_WALLETS = parseNames(env.WEAK_WALLETS ?? 'Vee alt fomo,Moneyman PF,Venom PF,adam sol,Rookiexbt,Cortez PF,lyxe pf,Xander #1,0xsneaky fomo sol,Jacksondegen,wuzie');
 
 const wallets = loadWallets(resolve(root, env.WALLETS_FILE || 'wallets.csv'));
+// Private wallets kept only in Railway (EXTRA_WALLETS="address=Name; address=Name"), never in the repo.
+const extra = parseExtraWallets(env.EXTRA_WALLETS);
+for (const [a, n] of extra.solana) wallets.solana.set(a, n);
+for (const [a, n] of extra.evm) wallets.evm.set(a, n);
+if (extra.solana.size + extra.evm.size) console.log(`[wallets] +${extra.solana.size} Solana, +${extra.evm.size} EVM from EXTRA_WALLETS`);
 const tg = createTelegram({ token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID, dryRun: DRY });
 startPriceFeed();
 
