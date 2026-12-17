@@ -23,3 +23,27 @@ test('replies once per milestone under the original alert', async () => {
   assert.match(sent[1][0], /🌕.*12x.*MC \$5\.5K → \$66\.0K/s);
   assert.match(c.summary(24), /peak <b>12x<\/b>/);
 });
+
+test('follow-up replies: socials added, graduated, heating up, two exits', async () => {
+  let snap = { price: 1, hasSocials: false, dex: 'pumpfun', onCurve: true, buys5m: 5, sells5m: 5, mcap: 10_000 };
+  const sent = [];
+  const c = createCalls({ dataDir: mkdtempSync(join(tmpdir(), 'calls-')), getMarket: async (_, ts) => new Map(ts.map((t) => [t, snap])), reply: (t, id) => sent.push([t, id]) });
+  c.record({ chain: 'solana', token: 'T', symbol: 'ABC', price: 1, mcap: 10_000, who: 'eve', whoKey: 'eve', msgId: 7, hasSocials: false, onCurve: true });
+  await c.poll();
+  assert.equal(sent.length, 0);
+  snap = { ...snap, price: 1.5, hasSocials: true, twitter: 'https://x.com/abc', dex: 'pumpswap', onCurve: false, buys5m: 80, sells5m: 30, mcap: 15_000 };
+  await c.poll();
+  const texts = sent.map((s) => s[0]).join('\n');
+  assert.match(texts, /📣 <b>\$ABC<\/b> just added socials/);
+  assert.match(texts, /🎓 <b>\$ABC<\/b> graduated/);
+  assert.match(texts, /🔥 <b>\$ABC<\/b> heating up: 80 buys vs 30 sells/);
+  assert.ok(sent.every((s) => s[1] === 7));
+  await c.poll(); // each follow-up fires once
+  assert.equal(sent.length, 3);
+  c.exit('solana', 'T', 'eve', 'eve');
+  c.exit('solana', 'T', 'eve', 'eve');
+  assert.equal(sent.length, 3);
+  c.exit('solana', 'T', 'bob', 'bob');
+  assert.match(sent.at(-1)[0], /🚪 <b>\$ABC<\/b>: eve, bob sold/);
+  assert.equal(c.scoutStats().get('eve').n, 1);
+});

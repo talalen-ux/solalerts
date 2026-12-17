@@ -16,6 +16,8 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
   let botId = null;
   let stopped = false;
   const postHandlers = [];
+  const callbackHandlers = [];
+  const adminCache = new Map(); // userId -> { at, ok }
   let polling = false;
 
   // Queue items are { text } for the tracker chat, or { chatId, text, replyTo, replyMarkup }.
@@ -167,7 +169,7 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
           const res = await fetch(`https://api.telegram.org/bot${token}/getUpdates`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ offset, timeout: 25, allowed_updates: ['message', 'channel_post'] }),
+            body: JSON.stringify({ offset, timeout: 25, allowed_updates: ['message', 'channel_post', 'callback_query'] }),
             signal: AbortSignal.timeout(35_000),
           });
           const j = await res.json();
@@ -177,6 +179,16 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
           }
           for (const u of j.result) {
             offset = u.update_id + 1;
+            if (u.callback_query) {
+              for (const h of callbackHandlers) {
+                try {
+                  await h(u.callback_query);
+                } catch (e) {
+                  log(`[telegram] button handler failed: ${e.message}`);
+                }
+              }
+              continue;
+            }
             const m = u.channel_post || u.message;
             if (!m) continue;
             for (const h of postHandlers) {
@@ -207,16 +219,53 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
    */
   function onCommand(handler) {
     onPost((m) => {
-      if (!m?.text || String(m.chat.id) !== String(chatId)) return;
+      // The tracker chat, or a private chat with the bot (the handler checks who is asking there).
+      if (!m?.text || (String(m.chat.id) !== String(chatId) && m.chat.type !== 'private')) return;
       const hit = m.text.trim().match(/^\/(\w+)(?:@\w+)?\s*(.*)$/s);
       if (hit) return handler(hit[1].toLowerCase(), hit[2].trim(), m);
     });
+  }
+
+  /** Tap-button presses (inline keyboard callback_data). */
+  function onCallback(handler) {
+    callbackHandlers.push(handler);
+    startPolling();
+  }
+
+  /** Is this user an admin/owner of the tracker chat? Cached 10 minutes. */
+  async function isAdmin(userId) {
+    const hit = adminCache.get(userId);
+    if (hit && Date.now() - hit.at < 600_000) return hit.ok;
+    const m = await api('getChatMember', { chat_id: chatId, user_id: userId }).catch(() => null);
+    const ok = ['administrator', 'creator'].includes(m?.result?.status);
+    adminCache.set(userId, { at: Date.now(), ok });
+    return ok;
   }
 
   return {
     check,
     onCommand,
     onPost,
+    onCallback,
+    isAdmin,
+    /** Popup or toast answer to a button press. */
+    answerCallback(id, text, alert = false) {
+      return api('answerCallbackQuery', { callback_query_id: id, text, show_alert: alert }).catch(() => null);
+    },
+    /** Register the "/" menu (private chats with the bot; Telegram channels have no "/" menu). */
+    setCommands(commands) {
+      if (dryRun) return;
+      return api('setMyCommands', { commands }).then((r) => !r.ok && log(`[telegram] setMyCommands: ${r.description}`)).catch(() => null);
+    },
+    pin(messageId) {
+      if (dryRun || !messageId) return;
+      return api('pinChatMessage', { chat_id: chatId, message_id: messageId, disable_notification: true })
+        .then((r) => !r.ok && log(`[telegram] pin failed (${r.description}): give the bot "Pin messages" rights to pin the menu.`))
+        .catch(() => null);
+    },
+    get chatId() {
+      return chatId;
+    },
     /** Post to the tracker chat. Resolves to the message id (null if not sent). */
     post(text, { replyTo, replyMarkup } = {}) {
       if (disabled) return Promise.resolve(null);

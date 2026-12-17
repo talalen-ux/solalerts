@@ -45,7 +45,7 @@ const WALLET = {
 };
 
 /** Build the Telegram (HTML) message for one buy or sell. */
-export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, tier, safety, top = new Set(), weak = new Set(), personKey = (n) => n.trim().toLowerCase() }) {
+export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, tier, safety, scout, copycat, top = new Set(), weak = new Set(), personKey = (n) => n.trim().toLowerCase() }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const sell = buy.side === 'sell';
   const mins = (ms) => (ms < 60_000 ? `${Math.max(1, Math.round(ms / 1000))}s` : `${Math.round(ms / 60_000)}m`);
@@ -62,7 +62,9 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
       ? `${tier.level === 'S' ? '🚨' : '⚡'} <b>${tier.level}-TIER · ${tier.count} IN</b>`
       : buyers.length >= 2
         ? `🔥 <b>${buyers.length} IN</b>`
-        : '🟢 <b>BUY</b>';
+        : scout
+          ? '🔭 <b>SCOUT</b>'
+          : '🟢 <b>BUY</b>';
   const band = !sell && info.mcap > 0 ? MC_BANDS.find((b) => info.mcap < b.max) : null;
   const chain = buy.chain === 'solana' ? '' : ` · ${CHAIN_LABEL[buy.chain]}`;
   const x = !sell && info.twitter ? ' · 📣 X' : '';
@@ -89,6 +91,7 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
   ].filter(Boolean);
   if (mkt.length) lines.push(mkt.join(' · '));
   if (safety && !sell) lines.push(esc(safety));
+  if (copycat && !sell) lines.push(`⚠️ Copycat? A bigger $${esc(copycat.symbol)} exists${copycat.mcap ? ` (MC ${usd(copycat.mcap)})` : ''}`);
 
   // Cluster and track record, only when there is something to say.
   if (!sell && buyers.length >= 2) {
@@ -117,9 +120,9 @@ export function alertButtons(buy, info = {}) {
 }
 
 /** One quiet line for low-signal buys (solo buy, token with no socials): no buttons, CA copyable. */
-export function formatCompact(buy, info, { spentUsd, nth }) {
+export function formatCompact(buy, info, { spentUsd, nth, scout }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const money = spentUsd ? usd(spentUsd) : `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}`;
   const mc = info.mcap ? ` · MC ${info.mcapEstimated ? '~' : ''}${usd(info.mcap)}` : '';
-  return `▫️ ${esc(buy.name)} ${nth > 1 ? 'added' : 'bought'} ${money} of <b>${sym}</b>${mc} · no socials\n<code>${buy.token}</code>`;
+  return `${scout ? '🔭' : '▫️'} ${esc(buy.name)} ${nth > 1 ? 'added' : 'bought'} ${money} of <b>${sym}</b>${mc} · no socials\n<code>${buy.token}</code>`;
 }

@@ -11,7 +11,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<'
  * alert, so the channel shows its hits in the thread. /calls lists the best calls.
  * Persisted at DATA_DIR/calls.json.
  */
-export function createCalls({ dataDir, getPrices, reply, milestones = [2, 5, 10, 25, 50, 100], pollMs = 120_000, trackHours = 72 }) {
+export function createCalls({ dataDir, getPrices, getMarket, reply, milestones = [2, 5, 10, 25, 50, 100], pollMs = 120_000, trackHours = 72 }) {
   const file = join(dataDir, 'calls.json');
   let calls = new Map(); // `${chain}:${token}` -> call
   try {
@@ -33,12 +33,15 @@ export function createCalls({ dataDir, getPrices, reply, milestones = [2, 5, 10,
   }
 
   /** Record an alert. Only the first alert of a token (within trackHours) becomes the call. */
-  function record({ chain, token, symbol, price, mcap, who, msgId, tier }) {
+  function record({ chain, token, symbol, price, mcap, who, whoKey, msgId, tier, hasSocials, onCurve }) {
     if (!(price > 0)) return;
     const k = `${chain}:${token}`;
     const prev = calls.get(k);
     if (prev && Date.now() - prev.at < trackHours * 3600_000) return;
-    calls.set(k, { chain, token, symbol, price0: price, mcap0: mcap || null, at: Date.now(), who, msgId, tier: tier || null, peakX: 1, lastX: 1, hit: 0 });
+    calls.set(k, {
+      chain, token, symbol, price0: price, mcap0: mcap || null, at: Date.now(), who, whoKey: whoKey || null, msgId, tier: tier || null,
+      peakX: 1, lastX: 1, hit: 0, soc0: !!hasSocials, curve0: !!onCurve, f: {}, exits: [],
+    });
     dirty = true;
   }
 
@@ -53,18 +56,20 @@ export function createCalls({ dataDir, getPrices, reply, milestones = [2, 5, 10,
     for (const [chain, list] of byChain) {
       let prices;
       try {
-        prices = await getPrices(chain, list.map((c) => c.token));
+        prices = await (getMarket || getPrices)(chain, list.map((c) => c.token));
       } catch (e) {
         log(`[calls] prices ${chain}: ${e.message}`);
         continue;
       }
       for (const c of list) {
-        const p = prices.get(c.token);
+        const snap = prices.get(c.token);
+        const p = typeof snap === 'number' ? snap : snap?.price;
         if (!(p > 0)) continue;
         const x = p / c.price0;
         c.lastX = x;
         if (x > c.peakX) c.peakX = x;
         dirty = true;
+        if (snap && typeof snap === 'object') followUps(c, snap, x, now);
         const next = milestones.filter((m) => m > (c.hit || 0) && x >= m);
         if (!next.length) continue;
         const m = next.at(-1);
@@ -81,18 +86,80 @@ export function createCalls({ dataDir, getPrices, reply, milestones = [2, 5, 10,
     save();
   }
 
+  /**
+   * One-time replies under a call when something that predicted winners happens after the alert:
+   * socials appear, it graduates off the launch curve, or buying heats up early.
+   */
+  function followUps(c, m, x, now) {
+    c.f ||= {};
+    const sym = `$${esc(c.symbol || '?')}`;
+    const mc = m.mcap ? ` · MC ${usd(m.mcap)}` : '';
+    if (!c.soc0 && m.hasSocials && !c.f.soc) {
+      c.f.soc = 1;
+      reply(`📣 <b>${sym}</b> just added socials${m.twitter ? ` (<a href="${esc(m.twitter)}">X</a>)` : ''} · ${fmtX(x)} since the call${mc}`, c.msgId);
+    }
+    if (c.curve0 && m.dex && !m.onCurve && !c.f.grad) {
+      c.f.grad = 1;
+      reply(`🎓 <b>${sym}</b> graduated off the curve · ${fmtX(x)} since the call${mc}`, c.msgId);
+    }
+    if (!c.f.heat && now - c.at < 3 * 3600_000 && x >= 1.3 && m.buys5m >= 40 && m.buys5m >= 1.5 * (m.sells5m || 0)) {
+      c.f.heat = 1;
+      reply(`🔥 <b>${sym}</b> heating up: ${m.buys5m} buys vs ${m.sells5m} sells in 5m · ${fmtX(x)} since the call${mc}`, c.msgId);
+    }
+  }
+
+  /** A tracked person sold most of a called token. Two different sellers = one "exits" reply. */
+  function exit(chain, token, name, key) {
+    const c = calls.get(`${chain}:${token}`);
+    if (!c || Date.now() - c.at > trackHours * 3600_000) return;
+    c.exits ||= [];
+    c.f ||= {};
+    if (c.exits.some((e) => e.key === key)) return;
+    c.exits.push({ key, name });
+    dirty = true;
+    if (c.exits.length >= 2 && !c.f.exit) {
+      c.f.exit = 1;
+      reply(`🚪 <b>$${esc(c.symbol || '?')}</b>: ${c.exits.map((e) => esc(e.name)).join(', ')} sold · ${fmtX(c.lastX)} since the call`, c.msgId);
+    }
+  }
+
+  /** Per first-caller: calls and 3x hits in the last `days` (who finds winners first). */
+  function scoutStats(days = 14) {
+    const since = Date.now() - days * 86400_000;
+    const m = new Map();
+    for (const c of calls.values()) {
+      if (c.at < since || !c.whoKey) continue;
+      const s = m.get(c.whoKey) || { name: c.who, n: 0, hit3: 0, best: 0 };
+      s.n++;
+      if (c.peakX >= 3) s.hit3++;
+      s.best = Math.max(s.best, c.peakX);
+      m.set(c.whoKey, s);
+    }
+    return m;
+  }
+
   /** "/calls [24h|7d]": best calls by peak multiple. */
   function summary(hours = 24) {
     const since = Date.now() - hours * 3600_000;
     const list = [...calls.values()].filter((c) => c.at >= since).sort((a, b) => b.peakX - a.peakX);
     if (!list.length) return `No calls in the last ${hours}h yet.`;
     const hits = list.filter((c) => c.peakX >= 2).length;
-    const lines = [`<b>📊 Calls, last ${hours >= 48 ? `${Math.round(hours / 24)}d` : `${hours}h`}</b>`, `${list.length} calls · ${hits} hit 2x (${Math.round((hits / list.length) * 100)}%)`, ''];
+    const lines = [`<b>📊 Calls, last ${hours >= 48 ? `${Math.round(hours / 24)}d` : `${hours}h`}</b>`, `${list.length} calls · ${hits} hit 2x (${Math.round((hits / list.length) * 100)}%)`];
+    // Hit rate per alert type, so the tiers can be judged on live results.
+    const types = new Map();
+    for (const c of list) {
+      const t = c.tier === 'CURVE' ? '🎓 Curve' : c.tier === 'S' ? '🚨 S' : c.tier === 'A' ? '⚡ A' : c.tier === 'SCOUT' ? '🔭 Scout' : '🟢 Single';
+      const v = types.get(t) || [0, 0];
+      v[0]++;
+      if (c.peakX >= 2) v[1]++;
+      types.set(t, v);
+    }
+    lines.push([...types].map(([t, [n, h]]) => `${t} ${h}/${n}`).join(' · '), '');
     for (const c of list.slice(0, 15)) {
       const link = c.chain === 'solana' ? `https://dexscreener.com/solana/${c.token}` : `https://dexscreener.com/${c.chain}/${c.token}`;
       lines.push(
         `${c.peakX >= 10 ? '🌕' : c.peakX >= 2 ? '🚀' : c.lastX < 0.5 ? '💀' : '▫️'} <a href="${link}">$${esc(c.symbol || '?')}</a> peak <b>${fmtX(c.peakX)}</b>, now ${fmtX(c.lastX)}` +
-          `${c.mcap0 ? ` · from ${usd(c.mcap0)}` : ''}${c.tier ? ` · ${c.tier}-tier` : ''}${c.who ? ` · ${esc(c.who)}` : ''}`
+          `${c.mcap0 ? ` · from ${usd(c.mcap0)}` : ''}${c.tier ? ` · ${c.tier === 'CURVE' ? '🎓' : c.tier === 'SCOUT' ? '🔭' : `${c.tier}-tier`}` : ''}${c.who ? ` · ${esc(c.who)}` : ''}`
       );
     }
     return lines.join('\n');
@@ -103,6 +170,8 @@ export function createCalls({ dataDir, getPrices, reply, milestones = [2, 5, 10,
     record,
     summary,
     poll,
+    exit,
+    scoutStats,
     start() {
       timer = setInterval(() => poll().catch((e) => log(`[calls] ${e.message}`)), pollMs);
       timer.unref?.();
