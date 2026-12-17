@@ -8454,3 +8454,6 @@ alert2:
 #   Note: another session pushed wallet-tracker research to this branch (linked-wallet detection,
 #     24h winner-DNA report); no overlap with agent/ or this log.
 #   Backtests: 4 this run; 12-17 total 9.
+
+# 6H REVIEW 2026-12-17 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (203rd review in a row). No changes.
