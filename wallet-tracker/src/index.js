@@ -44,9 +44,9 @@ const SAFETY = env.SAFETY_CHECK !== '0';
 const SOLO_NO_SOCIALS = ['compact', 'mute', 'full'].includes(env.SOLO_NO_SOCIALS) ? env.SOLO_NO_SOCIALS : 'compact';
 const CURVE_TIER = env.CURVE_TIER !== '0';
 const COPYCAT_CHECK = env.COPYCAT_CHECK !== '0';
-// Scouts: people who are usually FIRST into tokens that run (SCOUT_WALLETS, kept in Railway). Their first buy of a
+// Scouts: people who are usually FIRST into tokens that run (2026-12-16/17 scans; override with SCOUT_WALLETS). Their first buy of a
 // token is marked 🔭. The list also learns from live calls: 4+ calls in 14 days with 30%+ reaching 3x.
-const SCOUT_SEED = parseNames(env.SCOUT_WALLETS || ''); // set privately in Railway
+const SCOUT_SEED = parseNames(env.SCOUT_WALLETS ?? 'siris,zinc,coyote pf,gr3g sife,kenzo pf,Tomj pf,Dipwheeler #1,maybe AB');
 const TOP_WALLETS = parseNames(env.TOP_WALLETS ?? 'Tomj pf,coyote pf,kenzo pf,CGJ PF,solofnf pf,Corey PF,The caller #1,Xet FOMO');
 const WEAK_WALLETS = parseNames(env.WEAK_WALLETS ?? 'Vee alt fomo,Moneyman PF,Venom PF,adam sol,Rookiexbt,Cortez PF,lyxe pf,Xander #1,0xsneaky fomo sol,Jacksondegen,wuzie');
 
