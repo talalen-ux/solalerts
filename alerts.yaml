@@ -8398,3 +8398,40 @@ alert2:
 
 # 6H REVIEW 2026-12-17 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (202nd review in a row). No changes.
+
+# DAILY OPS 2026-12-17 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   202nd review in a row). No Solana changes.
+#   RH scorecard (24h): 152 n=27, 2x+ 55.6%, 5x+ 2, 10x+ 0, median 2.24x, post-ATH 1 - best CUBEY
+#     0xb06e 8.3x (now 1.0x: round-tripped), SPACECHIP 0xa0e6 6.2x, AGI 4.3x, BlackRock 4.1x, RH
+#     3.8x. scalp_2 ev +0.022 / ev_lcb -0.170; ladder_3_10 ev -0.351 / ev_lcb -0.487.
+#   155 n=10, 2x+ 60%, 5x+ 1, median 2.82x; scalp_2 ev +0.077 / ev_lcb -0.230 (n too small).
+# 2) Top mooners (24h, buyers >= 100), attributed with validate_condition (no backtests):
+#   HOOKED (6; none with rtb >= 0.9, so 154 cannot see them by design): BBUCK 177x, wifmas 102x,
+#     SPACECHIP 0x11a3 58x (still 50x), Matrioshka 36x -> 4x, ROBINBANK 23x -> 0.64x, ASSTRA 20x,
+#     AI 18x, Tappaid 15x -> 1.0x. Same low sell-test class as d1216 - waits on the test trade.
+#   PLAIN (6): ISOMORPH 84x -> 0.99x and RAM 36x -> 0.97x (organic, both rugged; RAM was caught
+#     by the organic stream at $16.6k for 5.9x); CUBEY 15.5x (caught by 152 AND 155, then
+#     round-tripped to 1.0x); TIBBIR 49x, AGENTOS 15.6x, COMPUTE 20x, Pnut 0xf465 19.7x - the
+#     copy-wave class (top_maker 94-96%, launch $11-13k, socials 2, buys ~= sells), see 4).
+# 3) Watchlist (repeat names): CUBEY x3 (0xb06e caught 8.3x then rugged, 0x1dff, 0x563e), BlackRock
+#   x3 and AGI x2 (all entered by 152 at $21-61k, 2.7-4.3x), SPACECHIP x2 (hooked 58x missed,
+#   plain 0xa0e6 caught 6.2x), Pnut x2 (frozen-farm 0xf465; plain 0xa065 caught 1.5x), Achi x2
+#   (0x1a44 58x -> 1.01x; 0xb216 3.6x), WT x2 (0x31d5 caught at $89.8k 1.5x), DMR x3, BROK x2.
+#   The $40-48k entry cluster (DMR/BROK/BlackRock/AGI/CUBEY/VERIQ) keeps recurring on 152.
+# 4) EXPERIMENT (backlog #3 pulled forward, 0 backtests): is the top_maker >= 80 "copy-wave"
+#   mooner stream real? validate_condition over 72h, current state:
+#   - Class: launchpad = 'uniswap_v4' AND NOT hooked AND top_maker_pct >= 90 AND
+#     launch_mc 10k-14k AND buyers >= 100 -> 16 tokens, 15 of them ath_x >= 10 (CALYPSO, WT,
+#     ARBIHOOD, VERIQ, NANA 0x7541, TIBBIR, AGENTOS, COMPUTE, Pnut...).
+#   - Frozen test (mc >= 0.9 * ath_mc AND idle_blocks > 36000 = no trade for > 1h): 16 of 16.
+#   - Control, organic plain 10x+ (buyers >= 100, top_maker < 50): 82 tokens, only 3 frozen
+#     (3.7%: HAMX, AVENGERS, HINE). top_maker >= 80 AND 10x+: 15, the same set.
+#   - Reading: a real 10x+ token with hundreds of buyers never sits at its peak for hours with
+#     nobody selling. These charts are wash-traded up by one sender (94-96% of all buys) and then
+#     abandoned at the top, so their ath_x is a synthetic peak, not an exit. That explains why
+#     the c168 top80 slice looked strong (10x+ 15.5%) yet failed the 720h gate.
+#   - Action: LAW logged in memory facts; retire the top80 stream backlog item (no re-test on
+#     12-22); stop counting this class as 152/155 misses in mooner audits. No live filter needs
+#     a change - 152/155 already exclude it (top_maker < 50 / < 40). Nothing queued or deployed.
+#   RH backtests: 2 (5 today).
