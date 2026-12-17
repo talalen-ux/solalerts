@@ -86,3 +86,9 @@ function verify(req, rawBody, secret) {
 ```
 
 The tracker only reports trades. All buying decisions, sizing and risk limits belong in the agent. Use `clusterWallets` and `walletStats` to be selective rather than copying every buy.
+
+Two more event types carry the tracker's final judgement (used by `../autobuyer`):
+- `{"type":"alert", ...}` once a buy alert is posted: `tier` (`CURVE`, `S`, `A` or null), `scout`, `people` (distinct people in), `mcap`, `liquidity`, `priceUsd`, `onCurve`, `hasSocials`, `copycat`, `safety` (`ok`/`warn`/`danger`), `weak`, `walletName`, `at`.
+- `{"type":"exit", "token", "symbol", "sellers": [...], "xSinceCall"}` when two different tracked buyers of a called token have sold.
+
+A ready-made buyer for this feed lives in `autobuyer/` (paper mode by default); see its README.

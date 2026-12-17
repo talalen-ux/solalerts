@@ -1,0 +1,14 @@
+{
+  "name": "autobuyer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Buys the wallet tracker's best calls (paper mode by default) and manages exits.",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
