@@ -9,6 +9,7 @@ import { tokenInfo, nativeUsd, startPriceFeed, pricesFor, tokenSupply } from './
 import { createStats } from './stats.js';
 import { createWebhook } from './webhook.js';
 import { startFirstAlerts } from './firstalert.js';
+import { createLinkWatch } from './linkwatch.js';
 import { formatBuy } from './format.js';
 import { computeTier, parseNames } from './tier.js';
 import { withTimeout, log, rpcUsage } from './util.js';
@@ -71,6 +72,7 @@ const HELP = [
   '/stats: hit-rate leaderboard (buys reaching 2x in 24h)',
   '/stats &lt;wallet&gt;: one wallet in detail',
   '/first &lt;address or $SYMBOL&gt;: first alert of a token',
+  '/links: wallets our wallets funded that started trading',
 ].join('\n');
 tg.onCommand(async (cmd, arg, m) => {
   try {
@@ -82,6 +84,7 @@ tg.onCommand(async (cmd, arg, m) => {
       return tg.post(stats.mooners(Math.min(hours, 30 * 24)));
     }
     if (cmd === 'stats') return tg.post(arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.');
+    if (cmd === 'links') return tg.post(links ? links.summary() : 'Linked-wallet tracking is off (LINK_WATCH=0).');
     if (cmd === 'help' || cmd === 'start') return tg.post(HELP);
   } catch (e) {
     log(`[command] /${cmd}: ${e.message}`);
@@ -98,7 +101,8 @@ function trackCluster(buy) {
   let m = holders.get(buy.token);
   if (!m) holders.set(buy.token, (m = new Map()));
   // The same person often has a SOL and an EVM wallet with one label; count them once.
-  const key = buy.name.trim().toLowerCase();
+  // A linked wallet ("kenzo pf (linked)") is the same person too.
+  const key = buy.name.replace(/ \(linked\)$/, '').trim().toLowerCase();
   const prev = m.get(key);
   m.set(key, { name: buy.name, at: now, first: prev?.first ?? now });
   for (const [k, v] of m) if (now - v.at > CLUSTER_MS) m.delete(k);
@@ -184,6 +188,33 @@ async function onBuy(buy) {
 
 const started = [];
 
+// Linked wallets (src/linkwatch.js): a tracked Solana wallet that sends SOL/USDC/USDT to a new
+// wallet gets that wallet watched silently; its first buy confirms the link and it alerts from then on.
+const LINK_WATCH = env.LINK_WATCH !== '0';
+let sol = null;
+const links = LINK_WATCH
+  ? createLinkWatch({
+      dataDir: resolve(root, env.DATA_DIR || 'data'),
+      post: (t) => tg.post(t),
+      addWallet: (a, name) => sol?.addWallet(a, name),
+      removeWallet: (a) => sol?.removeWallet(a),
+      isTracked: (a) => wallets.solana.has(a) || wallets.evm.has(a.toLowerCase()),
+      watchDays: Number(env.LINK_WATCH_DAYS || 7),
+      maxWatch: Number(env.LINK_MAX_WATCH || 150),
+    })
+  : null;
+
+// Trades from candidate (unconfirmed) linked wallets never alert: a buy confirms the link.
+async function onSolanaTrade(trade) {
+  if (links?.status(trade.wallet) === 'watching') {
+    if (trade.side !== 'buy') return;
+    const info = await withTimeout(tokenInfo(trade.chain, trade.token, { solanaHttpUrl }), ENRICH_MS);
+    links.onTrade(trade, { symbol: info?.symbol });
+    return;
+  }
+  return onBuy(trade);
+}
+
 if (wallets.solana.size && solanaHttpUrl) {
   const mode = env.SOLANA_STREAM === 'helius' ? 'helius' : 'logs';
   const wsUrl =
@@ -191,8 +222,23 @@ if (wallets.solana.size && solanaHttpUrl) {
     (mode === 'helius'
       ? `wss://atlas-mainnet.helius-rpc.com/?api-key=${env.HELIUS_API_KEY}`
       : `wss://mainnet.helius-rpc.com/?api-key=${env.HELIUS_API_KEY}`);
-  startSolana({ wallets: wallets.solana, wsUrl, httpUrl: solanaHttpUrl, mode, onBuy });
+  sol = startSolana({
+    wallets: wallets.solana,
+    wsUrl,
+    httpUrl: solanaHttpUrl,
+    mode,
+    onBuy: onSolanaTrade,
+    onLink: links ? (l) => links.onLink(l) : null,
+    // Only original and confirmed wallets spawn candidates (not unconfirmed candidates).
+    isLinkSource: (a) => links?.status(a) !== 'watching',
+    linkMinSol: Number(env.LINK_MIN_SOL || 0.5),
+    linkMinUsd: Number(env.LINK_MIN_USD || 25),
+  });
   started.push(`Solana (${wallets.solana.size})`);
+  if (links) {
+    links.start();
+    started.push(`Linked-wallet watch (${links.size})`);
+  }
 } else if (wallets.solana.size) {
   log('[solana] skipped: set HELIUS_API_KEY or SOLANA_RPC_URL + SOLANA_WS_URL');
 }

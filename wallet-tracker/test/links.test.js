@@ -1,0 +1,181 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { plainTransfers, isPlainTransferLogs } from '../src/links.js';
+import { isPlainTransferLogs as fromSolana } from '../src/solana.js';
+import { createLinkWatch } from '../src/linkwatch.js';
+
+const A = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; // tracked
+const B = 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'; // new wallet
+const SYS = '11111111111111111111111111111111';
+const TOKEN = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+const CB = 'ComputeBudget111111111111111111111111111111';
+const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+
+const tx = (keys, instructions, meta = {}) => ({
+  blockTime: 1_700_000_000,
+  meta: { err: null, fee: 5000, preBalances: [], postBalances: [], preTokenBalances: [], postTokenBalances: [], ...meta },
+  transaction: { message: { accountKeys: keys.map((pubkey) => ({ pubkey })), instructions } },
+});
+
+test('plainTransfers: pure SOL transfer out', () => {
+  const t = tx([A, B, SYS, CB], [
+    { programId: CB, parsed: undefined, data: 'x' },
+    { programId: SYS, parsed: { type: 'transfer', info: { source: A, destination: B, lamports: 12e9 } } },
+  ]);
+  assert.deepEqual(plainTransfers(t, A), [{ dir: 'out', counterparty: B, amount: 12, symbol: 'SOL' }]);
+  assert.deepEqual(plainTransfers(t, B), [{ dir: 'in', counterparty: A, amount: 12, symbol: 'SOL' }]);
+});
+
+test('plainTransfers: USDC transferChecked out', () => {
+  const srcAta = 'SrcAta1111111111111111111111111111111111111';
+  const dstAta = 'DstAta1111111111111111111111111111111111111';
+  const bal = (accountIndex, owner, amt) => ({ accountIndex, owner, mint: USDC, uiTokenAmount: { uiAmountString: String(amt) } });
+  const t = tx(
+    [A, srcAta, dstAta, USDC, TOKEN],
+    [
+      {
+        programId: TOKEN,
+        parsed: {
+          type: 'transferChecked',
+          info: { source: srcAta, destination: dstAta, mint: USDC, authority: A, tokenAmount: { uiAmountString: '250' } },
+        },
+      },
+    ],
+    { preTokenBalances: [bal(1, A, 1000), bal(2, B, 0)], postTokenBalances: [bal(1, A, 750), bal(2, B, 250)] }
+  );
+  assert.deepEqual(plainTransfers(t, A), [{ dir: 'out', counterparty: B, amount: 250, symbol: 'USDC' }]);
+});
+
+test('plainTransfers: swap-like tx with an unknown program gives []', () => {
+  const DEX = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4';
+  const t = tx([A, B, SYS, DEX], [
+    { programId: SYS, parsed: { type: 'transfer', info: { source: A, destination: B, lamports: 1e9 } } }, // bot fee
+    { programId: DEX, data: 'swap' },
+  ]);
+  assert.deepEqual(plainTransfers(t, A), []);
+  assert.deepEqual(plainTransfers({ ...t, meta: { ...t.meta, err: { x: 1 } } }, A), []);
+});
+
+test('isPlainTransferLogs pre-filter', () => {
+  assert.equal(fromSolana, isPlainTransferLogs);
+  const sol = [`Program ${CB} invoke [1]`, `Program ${CB} success`, `Program ${SYS} invoke [1]`, `Program ${SYS} success`];
+  assert.equal(isPlainTransferLogs(sol), true);
+  const usdc = [
+    'Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]',
+    `Program ${TOKEN} invoke [2]`,
+    `Program ${SYS} invoke [2]`,
+    `Program ${TOKEN} invoke [1]`,
+    'Program log: Instruction: TransferChecked',
+    `Program ${TOKEN} success`,
+  ];
+  assert.equal(isPlainTransferLogs(usdc), true);
+  // Swap: an unknown program at the top level, or CPI'd into from an allowed one.
+  assert.equal(isPlainTransferLogs([...sol, 'Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 invoke [1]']), false);
+  assert.equal(isPlainTransferLogs([`Program ${SYS} invoke [1]`, 'Program pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA invoke [2]']), false);
+  // Compute budget / memo only: nothing moved.
+  assert.equal(isPlainTransferLogs([`Program ${CB} invoke [1]`]), false);
+  assert.equal(isPlainTransferLogs([]), false);
+  assert.equal(isPlainTransferLogs(undefined), false);
+});
+
+function harness(opts = {}) {
+  const dir = opts.dir || mkdtempSync(join(tmpdir(), 'links-'));
+  const posts = [];
+  const live = new Map();
+  const removed = [];
+  let t = opts.start ?? Date.UTC(2026, 11, 17, 12);
+  const lw = createLinkWatch({
+    dataDir: dir,
+    post: (m) => posts.push(m),
+    addWallet: (a, n) => live.set(a, n),
+    removeWallet: (a) => (live.delete(a), removed.push(a)),
+    isTracked: (a) => a === A,
+    now: () => t,
+    ...opts.extra,
+  });
+  return { dir, lw, posts, live, removed, advance: (ms) => (t += ms), get now() { return t; } };
+}
+
+test('linkwatch: watching -> confirmed on first buy, persisted, rate-limited per parent', () => {
+  const h = harness();
+  const link = (to, amount = 12) => h.lw.onLink({ from: A, name: 'kenzo <pf>', to, amount, symbol: 'SOL', sig: 's' + to, at: h.now - 3 * 3600_000 });
+
+  assert.equal(link(B), true);
+  assert.equal(h.lw.status(B), 'watching');
+  assert.equal(h.live.get(B), 'kenzo <pf> (linked?)');
+  assert.equal(link(B), false, 'same candidate twice');
+  assert.equal(h.lw.onLink({ from: A, name: 'x', to: A, amount: 5, symbol: 'SOL', sig: 'z' }), false, 'already tracked');
+
+  // Sells while watching are swallowed silently.
+  assert.equal(h.lw.onTrade({ wallet: B, side: 'sell', token: 'T' }), true);
+  assert.equal(h.posts.length, 0);
+  // First buy confirms.
+  assert.equal(h.lw.onTrade({ wallet: B, side: 'buy', token: 'T' }, { symbol: 'PEPE' }), true);
+  assert.equal(h.lw.status(B), 'confirmed');
+  assert.equal(h.live.get(B), 'kenzo <pf> (linked)');
+  assert.equal(h.posts.length, 1);
+  assert.match(h.posts[0], /New linked wallet/);
+  assert.match(h.posts[0], /<b>kenzo &lt;pf&gt;<\/b> sent 12\.0 SOL to <code>B+<\/code> 3h ago, and it just bought \$PEPE/);
+  assert.match(h.posts[0], /Now tracking it as "kenzo &lt;pf&gt; \(linked\)"/);
+  // Confirmed wallets are no longer consumed: they go through the normal alert path.
+  assert.equal(h.lw.onTrade({ wallet: B, side: 'buy', token: 'U' }), false);
+
+  // A second and third link from the same parent within the hour are batched.
+  const C = 'CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC';
+  const D = 'DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD';
+  link(C);
+  link(D, 2);
+  h.lw.onTrade({ wallet: C, side: 'buy', token: 'T2' }, { symbol: 'AAA' });
+  h.lw.onTrade({ wallet: D, side: 'buy', token: 'T3' }, { symbol: 'BBB' });
+  assert.equal(h.posts.length, 1, 'held back by the hourly limit');
+  h.lw.flush();
+  assert.equal(h.posts.length, 2);
+  assert.match(h.posts[1], /2 new linked wallets/);
+  assert.match(h.posts[1], /\$AAA[\s\S]*\$BBB/);
+
+  // A confirmed linked wallet funding another wallet is attributed to the original person.
+  const E = 'EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE';
+  h.lw.onLink({ from: B, name: 'kenzo <pf> (linked)', to: E, amount: 1, symbol: 'SOL', sig: 'e' });
+  assert.equal(h.lw.get(E).parentName, 'kenzo <pf>');
+  assert.equal(h.lw.get(E).parent, A);
+  // An unconfirmed candidate never spawns candidates.
+  assert.equal(h.lw.onLink({ from: E, name: 'kenzo <pf> (linked?)', to: 'F'.repeat(44), amount: 1, symbol: 'SOL', sig: 'f' }), false);
+
+  // Restart: state reloads, wallets are re-added with the right names.
+  const saved = JSON.parse(readFileSync(join(h.dir, 'links.json'), 'utf8')).links;
+  assert.equal(saved.find((l) => l.addr === B).status, 'confirmed');
+  assert.equal(saved.find((l) => l.addr === B).amountSol, 12);
+  const h2 = harness({ dir: h.dir, start: h.now });
+  h2.lw.start({ intervalMs: 0 });
+  assert.equal(h2.live.get(B), 'kenzo <pf> (linked)');
+  assert.equal(h2.live.get(E), 'kenzo <pf> (linked?)');
+  assert.match(h2.lw.summary(), /3 confirmed, 1 being watched/);
+});
+
+test('linkwatch: expiry after LINK_WATCH_DAYS and watch cap', () => {
+  const h = harness({ extra: { watchDays: 7, maxWatch: 3 } });
+  const addr = (i) => String(i).repeat(44).slice(0, 44);
+  for (let i = 1; i <= 4; i++) {
+    h.lw.onLink({ from: A, name: 'coyote', to: addr(i), amount: 1, symbol: 'SOL', sig: 's' + i, at: h.now + i });
+  }
+  // Cap 3: the oldest (1) was dropped.
+  assert.deepEqual(h.removed, [addr(1)]);
+  assert.equal(h.lw.status(addr(1)), null);
+  assert.equal(h.lw.size, 3);
+
+  // 2 buys and is confirmed; the rest expire after 7 days.
+  h.lw.onTrade({ wallet: addr(2), side: 'buy', token: 'T' }, { symbol: 'X' });
+  h.advance(6 * 86400_000);
+  h.lw.expire();
+  assert.equal(h.lw.size, 3);
+  h.advance(2 * 86400_000);
+  h.lw.expire();
+  assert.deepEqual(h.removed, [addr(1), addr(3), addr(4)]);
+  assert.equal(h.lw.status(addr(2)), 'confirmed');
+  assert.equal(h.lw.size, 1);
+  // An expired address can be picked up again if it is funded again.
+  assert.equal(h.lw.onLink({ from: A, name: 'coyote', to: addr(3), amount: 1, symbol: 'SOL', sig: 'again' }), true);
+});

@@ -1,0 +1,208 @@
+import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { log } from './util.js';
+
+const HOUR = 3600_000;
+const DAY = 24 * HOUR;
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const LINKED = / \(linked\??\)$/;
+
+function ago(ms) {
+  const m = Math.max(0, Math.round(ms / 60_000));
+  if (m < 60) return `${m}m`;
+  if (m < 48 * 60) return `${Math.round(m / 60)}h`;
+  return `${Math.round(m / 1440)}d`;
+}
+const fmtAmount = (n, sym) => (sym === 'SOL' ? `${Number(n).toFixed(n >= 100 ? 0 : 1)} SOL` : `$${Math.round(n).toLocaleString('en-US')} ${sym}`);
+
+/**
+ * Follows people who move to a new wallet. A tracked wallet that sends money straight to an
+ * untracked wallet makes that wallet a candidate ('watching'): it is watched silently. Its
+ * first buy confirms the link ('confirmed'): one Telegram message, and from then on it alerts
+ * as "<parent> (linked)". Candidates with no buy within watchDays are dropped.
+ * State: DATA_DIR/links.json.
+ */
+export function createLinkWatch({
+  dataDir,
+  post,
+  addWallet,
+  removeWallet,
+  isTracked = () => false,
+  watchDays = 7,
+  maxWatch = 150,
+  rateMs = HOUR,
+  now = () => Date.now(),
+}) {
+  const file = join(dataDir, 'links.json');
+  let links = [];
+  try {
+    if (existsSync(file)) links = JSON.parse(readFileSync(file, 'utf8')).links || [];
+  } catch (e) {
+    log(`[links] could not read ${file}: ${e.message} (starting fresh)`);
+  }
+  const byAddr = new Map(links.map((l) => [l.addr, l]));
+
+  const save = () => {
+    try {
+      mkdirSync(dataDir, { recursive: true });
+      writeFileSync(file + '.tmp', JSON.stringify({ links }, null, 1));
+      renameSync(file + '.tmp', file);
+    } catch (e) {
+      log(`[links] save failed: ${e.message}`);
+    }
+  };
+
+  const watchName = (l) => `${l.parentName} (linked?)`;
+  const linkedName = (l) => `${l.parentName} (linked)`;
+
+  const drop = (l, why) => {
+    links = links.filter((x) => x !== l);
+    byAddr.delete(l.addr);
+    removeWallet(l.addr);
+    log(`[links] stopped watching ${l.addr} (${l.parentName}): ${why}`);
+  };
+
+  function expire() {
+    const cutoff = now() - watchDays * DAY;
+    let changed = false;
+    for (const l of [...links]) {
+      if (l.status === 'watching' && l.firstFunded < cutoff) {
+        drop(l, `no buy within ${watchDays}d`);
+        changed = true;
+      }
+    }
+    if (changed) save();
+  }
+
+  function enforceCap() {
+    const watching = links.filter((l) => l.status === 'watching').sort((a, b) => a.firstFunded - b.firstFunded);
+    for (let i = 0; i < watching.length - maxWatch; i++) drop(watching[i], `watch cap ${maxWatch}`);
+  }
+
+  // ---- Telegram: at most one message per parent per rateMs; extras are batched. ----
+  const lastPost = new Map(); // parent -> time of last message
+  const queued = new Map(); // parent -> [{ link, symbol }]
+  const timers = new Map();
+
+  const line = (l, symbol) =>
+    `<b>${esc(l.parentName)}</b> sent ${fmtAmount(l.amount, l.symbol)} to <code>${l.addr}</code> ${ago(l.confirmedAt - l.firstFunded)} ago, and it just bought ${symbol ? `$${esc(symbol)}` : 'a token'}.`;
+
+  function send(parent) {
+    const items = queued.get(parent) || [];
+    queued.delete(parent);
+    timers.delete(parent);
+    if (!items.length) return;
+    lastPost.set(parent, now());
+    if (items.length === 1) {
+      const { link: l, symbol } = items[0];
+      post(
+        `🔗 <b>New linked wallet</b>\n<b>${esc(l.parentName)}</b> sent ${fmtAmount(l.amount, l.symbol)} to <code>${l.addr}</code> ${ago(l.confirmedAt - l.firstFunded)} ago, ` +
+          `and it just bought ${symbol ? `$${esc(symbol)}` : 'a token'}.\nNow tracking it as "${esc(linkedName(l))}"`
+      );
+    } else {
+      post(
+        `🔗 <b>${items.length} new linked wallets</b> of <b>${esc(items[0].link.parentName)}</b>\n` +
+          items.map(({ link, symbol }) => `• ${line(link, symbol)}`).join('\n') +
+          `\nNow tracking them as "${esc(linkedName(items[0].link))}"`
+      );
+    }
+  }
+
+  function announce(l, symbol) {
+    const parent = l.parent;
+    if (!queued.has(parent)) queued.set(parent, []);
+    queued.get(parent).push({ link: l, symbol });
+    if (timers.has(parent)) return;
+    const wait = (lastPost.get(parent) ?? -Infinity) + rateMs - now();
+    if (wait <= 0) return send(parent);
+    const t = setTimeout(() => send(parent), wait);
+    t.unref?.();
+    timers.set(parent, t);
+  }
+
+  return {
+    /** Re-add saved candidates/links to the live watch set (call once the stream is up). */
+    start({ intervalMs = HOUR } = {}) {
+      expire();
+      for (const l of links) addWallet(l.addr, l.status === 'confirmed' ? linkedName(l) : watchName(l));
+      const c = links.filter((l) => l.status === 'confirmed').length;
+      log(`[links] watching ${links.length - c} candidate wallets, ${c} confirmed links`);
+      if (intervalMs) setInterval(expire, intervalMs).unref();
+    },
+
+    /** From startSolana's onLink: a tracked wallet sent money to `to`. */
+    onLink({ from, name, to, amount, symbol, sig, at }) {
+      if (byAddr.has(to) || isTracked(to)) return false;
+      const parentLink = byAddr.get(from);
+      if (parentLink?.status === 'watching') return false; // don't chain unconfirmed candidates
+      // A confirmed linked wallet funding another: attribute to the original person.
+      const parentName = parentLink ? parentLink.parentName : String(name || from.slice(0, 6)).replace(LINKED, '');
+      const parent = parentLink ? parentLink.parent : from;
+      const l = {
+        addr: to,
+        parent,
+        parentName,
+        firstFunded: at || now(),
+        amountSol: symbol === 'SOL' ? amount : null,
+        amount,
+        symbol,
+        sig,
+        status: 'watching',
+      };
+      links.push(l);
+      byAddr.set(to, l);
+      addWallet(to, watchName(l));
+      log(`[links] ${parentName} sent ${fmtAmount(amount, symbol)} to ${to}: watching`);
+      enforceCap();
+      save();
+      return true;
+    },
+
+    status: (addr) => byAddr.get(addr)?.status ?? null,
+    get: (addr) => byAddr.get(addr) || null,
+
+    /**
+     * A trade by a wallet we track through a link. Returns true when it was consumed here
+     * (watching candidates: buys confirm the link, everything else is silent).
+     */
+    onTrade(trade, { symbol } = {}) {
+      const l = byAddr.get(trade.wallet);
+      if (!l || l.status !== 'watching') return false;
+      if (trade.side !== 'buy') return true;
+      l.status = 'confirmed';
+      l.confirmedAt = now();
+      l.token = trade.token;
+      l.tokenSymbol = symbol || null;
+      addWallet(l.addr, linkedName(l)); // rename: from now on it alerts normally
+      save();
+      log(`[links] confirmed ${l.addr} as ${linkedName(l)} (bought ${symbol || trade.token})`);
+      announce(l, symbol);
+      return true;
+    },
+
+    /** HTML for the /links command. */
+    summary() {
+      const confirmed = links.filter((l) => l.status === 'confirmed').sort((a, b) => b.confirmedAt - a.confirmedAt);
+      const watching = links.length - confirmed.length;
+      const head = `🔗 <b>Linked wallets</b>: ${confirmed.length} confirmed, ${watching} being watched`;
+      if (!confirmed.length) return `${head}\nNo confirmed links yet (a funded wallet must buy a token to confirm).`;
+      const rows = confirmed.slice(0, 30).map(
+        (l) =>
+          `• <b>${esc(l.parentName)}</b> → <a href="https://gmgn.ai/sol/address/${l.addr}">${l.addr.slice(0, 4)}…${l.addr.slice(-4)}</a> ` +
+          `(${fmtAmount(l.amount, l.symbol)}, first buy ${l.tokenSymbol ? `$${esc(l.tokenSymbol)}` : 'token'} ${ago(now() - l.confirmedAt)} ago)`
+      );
+      if (confirmed.length > 30) rows.push(`… and ${confirmed.length - 30} more`);
+      return [head, ...rows].join('\n');
+    },
+
+    expire,
+    /** Send any batched messages now (tests / shutdown). */
+    flush() {
+      for (const [p, t] of timers) clearTimeout(t);
+      for (const p of [...queued.keys()]) send(p);
+    },
+    get size() {
+      return links.length;
+    },
+  };
+}

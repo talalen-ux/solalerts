@@ -1,4 +1,7 @@
 import { RpcSocket, LruSet, limiter, rpcHttp, sleep, log } from './util.js';
+import { plainTransfers, isPlainTransferLogs } from './links.js';
+
+export { isPlainTransferLogs };
 
 const WSOL = 'So11111111111111111111111111111111111111112';
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
@@ -103,20 +106,45 @@ export function parseSolanaBuy(tx, wallet, opts) {
  * then a getTransaction per hit (retried until the RPC has it).
  * Mode "helius" (fastest, Helius Atlas/enhanced WS): a single transactionSubscribe
  * covering every wallet; the full transaction is pushed so there is no extra fetch.
+ *
+ * Wallet links: when `onLink` is given, plain SOL/USDC/USDT transfers OUT of a watched wallet
+ * (>= linkMinSol SOL or >= linkMinUsd stables) to an untracked address call
+ * onLink({ from, name, to, amount, symbol, sig, at }). In logs mode only txs whose logs pass
+ * isPlainTransferLogs are fetched for this (1 getTransaction each).
+ *
+ * Returns { addWallet(address, name), removeWallet(address), has(address), size } so wallets can
+ * be watched or dropped at runtime; the live set is what reconnects resubscribe.
  */
-export function startSolana({ wallets, wsUrl, httpUrl, mode, onBuy, concurrency = 16 }) {
+export function startSolana({ wallets, wsUrl, httpUrl, mode, onBuy, onLink, isLinkSource, linkMinSol = 0.5, linkMinUsd = 25, concurrency = 16 }) {
   const seen = new LruSet();
   const limit = limiter(concurrency);
-  const addrs = [...wallets.keys()];
+  const live = new Map(wallets); // address -> name; mutated by addWallet/removeWallet
+
+  const checkLinks = (sig, tx, w) => {
+    if (!onLink || (isLinkSource && !isLinkSource(w))) return;
+    for (const t of plainTransfers(tx, w)) {
+      if (t.dir !== 'out' || live.has(t.counterparty)) continue;
+      if (t.amount < (t.symbol === 'SOL' ? linkMinSol : linkMinUsd)) continue;
+      if (!seen.add(`link:${sig}:${t.counterparty}`)) continue;
+      const at = tx.blockTime ? tx.blockTime * 1000 : Date.now();
+      try {
+        onLink({ from: w, name: live.get(w), to: t.counterparty, amount: t.amount, symbol: t.symbol, sig, at });
+      } catch (e) {
+        log(`[solana] onLink failed: ${e.message}`);
+      }
+    }
+  };
 
   const handleTx = (sig, tx, hint) => {
-    const candidates = hint ? [hint] : addrs;
+    const candidates = hint ? [hint] : [...live.keys()];
     // With transactionSubscribe we don't know which wallet matched; check those present.
     const keys = hint ? null : new Set(tx.transaction.message.accountKeys.map(keyOf));
     for (const w of candidates) {
       if (keys && !keys.has(w)) continue;
+      if (!live.has(w)) continue; // removed while the fetch was in flight
       const buy = parseSolanaTrade(tx, w);
-      if (buy && seen.add(`${sig}:${w}`)) onBuy({ ...buy, sig, name: wallets.get(w), detectedAt: Date.now() });
+      if (buy && seen.add(`${sig}:${w}`)) onBuy({ ...buy, sig, name: live.get(w), detectedAt: Date.now() });
+      checkLinks(sig, tx, w);
     }
   };
 
@@ -136,21 +164,40 @@ export function startSolana({ wallets, wsUrl, httpUrl, mode, onBuy, concurrency 
   };
 
   if (mode === 'helius') {
+    // One transactionSubscribe covers every wallet; a change in the set re-issues it
+    // (debounced, new subscription first so nothing is missed; overlap is deduped by signature).
+    let subId = null;
+    let resubTimer = null;
+    const subscribe = async (s) => {
+      const id = await s.request('transactionSubscribe', [
+        { accountInclude: [...live.keys()], failed: false, vote: false },
+        {
+          commitment: 'processed',
+          encoding: 'jsonParsed',
+          transactionDetails: 'full',
+          maxSupportedTransactionVersion: 1,
+        },
+      ]);
+      const old = subId;
+      subId = id;
+      if (old != null) s.request('transactionUnsubscribe', [old]).catch(() => {});
+      log(`[solana/helius] watching ${live.size} wallets`);
+    };
     const sock = new RpcSocket(wsUrl, {
       name: 'solana/helius',
       onOpen: async (s) => {
-        await s.request('transactionSubscribe', [
-          { accountInclude: addrs, failed: false, vote: false },
-          {
-            commitment: 'processed',
-            encoding: 'jsonParsed',
-            transactionDetails: 'full',
-            maxSupportedTransactionVersion: 1,
-          },
-        ]);
-        log(`[solana/helius] watching ${addrs.length} wallets`);
+        subId = null;
+        await subscribe(s);
       },
     });
+    const resubscribe = () => {
+      clearTimeout(resubTimer);
+      resubTimer = setTimeout(() => {
+        if (subId == null) return; // not connected yet: onOpen will use the live set
+        subscribe(sock).catch((e) => log(`[solana/helius] resubscribe failed: ${e.message}`));
+      }, 2000);
+      resubTimer.unref?.();
+    };
     sock.on('notification', (p) => {
       const r = p?.result;
       if (!r?.transaction || !seen.add(r.signature)) return;
@@ -160,17 +207,55 @@ export function startSolana({ wallets, wsUrl, httpUrl, mode, onBuy, concurrency 
         log(`[solana] parse error ${r.signature}: ${e.message}`);
       }
     });
-    return sock;
+    return {
+      sock,
+      has: (a) => live.has(a),
+      get size() {
+        return live.size;
+      },
+      addWallet(a, name) {
+        const isNew = !live.has(a);
+        live.set(a, name);
+        if (isNew) resubscribe();
+      },
+      removeWallet(a) {
+        if (live.delete(a)) resubscribe();
+      },
+    };
   }
 
   const subToWallet = new Map();
+  const walletToSub = new Map();
+  const inflight = new Set();
+  const subscribeOne = async (s, a, ws) => {
+    if (inflight.has(a)) return;
+    inflight.add(a);
+    let id;
+    try {
+      id = await s.request('logsSubscribe', [{ mentions: [a] }, { commitment: 'confirmed' }]);
+    } finally {
+      inflight.delete(a);
+    }
+    if (s.ws !== ws) return;
+    if (!live.has(a)) {
+      // removed while the request was in flight
+      s.request('logsUnsubscribe', [id]).catch(() => {});
+      return;
+    }
+    subToWallet.set(id, a);
+    walletToSub.set(a, id);
+  };
   const sock = new RpcSocket(wsUrl, {
     name: 'solana',
     onOpen: async (s) => {
       subToWallet.clear();
+      walletToSub.clear();
+      inflight.clear();
       const ws = s.ws; // stop this loop if the socket reconnects underneath us
       // Paced (free RPC plans allow ~10 req/s); failures are retried, never fatal.
-      let todo = addrs;
+      // Each round re-reads the live set, so wallets added meanwhile are picked up.
+      const pending = () => [...live.keys()].filter((a) => !walletToSub.has(a));
+      let todo = pending();
       for (let round = 0; todo.length && round < 20; round++) {
         const failed = [];
         let lastErr;
@@ -178,9 +263,9 @@ export function startSolana({ wallets, wsUrl, httpUrl, mode, onBuy, concurrency 
           if (s.ws !== ws) return;
           await Promise.all(
             todo.slice(i, i + SUB_BATCH).map(async (a) => {
+              if (!live.has(a) || walletToSub.has(a)) return;
               try {
-                const id = await s.request('logsSubscribe', [{ mentions: [a] }, { commitment: 'confirmed' }]);
-                if (s.ws === ws) subToWallet.set(id, a);
+                await subscribeOne(s, a, ws);
               } catch (e) {
                 failed.push(a);
                 lastErr = e.message;
@@ -190,20 +275,57 @@ export function startSolana({ wallets, wsUrl, httpUrl, mode, onBuy, concurrency 
           await sleep(SUB_GAP_MS);
         }
         if (failed.length) log(`[solana] ${failed.length} subscriptions failed (${lastErr}), retrying`);
-        todo = failed;
-        if (todo.length) await sleep(2000);
+        if (failed.length) await sleep(2000);
+        todo = pending();
       }
-      if (s.ws === ws) log(`[solana] watching ${subToWallet.size}/${addrs.length} wallets`);
+      if (s.ws === ws) {
+        readyWs = ws;
+        log(`[solana] watching ${subToWallet.size}/${live.size} wallets`);
+      }
     },
   });
+  let readyWs = null; // socket whose initial subscribe loop has finished
+  const isReady = () => readyWs && readyWs === sock.ws && sock.ws.readyState === 1;
+  // Retry runtime subscriptions that failed (rare); the initial loop handles startup.
+  setInterval(() => {
+    if (!isReady()) return;
+    const ws = sock.ws;
+    for (const a of live.keys()) if (!walletToSub.has(a)) subscribeOne(sock, a, ws).catch(() => {});
+  }, 60_000).unref();
   sock.on('notification', (p, method) => {
     if (method !== 'logsNotification') return;
     const v = p.result.value;
     const wallet = subToWallet.get(p.subscription);
-    if (!wallet || v.err || !seen.add(`${v.signature}#${wallet}`)) return;
-    // Cheap pre-filter: skip txs with no token program activity at all.
-    if (!v.logs.some((l) => l.includes('Tokenkeg') || l.includes('TokenzQd'))) return;
+    if (!wallet || !live.has(wallet) || v.err || !seen.add(`${v.signature}#${wallet}`)) return;
+    // Cheap pre-filter: skip txs with no token program activity at all, unless it looks
+    // like a plain transfer (System/Token/Memo/ComputeBudget only) and link detection is on.
+    const hasToken = v.logs.some((l) => l.includes('Tokenkeg') || l.includes('TokenzQd'));
+    const linkCheck = onLink && (!isLinkSource || isLinkSource(wallet)) && isPlainTransferLogs(v.logs);
+    if (!hasToken && !linkCheck) return;
     limit(() => fetchTx(v.signature, wallet));
   });
-  return sock;
+
+  return {
+    sock,
+    has: (a) => live.has(a),
+    get size() {
+      return live.size;
+    },
+    addWallet(a, name) {
+      const isNew = !live.has(a);
+      live.set(a, name);
+      // While the initial loop runs it picks new wallets up itself; afterwards subscribe here.
+      if (!isNew || !isReady()) return;
+      const ws = sock.ws;
+      subscribeOne(sock, a, ws).catch((e) => log(`[solana] logsSubscribe ${a.slice(0, 6)} failed: ${e.message} (retried on reconnect)`));
+    },
+    removeWallet(a) {
+      if (!live.delete(a)) return;
+      const id = walletToSub.get(a);
+      walletToSub.delete(a);
+      if (id == null) return;
+      subToWallet.delete(id);
+      sock.request('logsUnsubscribe', [id]).catch(() => {});
+    },
+  };
 }
