@@ -8460,3 +8460,24 @@ alert2:
 
 # 6H REVIEW 2026-12-17 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (204th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 177 (2026-12-17 18:48 UTC): BASELINE (177 % 3 = 0), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 33, 154 0, 155 10.
+#   152 72h n=99, 2x+ 59.6%, 10x+ 2, median 2.37x, ev +0.072 / ev_lcb -0.030 -> OK. Best NANA 16.4x,
+#     C 0xde72 15.1x (new, entry $17.7k), Web4 9.5x, CUBEY 8.3x, DMR 7.1x.
+#   155 72h n=35, 2x+ 68.6%, 10x+ 2, median 2.82x, ev +0.183 / ev_lcb +0.012 -> OK (first positive
+#     72h lcb on 155 since early December). Best C 0xde72 12.1x, NANA 11.4x, C 0xd5ac 5.5x.
+#   BASELINES (168h long / 72h recent): 152 n=224, 2x+ 56.7%, 10x+ 9, ev_lcb -0.032 (was -0.070)
+#     -> FAIL 9. 155 n=85, 2x+ 58.8%, 10x+ 6, ev_lcb -0.048 (was -0.092), older half ev -0.022
+#     -> FAIL 9. 154 (c165 files) -> FAIL 37. Both plain slots are improving; "DISABLE or
+#     REPLACE" stays the user's call.
+#   FROZEN-PEAK CHECK on the live winners (validate, 168h): the 8 best 152/155 tokens (CALYPSO
+#     0x1464, TESSERA, パンチ, NANA, C, Web4, CUBEY, DMR) -> 0 frozen at >= 90% of ATH, 0 with
+#     top_maker >= 80. The slots' scores are not inflated by the d1217 synthetic-peak class.
+#   LEARN (mooners 12h, buyers >= 100): SAL0 69x, GEORGE 59x (2.2h, still 49x), BILLR 48x, JARIL
+#     39x, FFORT 34x, NOAH 30x - all hooked/named-venue pools with no rtb >= 0.9 (the low sell-test
+#     class, again 6 of the top 10); pons: CLAWD 46x (graduated), FIM 32x -> 2.5x, CUBS 26x;
+#     plain: VELOUR 35x -> 0.28x (rug). No plain miss with a lint-clean fix. The hooked class
+#     dominating the top list every day is why the user's tiny test trade is the #1 unknown.
+#   PROPOSE: candidates.py [] (cooldown, queue empty) -> no tests, no eval.
+#   Backtests: 4 this run; 12-17 total 13.
