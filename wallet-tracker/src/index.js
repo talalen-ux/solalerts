@@ -10,7 +10,10 @@ import { createStats } from './stats.js';
 import { createWebhook } from './webhook.js';
 import { startFirstAlerts } from './firstalert.js';
 import { createLinkWatch } from './linkwatch.js';
-import { formatBuy } from './format.js';
+import { formatBuy, alertButtons } from './format.js';
+import { createCalls } from './calls.js';
+import { createPeople } from './people.js';
+import { tokenSafety, safetyLine } from './safety.js';
 import { computeTier, parseNames } from './tier.js';
 import { noiseRules, muteReason } from './noise.js';
 import { withTimeout, log, rpcUsage } from './util.js';
@@ -32,8 +35,15 @@ const ENRICH_MS = Number(env.ENRICH_TIMEOUT_MS || 900);
 const ALERT_SELLS = env.ALERT_SELLS !== '0';
 // Alert tiers (see src/tier.js). Defaults come from research/report-2026-12-16*.md; override in Railway.
 const TIER_FAST_MS = Number(env.TIER_FAST_MINUTES || 10) * 60_000;
+const personKey = createPeople(env.PEOPLE);
+const toPeople = (set) => new Set([...set].map(personKey));
+const BUNDLE_MS = Number(env.BUNDLE_SECONDS ?? 20) * 1000;
+const SAFETY = env.SAFETY_CHECK !== '0';
 const TOP_WALLETS = parseNames(env.TOP_WALLETS ?? 'Tomj pf,coyote pf,kenzo pf,CGJ PF,solofnf pf,Corey PF,The caller #1,Xet FOMO');
 const WEAK_WALLETS = parseNames(env.WEAK_WALLETS ?? 'Vee alt fomo,Moneyman PF,Venom PF,adam sol,Rookiexbt,Cortez PF,lyxe pf,Xander #1,0xsneaky fomo sol,Jacksondegen,wuzie');
+
+const TOP_PEOPLE = toPeople(TOP_WALLETS);
+const WEAK_PEOPLE = toPeople(WEAK_WALLETS);
 
 const wallets = loadWallets(resolve(root, env.WALLETS_FILE || 'wallets.csv'));
 // Private wallets kept only in Railway (EXTRA_WALLETS="address=Name; address=Name"), never in the repo.
@@ -55,6 +65,16 @@ const stats = createStats({
 });
 stats.start();
 
+// Call tracker: replies "🚀 5x since the call" under the original alert (MILESTONES, CALL_TRACK_HOURS).
+const calls = createCalls({
+  dataDir: resolve(root, env.DATA_DIR || 'data'),
+  getPrices: pricesFor,
+  reply: (text, msgId) => tg.post(text, { replyTo: msgId }),
+  milestones: String(env.MILESTONES || '2,5,10,25,50,100').split(',').map(Number).filter((x) => x > 1),
+  trackHours: Number(env.CALL_TRACK_HOURS || 72),
+});
+if (env.MILESTONES !== '0') calls.start();
+
 // Optional machine feed for a trading agent (see README "Agent webhook").
 const webhook = createWebhook({ urls: env.AGENT_WEBHOOK_URL, secret: env.AGENT_WEBHOOK_SECRET });
 
@@ -75,6 +95,7 @@ const firstAlerts = DRY
 const HELP = [
   '<b>Commands</b>',
   '/top: wallets ranked by PnL (realized + open positions)',
+  '/calls [24h|7d]: our calls ranked by peak x since the alert',
   '/mooners [24h|7d]: biggest runners our wallets bought',
   '/stats: hit-rate leaderboard (buys reaching 2x in 24h)',
   '/stats &lt;wallet&gt;: one wallet in detail',
@@ -89,6 +110,11 @@ tg.onCommand(async (cmd, arg, m) => {
       const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
       const hours = w ? Number(w[1]) * (w[2]?.toLowerCase() === 'd' ? 24 : 1) : 24;
       return tg.post(stats.mooners(Math.min(hours, 30 * 24)));
+    }
+    if (cmd === 'calls') {
+      const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
+      const hours = w ? Number(w[1]) * (w[2]?.toLowerCase() === 'd' ? 24 : 1) : 24;
+      return tg.post(calls.summary(Math.min(hours, 30 * 24)));
     }
     if (cmd === 'stats') return tg.post(arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.');
     if (cmd === 'links') return tg.post(links ? links.summary() : 'Linked-wallet tracking is off (LINK_WATCH=0).');
@@ -109,11 +135,11 @@ function trackCluster(buy) {
   if (!m) holders.set(buy.token, (m = new Map()));
   // The same person often has a SOL and an EVM wallet with one label; count them once.
   // A linked wallet ("kenzo pf (linked)") is the same person too.
-  const key = buy.name.replace(/ \(linked\)$/, '').trim().toLowerCase();
+  const key = personKey(buy.name);
   const prev = m.get(key);
   m.set(key, { name: buy.name, at: now, first: prev?.first ?? now });
   for (const [k, v] of m) if (now - v.at > CLUSTER_MS) m.delete(k);
-  return { names: [...m.values()].map((v) => v.name), tier: prev ? null : computeTier(m, key, now, { fastMs: TIER_FAST_MS, top: TOP_WALLETS, weak: WEAK_WALLETS }) };
+  return { names: [...m.values()].map((v) => v.name), tier: prev ? null : computeTier(m, key, now, { fastMs: TIER_FAST_MS, bundleMs: BUNDLE_MS, top: TOP_PEOPLE, weak: WEAK_PEOPLE }) };
 }
 setInterval(() => {
   const now = Date.now();
@@ -133,7 +159,7 @@ async function onBuy(buy) {
   let buyers = [];
   let tier = null;
   let repeat = null;
-  const person = buy.name.replace(/ \(linked\)$/, '').trim().toLowerCase();
+  const person = personKey(buy.name);
   if (buy.side === 'buy') {
     // Per person + token: repeat buys within REPEAT_MUTE_HOURS are adds, not new calls.
     const k = `${person}:${buy.token}`;
@@ -174,7 +200,7 @@ async function onBuy(buy) {
 
   // Enrichment is capped so a slow API can never hold an alert back.
   const meta = { solanaHttpUrl, evmMeta: buy.meta };
-  const weak = WEAK_WALLETS.has(person);
+  const weak = WEAK_PEOPLE.has(person);
   const ctx = { side: buy.side, spentUsd, repeat, soldPct: buy.soldPct, weak, people: buyers.length, tier };
   let why = buy.side === 'sell' && !ALERT_SELLS ? 'sells-off' : muteReason(ctx, NOISE);
   const execPrice = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : null;
@@ -184,6 +210,8 @@ async function onBuy(buy) {
     muted.set(why, (muted.get(why) || 0) + 1);
     return;
   }
+  // Safety check runs alongside the market lookup (rugcheck ~0.4s; cached 15 min per token).
+  const safetyP = SAFETY && buy.side === 'buy' ? withTimeout(tokenSafety(buy.chain, buy.token), ENRICH_MS + 600) : null;
   const info = { ...((await withTimeout(tokenInfo(buy.chain, buy.token, meta), ENRICH_MS)) || {}) };
   // Brand-new pairs often have no price/mcap on DexScreener yet: derive them from this trade.
   if (!info.mcap && execPrice) {
@@ -204,7 +232,16 @@ async function onBuy(buy) {
     muted.set(why, (muted.get(why) || 0) + 1);
     return;
   }
-  tg.post(formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, top: TOP_WALLETS, weak: WEAK_WALLETS }));
+  const safety = safetyP ? safetyLine(await safetyP) : null;
+  // Not awaited: the send queue paces posts, and detection must never wait on it.
+  tg.post(
+    formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, top: TOP_PEOPLE, weak: WEAK_PEOPLE, personKey }),
+    { replyMarkup: alertButtons(buy, info) }
+  ).then((msgId) => {
+    if (buy.side === 'buy' && msgId) {
+      calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, msgId, tier: tier?.level });
+    }
+  });
   log(
     `[${buy.side}${tier ? ` ${tier.level}-tier` : ''}] ${buy.chain} ${buy.name} ${info.symbol || buy.token} ${buy.spent.amount.toFixed(3)} ${buy.spent.symbol} ` +
       `(+${Date.now() - buy.detectedAt}ms enrich)`

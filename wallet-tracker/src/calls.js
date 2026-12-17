@@ -1,0 +1,114 @@
+import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync } from 'node:fs';
+import { join } from 'node:path';
+import { log } from './util.js';
+import { usd } from './format.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+/**
+ * Call tracker: the first alert of a token is its "call". Prices are polled (one DexScreener request
+ * per 30 tokens) and when a call reaches a milestone (2x, 5x, 10x ...) the bot replies to its own
+ * alert, so the channel shows its hits in the thread. /calls lists the best calls.
+ * Persisted at DATA_DIR/calls.json.
+ */
+export function createCalls({ dataDir, getPrices, reply, milestones = [2, 5, 10, 25, 50, 100], pollMs = 120_000, trackHours = 72 }) {
+  const file = join(dataDir, 'calls.json');
+  let calls = new Map(); // `${chain}:${token}` -> call
+  try {
+    if (existsSync(file)) for (const c of JSON.parse(readFileSync(file, 'utf8'))) calls.set(`${c.chain}:${c.token}`, c);
+  } catch (e) {
+    log(`[calls] could not read ${file}: ${e.message}`);
+  }
+  let dirty = false;
+  function save() {
+    if (!dirty) return;
+    try {
+      mkdirSync(dataDir, { recursive: true });
+      writeFileSync(file + '.tmp', JSON.stringify([...calls.values()]));
+      renameSync(file + '.tmp', file);
+      dirty = false;
+    } catch (e) {
+      log(`[calls] save failed: ${e.message}`);
+    }
+  }
+
+  /** Record an alert. Only the first alert of a token (within trackHours) becomes the call. */
+  function record({ chain, token, symbol, price, mcap, who, msgId, tier }) {
+    if (!(price > 0)) return;
+    const k = `${chain}:${token}`;
+    const prev = calls.get(k);
+    if (prev && Date.now() - prev.at < trackHours * 3600_000) return;
+    calls.set(k, { chain, token, symbol, price0: price, mcap0: mcap || null, at: Date.now(), who, msgId, tier: tier || null, peakX: 1, lastX: 1, hit: 0 });
+    dirty = true;
+  }
+
+  const fmtX = (x) => (x >= 10 ? `${Math.round(x)}x` : `${x.toFixed(1)}x`);
+  const dur = (ms) => (ms < 3600_000 ? `${Math.max(1, Math.round(ms / 60_000))}m` : ms < 86400_000 ? `${(ms / 3600_000).toFixed(1)}h` : `${(ms / 86400_000).toFixed(1)}d`);
+
+  async function poll() {
+    const now = Date.now();
+    const live = [...calls.values()].filter((c) => now - c.at < trackHours * 3600_000);
+    const byChain = new Map();
+    for (const c of live) (byChain.get(c.chain) || byChain.set(c.chain, []).get(c.chain)).push(c);
+    for (const [chain, list] of byChain) {
+      let prices;
+      try {
+        prices = await getPrices(chain, list.map((c) => c.token));
+      } catch (e) {
+        log(`[calls] prices ${chain}: ${e.message}`);
+        continue;
+      }
+      for (const c of list) {
+        const p = prices.get(c.token);
+        if (!(p > 0)) continue;
+        const x = p / c.price0;
+        c.lastX = x;
+        if (x > c.peakX) c.peakX = x;
+        dirty = true;
+        const next = milestones.filter((m) => m > (c.hit || 0) && x >= m);
+        if (!next.length) continue;
+        const m = next.at(-1);
+        c.hit = m;
+        const mcNow = c.mcap0 ? c.mcap0 * x : null;
+        const text =
+          `${m >= 10 ? '🌕' : '🚀'} <b>$${esc(c.symbol || '?')} ${fmtX(x)}</b> since the call` +
+          `${c.mcap0 ? ` · MC ${usd(c.mcap0)} → ${usd(mcNow)}` : ''} · ${dur(now - c.at)}` +
+          `${c.who ? `\nCalled by ${esc(c.who)}` : ''}`;
+        reply(text, c.msgId);
+      }
+    }
+    for (const [k, c] of calls) if (now - c.at > 30 * 86400_000) calls.delete(k), (dirty = true);
+    save();
+  }
+
+  /** "/calls [24h|7d]": best calls by peak multiple. */
+  function summary(hours = 24) {
+    const since = Date.now() - hours * 3600_000;
+    const list = [...calls.values()].filter((c) => c.at >= since).sort((a, b) => b.peakX - a.peakX);
+    if (!list.length) return `No calls in the last ${hours}h yet.`;
+    const hits = list.filter((c) => c.peakX >= 2).length;
+    const lines = [`<b>📊 Calls, last ${hours >= 48 ? `${Math.round(hours / 24)}d` : `${hours}h`}</b>`, `${list.length} calls · ${hits} hit 2x (${Math.round((hits / list.length) * 100)}%)`, ''];
+    for (const c of list.slice(0, 15)) {
+      const link = c.chain === 'solana' ? `https://dexscreener.com/solana/${c.token}` : `https://dexscreener.com/${c.chain}/${c.token}`;
+      lines.push(
+        `${c.peakX >= 10 ? '🌕' : c.peakX >= 2 ? '🚀' : c.lastX < 0.5 ? '💀' : '▫️'} <a href="${link}">$${esc(c.symbol || '?')}</a> peak <b>${fmtX(c.peakX)}</b>, now ${fmtX(c.lastX)}` +
+          `${c.mcap0 ? ` · from ${usd(c.mcap0)}` : ''}${c.tier ? ` · ${c.tier}-tier` : ''}${c.who ? ` · ${esc(c.who)}` : ''}`
+      );
+    }
+    return lines.join('\n');
+  }
+
+  let timer = null;
+  return {
+    record,
+    summary,
+    poll,
+    start() {
+      timer = setInterval(() => poll().catch((e) => log(`[calls] ${e.message}`)), pollMs);
+      timer.unref?.();
+    },
+    get size() {
+      return calls.size;
+    },
+  };
+}
