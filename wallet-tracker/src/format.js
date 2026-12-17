@@ -22,6 +22,13 @@ function age(ms) {
   return `${Math.floor(m / 1440)}d`;
 }
 
+// Market-cap titles on buy alerts (lowest band that fits wins).
+const MC_BANDS = [
+  { max: 20_000, label: '💎 <b>SUB $20K</b>' },
+  { max: 50_000, label: '🔥 <b>SUB $50K</b>' },
+  { max: 100_000, label: '⚡ <b>SUB $100K</b>' },
+];
+
 const CHAIN_LABEL = { solana: 'SOL', ethereum: 'ETH', base: 'BASE', bsc: 'BSC' };
 const GMGN = { solana: 'sol', ethereum: 'eth', base: 'base', bsc: 'bsc' };
 const EXPLORER = {
@@ -38,51 +45,65 @@ const WALLET = {
 };
 
 /** Build the Telegram (HTML) message for one buy or sell. */
-export function formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, top = new Set(), weak = new Set() }) {
+export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, tier, top = new Set(), weak = new Set() }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
-  const name = info.name && info.name !== info.symbol ? ` (${esc(info.name)})` : '';
   const sell = buy.side === 'sell';
   const mins = (ms) => (ms < 60_000 ? `${Math.max(1, Math.round(ms / 1000))}s` : `${Math.round(ms / 60_000)}m`);
-  const head = sell
-    ? '🔴 <b>SELL</b>'
-    : tier
-      ? `${tier.level === 'S' ? '🚨' : '⚡'} <b>${tier.level}-TIER · ${tier.count} WALLETS IN</b>`
-      : buyers.length >= 2
-        ? `🔥 <b>${buyers.length} WALLETS IN</b>`
-        : '🟢 <b>BUY</b>';
   const key = (n) => n.trim().toLowerCase();
   const tag = (n) => `${esc(n)}${top.has(key(n)) ? ' ⭐' : weak.has(key(n)) ? ' ⚠️' : ''}`;
-  const quote = `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}${spentUsd ? ` (${usd(spentUsd)})` : ''}`;
-  const pct = sell && buy.soldPct != null ? ` · sold ${buy.soldPct >= 99.5 ? '100' : buy.soldPct.toFixed(0)}%` : '';
 
-  const lines = [
-    `${head} · ${CHAIN_LABEL[buy.chain]} · ${sym}${name}`,
-    `👤 <a href="${WALLET[buy.chain](buy.wallet)}">${tag(buy.name)}</a>${!sell && nth > 1 ? ` (buy #${nth})` : ''}${pct}`,
-    sell ? `💰 ${amt(buy.amount)} ${sym} → ${quote}` : `💰 ${quote} → ${amt(buy.amount)} ${sym}`,
-  ];
-  const stats = [
-    info.mcap && `MC ${info.mcapEstimated ? '~' : ''}${usd(info.mcap)}`,
-    info.liquidity && `Liq ${usd(info.liquidity)}`,
-    info.pairCreatedAt && `Age ${age(Date.now() - info.pairCreatedAt)}`,
-    info.change1h != null && `1h ${info.change1h > 0 ? '+' : ''}${info.change1h}%`,
-  ].filter(Boolean);
-  if (stats.length) lines.push(`📊 ${stats.join(' · ')}`);
-  if (tier) lines.push(`⏱ ${mins(tier.fastMs)} after ${esc(tier.firstName)} (first in)${tier.top.length ? ` · ⭐ ${tier.top.map(esc).join(', ')}` : ''}`);
-  if (!sell && buyers.length >= 2) lines.push(`👥 ${buyers.map(tag).join(', ')}`);
+  // Line 1: kind of alert, market-cap title, token.
+  const pctSold = sell && buy.soldPct != null ? (buy.soldPct >= 99.5 ? 100 : Math.round(buy.soldPct)) : null;
+  const kind = sell
+    ? `🔴 <b>SELL${pctSold != null ? ` ${pctSold}%` : ''}</b>`
+    : tier
+      ? `${tier.level === 'S' ? '🚨' : '⚡'} <b>${tier.level}-TIER · ${tier.count} IN</b>`
+      : buyers.length >= 2
+        ? `🔥 <b>${buyers.length} IN</b>`
+        : '🟢 <b>BUY</b>';
+  const band = !sell && info.mcap > 0 ? MC_BANDS.find((b) => info.mcap < b.max) : null;
+  const chain = buy.chain === 'solana' ? '' : ` · ${CHAIN_LABEL[buy.chain]}`;
+  const lines = [`${kind}${band ? ` · ${band.label}` : ''} · <b>${sym}</b>${chain}`];
+
+  // Line 2: who did what, dollars first.
+  const money = spentUsd
+    ? `${usd(spentUsd)} (${amt(buy.spent.amount)} ${esc(buy.spent.symbol)})`
+    : `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}`;
+  const who = `<a href="${WALLET[buy.chain](buy.wallet)}">${tag(buy.name)}</a>`;
+  let action = sell ? `${who} sold for ${money}` : `${who} ${nth > 1 ? 'added' : 'bought'} ${money}`;
   if (pnl) {
     const sign = pnl.pnlUsd >= 0 ? '+' : '-';
-    lines.push(`${pnl.pnlUsd >= 0 ? '📈' : '📉'} PnL ${sign}${usd(Math.abs(pnl.pnlUsd))} (${sign}${Math.abs(pnl.pnlPct).toFixed(0)}%)`);
+    action += ` · ${pnl.pnlUsd >= 0 ? '📈' : '📉'} ${sign}${usd(Math.abs(pnl.pnlUsd))} (${sign}${Math.abs(pnl.pnlPct).toFixed(0)}%)`;
   }
-  if (record) lines.push(`🎯 ${esc(buy.name)}: ${esc(record)}`);
-  lines.push(`<code>${buy.token}</code>`);
+  lines.push(action);
 
+  // Line 3: market.
+  const mkt = [
+    info.mcap && `MC ${info.mcapEstimated ? '~' : ''}${usd(info.mcap)}`,
+    info.liquidity && `Liq ${usd(info.liquidity)}`,
+    info.pairCreatedAt && `${age(Date.now() - info.pairCreatedAt)} old`,
+    info.change1h != null && `1h ${info.change1h > 0 ? '+' : ''}${info.change1h}%`,
+  ].filter(Boolean);
+  if (mkt.length) lines.push(mkt.join(' · '));
+
+  // Cluster and track record, only when there is something to say.
+  if (!sell && buyers.length >= 2) {
+    lines.push(`👥 ${buyers.map(tag).join(', ')}${tier ? ` · ⏱ ${mins(tier.fastMs)} after ${esc(tier.firstName)}` : ''}`);
+  }
+  if (record) lines.push(`🎯 ${esc(record)}`);
+
+  lines.push(`<code>${buy.token}</code>`);
+  // X: the project's account when DexScreener knows it, otherwise a live X search for the contract.
+  const x = info.twitter
+    ? `<a href="${esc(info.twitter)}">X</a>`
+    : `<a href="https://x.com/search?q=${buy.token}&amp;f=live">X 🔎</a>`;
   const links = [
     `<a href="https://dexscreener.com/${buy.chain}/${buy.token}">DS</a>`,
     `<a href="https://gmgn.ai/${GMGN[buy.chain]}/token/${buy.token}">GMGN</a>`,
     buy.chain === 'solana' && `<a href="https://axiom.trade/t/${buy.token}">Axiom</a>`,
-    info.twitter && `<a href="${esc(info.twitter)}">X</a>`,
+    x,
     `<a href="${EXPLORER[buy.chain](buy.sig)}">Tx</a>`,
   ].filter(Boolean);
-  lines.push(links.join(' | '));
+  lines.push(links.join(' · '));
   return lines.join('\n');
 }

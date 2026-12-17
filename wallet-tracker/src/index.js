@@ -12,6 +12,7 @@ import { startFirstAlerts } from './firstalert.js';
 import { createLinkWatch } from './linkwatch.js';
 import { formatBuy } from './format.js';
 import { computeTier, parseNames } from './tier.js';
+import { noiseRules, muteReason } from './noise.js';
 import { withTimeout, log, rpcUsage } from './util.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,7 +25,8 @@ if (!DRY && (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID)) {
   process.exit(1);
 }
 
-const MIN_BUY_USD = Number(env.MIN_BUY_USD || 0);
+const NOISE = noiseRules(env);
+const muted = new Map(); // reason -> count, logged hourly
 const CLUSTER_MS = Number(env.CLUSTER_WINDOW_HOURS || 6) * 3600_000;
 const ENRICH_MS = Number(env.ENRICH_TIMEOUT_MS || 900);
 const ALERT_SELLS = env.ALERT_SELLS !== '0';
@@ -121,17 +123,21 @@ const solanaHttpUrl =
 
 async function onBuy(buy) {
   const spentUsd = nativeUsd[buy.spent.symbol] ? buy.spent.amount * nativeUsd[buy.spent.symbol] : null;
-  if (MIN_BUY_USD && spentUsd != null && spentUsd < MIN_BUY_USD) return;
-  if (buy.side === 'sell' && !ALERT_SELLS) return;
 
   let nth = 0;
   let buyers = [];
   let tier = null;
+  let repeat = null;
+  const person = buy.name.replace(/ \(linked\)$/, '').trim().toLowerCase();
   if (buy.side === 'buy') {
-    const k = `${buy.wallet}:${buy.token}`;
-    nth = (buyCount.get(k) || 0) + 1;
-    buyCount.set(k, nth);
+    // Per person + token: repeat buys within REPEAT_MUTE_HOURS are adds, not new calls.
+    const k = `${person}:${buy.token}`;
+    const prev = buyCount.get(k);
+    const fresh = !prev || Date.now() - prev.at > NOISE.repeatHours * 3600_000;
+    repeat = fresh ? { n: 1, firstUsd: spentUsd, at: Date.now() } : { ...prev, n: prev.n + 1 };
+    buyCount.set(k, repeat);
     if (buyCount.size > 100_000) buyCount.delete(buyCount.keys().next().value);
+    nth = repeat.n;
     ({ names: buyers, tier } = trackCluster(buy));
   }
 
@@ -163,9 +169,18 @@ async function onBuy(buy) {
 
   // Enrichment is capped so a slow API can never hold an alert back.
   const meta = { solanaHttpUrl, evmMeta: buy.meta };
+  const weak = WEAK_WALLETS.has(person);
+  const ctx = { side: buy.side, spentUsd, repeat, soldPct: buy.soldPct, weak, people: buyers.length, tier };
+  let why = buy.side === 'sell' && !ALERT_SELLS ? 'sells-off' : muteReason(ctx, NOISE);
+  const execPrice = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : null;
+  if (why) {
+    // Muted: keep the bookkeeping (positions, hit rate) without spending API calls on enrichment.
+    if (buy.side === 'buy' && execPrice) stats.recordBuy(buy, execPrice, spentUsd);
+    muted.set(why, (muted.get(why) || 0) + 1);
+    return;
+  }
   const info = { ...((await withTimeout(tokenInfo(buy.chain, buy.token, meta), ENRICH_MS)) || {}) };
   // Brand-new pairs often have no price/mcap on DexScreener yet: derive them from this trade.
-  const execPrice = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : null;
   if (!info.mcap && execPrice) {
     const supply = await withTimeout(tokenSupply(buy.chain, buy.token, meta), 800);
     if (supply > 0) {
@@ -178,6 +193,11 @@ async function onBuy(buy) {
     // Entry = the wallet's own execution price when we know the USD paid; else the market price.
     const entry = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : info.priceUsd;
     stats.recordBuy(buy, entry, spentUsd, info.symbol);
+  }
+  why = muteReason({ ...ctx, mcap: info.mcap }, NOISE);
+  if (why) {
+    muted.set(why, (muted.get(why) || 0) + 1);
+    return;
   }
   tg.post(formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, top: TOP_WALLETS, weak: WEAK_WALLETS }));
   log(
@@ -258,6 +278,12 @@ if (!started.length) {
 log(`tracking: ${started.join(', ')}`);
 if (!DRY) await tg.check(); // logs exactly what's wrong with the token / chat / admin rights
 if (env.STARTUP_MESSAGE !== '0') tg.post(`✅ Wallet tracker online\n${started.join('\n')}`);
+
+// Hourly line: how many trades were muted and why (MIN_BUY_USD, REPEAT_MUTE_HOURS, SELL_MIN_PCT, ...).
+setInterval(() => {
+  if (muted.size) log(`[noise] muted in the last hour: ${[...muted].map(([k, n]) => `${k}=${n}`).join(', ')}`);
+  muted.clear();
+}, 3600_000).unref();
 
 // Daily usage line so RPC credit burn is visible in the logs (getTransaction ~1 credit, getAsset ~10).
 setInterval(() => {
