@@ -8372,3 +8372,6 @@ alert2:
 #     cluster; a forward test should check whether its 2x hits survive real sells.
 #   PROPOSE: candidates.py [] (cooldown, queue empty) -> no tests, no eval.
 #   Backtests: 6 this run; 12-16 total 19.
+
+# 6H REVIEW 2026-12-17 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (201st review in a row). No changes.
