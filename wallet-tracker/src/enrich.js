@@ -19,6 +19,7 @@ export function startPriceFeed(everyMs = 60_000) {
   setInterval(tick, everyMs).unref();
 }
 
+const CURVE_DEX = new Set(['pumpfun', 'meteoradbc', 'launchlab', 'moonshot', 'boopfun']);
 const cache = new Map(); // `${chain}:${token}` -> { at, info }
 const CACHE_MS = 20_000;
 
@@ -45,8 +46,14 @@ export async function tokenInfo(chain, token, { solanaHttpUrl, evmMeta } = {}) {
       dex: p.dexId,
       change1h: p.priceChange?.h1,
       twitter: p.info?.socials?.find((s) => s.type === 'twitter')?.url,
+      // Any X / Telegram / website listed. Known = DexScreener had a pair, so "no socials" is real.
+      hasSocials: !!(p.info?.socials?.length || p.info?.websites?.length),
+      known: true,
     };
   }
+  // Still on a launchpad bonding curve (not graduated to a DEX pool yet). A pump.fun mint with no
+  // DexScreener pair at all is also on the curve.
+  info.onCurve = CURVE_DEX.has(info.dex) || (chain === 'solana' && !pairs.length && /pump$|bonk$/.test(token));
   cache.set(key, { at: Date.now(), info });
   if (cache.size > 5000) cache.delete(cache.keys().next().value);
   return info;

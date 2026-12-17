@@ -32,4 +32,15 @@ export function computeTier(holders, me, now, { fastMs = 10 * 60_000, bundleMs =
   return level && { level, count, fastMs: gap, firstName: first.name, top: topIn };
 }
 
+/**
+ * Distinct people in a token, in buy order: weak wallets left out, and anyone who joined within
+ * bundleMs of the first buyer folded into them (same person's other wallet / bundle).
+ */
+export function distinctPeople(holders, { bundleMs = 0, weak = new Set() } = {}) {
+  const sorted = [...holders].filter(([k]) => !weak.has(k)).sort((a, b) => a[1].first - b[1].first);
+  if (!sorted.length) return [];
+  const t0 = sorted[0][1].first;
+  return sorted.filter(([, v], i) => i === 0 || v.first - t0 >= bundleMs);
+}
+
 export const parseNames = (s) => new Set(String(s || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean));
