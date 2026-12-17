@@ -10,11 +10,11 @@ import { createStats } from './stats.js';
 import { createWebhook } from './webhook.js';
 import { startFirstAlerts } from './firstalert.js';
 import { createLinkWatch } from './linkwatch.js';
-import { formatBuy, alertButtons } from './format.js';
+import { formatBuy, formatCompact, alertButtons } from './format.js';
 import { createCalls } from './calls.js';
 import { createPeople } from './people.js';
 import { tokenSafety, safetyLine } from './safety.js';
-import { computeTier, parseNames } from './tier.js';
+import { computeTier, parseNames, distinctPeople } from './tier.js';
 import { noiseRules, muteReason } from './noise.js';
 import { withTimeout, log, rpcUsage } from './util.js';
 
@@ -39,6 +39,10 @@ const personKey = createPeople(env.PEOPLE);
 const toPeople = (set) => new Set([...set].map(personKey));
 const BUNDLE_MS = Number(env.BUNDLE_SECONDS ?? 20) * 1000;
 const SAFETY = env.SAFETY_CHECK !== '0';
+// Solo buys of tokens with no X / Telegram / website won 7% of the time (13 of 190, 2026-12-17 pooled scans):
+// 'compact' posts them as one short line, 'mute' drops them, 'full' alerts as normal.
+const SOLO_NO_SOCIALS = ['compact', 'mute', 'full'].includes(env.SOLO_NO_SOCIALS) ? env.SOLO_NO_SOCIALS : 'compact';
+const CURVE_TIER = env.CURVE_TIER !== '0';
 const TOP_WALLETS = parseNames(env.TOP_WALLETS ?? 'Tomj pf,coyote pf,kenzo pf,CGJ PF,solofnf pf,Corey PF,The caller #1,Xet FOMO');
 const WEAK_WALLETS = parseNames(env.WEAK_WALLETS ?? 'Vee alt fomo,Moneyman PF,Venom PF,adam sol,Rookiexbt,Cortez PF,lyxe pf,Xander #1,0xsneaky fomo sol,Jacksondegen,wuzie');
 
@@ -139,7 +143,7 @@ function trackCluster(buy) {
   const prev = m.get(key);
   m.set(key, { name: buy.name, at: now, first: prev?.first ?? now });
   for (const [k, v] of m) if (now - v.at > CLUSTER_MS) m.delete(k);
-  return { names: [...m.values()].map((v) => v.name), tier: prev ? null : computeTier(m, key, now, { fastMs: TIER_FAST_MS, bundleMs: BUNDLE_MS, top: TOP_PEOPLE, weak: WEAK_PEOPLE }) };
+  return { names: [...m.values()].map((v) => v.name), holders: m, joined: !prev, tier: prev ? null : computeTier(m, key, now, { fastMs: TIER_FAST_MS, bundleMs: BUNDLE_MS, top: TOP_PEOPLE, weak: WEAK_PEOPLE }) };
 }
 setInterval(() => {
   const now = Date.now();
@@ -159,6 +163,7 @@ async function onBuy(buy) {
   let buyers = [];
   let tier = null;
   let repeat = null;
+  let cluster = null;
   const person = personKey(buy.name);
   if (buy.side === 'buy') {
     // Per person + token: repeat buys within REPEAT_MUTE_HOURS are adds, not new calls.
@@ -169,7 +174,8 @@ async function onBuy(buy) {
     buyCount.set(k, repeat);
     if (buyCount.size > 100_000) buyCount.delete(buyCount.keys().next().value);
     nth = repeat.n;
-    ({ names: buyers, tier } = trackCluster(buy));
+    cluster = trackCluster(buy);
+    ({ names: buyers, tier } = cluster);
   }
 
   // Stats before this trade is counted (a wallet's record shouldn't include the call itself).
@@ -227,9 +233,31 @@ async function onBuy(buy) {
     const entry = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : info.priceUsd;
     stats.recordBuy(buy, entry, spentUsd, info.symbol);
   }
-  why = muteReason({ ...ctx, mcap: info.mcap }, NOISE);
+  // Curve tier: a 2nd different person buying while the token is still on the launch curve
+  // (2026-12-17 pooled scans: 12 winners vs 1 flop, the strongest pattern found).
+  if (CURVE_TIER && cluster?.joined && info.onCurve && !WEAK_PEOPLE.has(person)) {
+    const people = distinctPeople(cluster.holders, { bundleMs: BUNDLE_MS, weak: WEAK_PEOPLE });
+    if (people.length >= 2 && people.some(([k]) => k === person) && people[0][0] !== person) {
+      const [, first] = people[0];
+      tier = {
+        level: 'S',
+        curve: true,
+        count: people.length,
+        fastMs: cluster.holders.get(person).first - first.first,
+        firstName: first.name,
+        top: people.filter(([k]) => TOP_PEOPLE.has(k)).map(([, v]) => v.name),
+      };
+    }
+  }
+  why = muteReason({ ...ctx, tier, mcap: info.mcap }, NOISE);
   if (why) {
     muted.set(why, (muted.get(why) || 0) + 1);
+    return;
+  }
+  // Solo buy, token with no socials at all: the weakest pattern. Short line or muted (SOLO_NO_SOCIALS).
+  if (buy.side === 'buy' && !tier && buyers.length < 2 && info.known && !info.hasSocials && SOLO_NO_SOCIALS !== 'full') {
+    muted.set('solo-no-socials', (muted.get('solo-no-socials') || 0) + 1);
+    if (SOLO_NO_SOCIALS === 'compact') tg.post(formatCompact(buy, info, { spentUsd, nth }));
     return;
   }
   const safety = safetyP ? safetyLine(await safetyP) : null;

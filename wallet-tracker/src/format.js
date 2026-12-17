@@ -56,14 +56,17 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
   const pctSold = sell && buy.soldPct != null ? (buy.soldPct >= 99.5 ? 100 : Math.round(buy.soldPct)) : null;
   const kind = sell
     ? `🔴 <b>SELL${pctSold != null ? ` ${pctSold}%` : ''}</b>`
-    : tier
+    : tier?.curve
+      ? `🎓 <b>CURVE · ${tier.count} IN</b>`
+      : tier
       ? `${tier.level === 'S' ? '🚨' : '⚡'} <b>${tier.level}-TIER · ${tier.count} IN</b>`
       : buyers.length >= 2
         ? `🔥 <b>${buyers.length} IN</b>`
         : '🟢 <b>BUY</b>';
   const band = !sell && info.mcap > 0 ? MC_BANDS.find((b) => info.mcap < b.max) : null;
   const chain = buy.chain === 'solana' ? '' : ` · ${CHAIN_LABEL[buy.chain]}`;
-  const lines = [`${kind}${band ? ` · ${band.label}` : ''} · <b>${sym}</b>${chain}`];
+  const x = !sell && info.twitter ? ' · 📣 X' : '';
+  const lines = [`${kind}${band ? ` · ${band.label}` : ''} · <b>${sym}</b>${chain}${x}`];
 
   // Line 2: who did what, dollars first.
   const money = spentUsd
@@ -111,4 +114,12 @@ export function alertButtons(buy, info = {}) {
     buy.sig && { text: '🧾 Tx', url: EXPLORER[buy.chain](buy.sig) },
   ].filter(Boolean);
   return { inline_keyboard: [row1, row2] };
+}
+
+/** One quiet line for low-signal buys (solo buy, token with no socials): no buttons, CA copyable. */
+export function formatCompact(buy, info, { spentUsd, nth }) {
+  const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
+  const money = spentUsd ? usd(spentUsd) : `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}`;
+  const mc = info.mcap ? ` · MC ${info.mcapEstimated ? '~' : ''}${usd(info.mcap)}` : '';
+  return `▫️ ${esc(buy.name)} ${nth > 1 ? 'added' : 'bought'} ${money} of <b>${sym}</b>${mc} · no socials\n<code>${buy.token}</code>`;
 }
