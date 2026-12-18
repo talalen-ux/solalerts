@@ -8580,3 +8580,23 @@ alert2:
 
 # 6H REVIEW 2026-12-18 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (208th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 180 (2026-12-18 18:48 UTC): BASELINE (180 % 3 = 0), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 21, 154 0, 155 5.
+#   152 72h n=86, 2x+ 55.8%, 10x+ 2, median 2.28x, scalp_2 ev +0.025 / ev_lcb -0.084 -> OK (alarm 0).
+#     Best BALL 0x5933 15.9x (then round-tripped to 1.03x), C 0xde72 15.1x, CUBEY 8.3x.
+#   155 72h n=29, 2x+ 72.4%, median 2.87x, scalp_2 ev +0.231 / ev_lcb +0.044 -> OK (alarm 0;
+#     2nd positive 72h lcb in a row). Best C 12.1x, BALL 6.8x, AVENGERS 6.7x, GAP 0xb613 5.6x.
+#   BASELINES (168h long / 72h recent):
+#     152 n=225, 2x+ 54.2%, 10x+ 5, ev_lcb -0.062 (was -0.032) -> FAIL 10 (older half ev -0.007).
+#     155 n=71, 2x+ 57.8%, 10x+ 3, ev_lcb -0.071 (was -0.048) -> FAIL 10 (older half ev -0.076).
+#     154 (c165 files) -> FAIL 38. Ledger prints "DISABLE or REPLACE" for all three: that is the
+#     user's call (agent never disables); the recent halves are positive for 155 and the 7-day
+#     books are dragged by the 12-12..12-14 stretch, so no replacement is proposed.
+#   candidates.py: [] - nothing queued.
+#   LEARN (mooners 12h, buyers >= 100): HRGL 0x9b1e 107x (plain, organic, 1h old) - buy flow is
+#     <= 2x sell right now, the same two-sided class as LAURA/SANTABALL (rejected at c179, 24h
+#     n=195 lcb -0.342). Hooked: TOYCAT 97x, VCAT 87x, GAP 0x4e55 61x, TVAULT 56x. ROBOCLAW
+#     launched at $23k, spiked to $1.0M (43x), now 0.06x - the logged "high-launch wash spike,
+#     then drain" pattern. CHADMAS 38x -> 1.36x and BALL 35x -> 1.03x round-tripped.
+#   RH backtests: 4 this run; 12-18 total 20.
