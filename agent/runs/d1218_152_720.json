@@ -1,0 +1,38 @@
+{
+ "window_hours": 720,
+ "matched": 1431,
+ "scored": 1431,
+ "reached": [
+  {
+   "at_least_x": 100,
+   "tokens": 1
+  },
+  {
+   "at_least_x": 50,
+   "tokens": 2
+  },
+  {
+   "at_least_x": 20,
+   "tokens": 37
+  },
+  {
+   "at_least_x": 10,
+   "tokens": 180
+  },
+  {
+   "at_least_x": 5,
+   "tokens": 391
+  },
+  {
+   "at_least_x": 3,
+   "tokens": 600
+  },
+  {
+   "at_least_x": 2,
+   "tokens": 820
+  }
+ ],
+ "post_ath": {
+  "tokens": 43
+ }
+}
