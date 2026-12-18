@@ -1,4 +1,9 @@
-import { fetchJson, log } from './util.js';
+import { fetchJson, log, withTimeout } from './util.js';
+import { holderStats, devPeak, dumpRisk } from './devcheck.js';
+
+const env = process.env;
+const DEV_CHECK = env.DEV_CHECK !== '0';
+const FREE_RPC = env.FREE_RPC_URL || 'https://solana-rpc.publicnode.com';
 
 /**
  * Free token-safety second opinion, cached per token. Never a guarantee.
@@ -28,15 +33,28 @@ export async function tokenSafety(chain, token) {
 }
 
 async function rugcheck(mint) {
-  const j = await fetchJson(`https://api.rugcheck.xyz/v1/tokens/${mint}/report/summary`, { timeout: 2500 });
+  // Full report (~9 KB, ~0.5 s): risks plus creator and top holders for the pump.fun dump check.
+  const j = await fetchJson(`https://api.rugcheck.xyz/v1/tokens/${mint}/report`, { timeout: 2500 });
   if (!j || !Array.isArray(j.risks)) return null;
   const risks = j.risks.map((r) => ({ name: r.name, level: r.level, value: r.value }));
-  return {
+  // On the pump.fun curve nobody can pull liquidity, so "LP locked" means nothing there.
+  const amm = (j.markets || []).find((m) => m.marketType !== 'pump_fun');
+  const lp = amm?.lp?.lpLockedPct;
+  const out = {
     level: worst(risks.map((r) => r.level)),
     score: j.score_normalised ?? null,
     risks,
-    lpLockedPct: typeof j.lpLockedPct === 'number' ? j.lpLockedPct : null,
+    lpLockedPct: typeof lp === 'number' ? lp : null,
   };
+  if (DEV_CHECK) {
+    const h = holderStats(j);
+    // The dev history lookup gets 0.9 s; if slower, it still lands in the cache for the next alert.
+    const devP = h?.creator ? devPeak(FREE_RPC, { mint, creator: h.creator, tokenProgram: j.tokenProgram }) : Promise.resolve(null);
+    const peak = await withTimeout(devP, 900);
+    out.dump = dumpRisk(h, peak);
+    if (!peak && h?.creator) devP.then((p) => { if (p) out.dump = dumpRisk(h, p); });
+  }
+  return out;
 }
 
 async function honeypot(chain, address) {
@@ -53,9 +71,14 @@ async function honeypot(chain, address) {
 
 const worst = (levels) => (levels.includes('danger') ? 'danger' : levels.includes('warn') ? 'warn' : 'ok');
 
-/** One alert line, e.g. "🛡 Safe · LP locked 100%" or "⛔ LP unlocked, Low liquidity". */
+/** Alert lines, e.g. "🛡 No flags" plus "⚠️ Dev sold 80% of his 4% · Top 10 hold 31%". */
 export function safetyLine(s) {
   if (!s) return null;
+  const main = riskLine(s);
+  return s.dump ? [main, s.dump.line].filter(Boolean).join('\n') : main;
+}
+
+function riskLine(s) {
   const lp = s.lpLockedPct != null ? `LP locked ${Math.round(s.lpLockedPct)}%` : null;
   const tax = s.buyTax != null ? `Tax ${Math.round(s.buyTax)}/${Math.round(s.sellTax ?? 0)}%` : null;
   if (s.level === 'ok') return `🛡 No flags${lp ? ` · ${lp}` : ''}${tax ? ` · ${tax}` : ''}`;

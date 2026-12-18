@@ -160,6 +160,7 @@ function featuresText() {
     '<b>On every alert</b>',
     '✅ Market cap, liquidity, wallet hit rate and PnL',
     `${on(SAFETY)} 🛡 Safety check (rugcheck / honeypot)`,
+    `${on(SAFETY && process.env.DEV_CHECK !== '0')} 👤 Dump check: dev sold %, top 10 and insider holdings`,
     `${on(COPYCAT_CHECK)} ⚠️ Copycat warning when a bigger token has the same ticker`,
     '✅ Buttons: 🌅 Dawn (buy), 🦎 GMGN, 📊 Chart, 𝕏 (account or search), 📋 copy CA, 🧾 Tx',
     '',
@@ -344,7 +345,7 @@ async function onBuy(buy) {
     return;
   }
   // Safety check runs alongside the market lookup (rugcheck ~0.4s; cached 15 min per token).
-  const safetyP = SAFETY && buy.side === 'buy' ? withTimeout(tokenSafety(buy.chain, buy.token), ENRICH_MS + 600) : null;
+  const safetyP = SAFETY && buy.side === 'buy' ? withTimeout(tokenSafety(buy.chain, buy.token), ENRICH_MS + 1100) : null;
   const scout = buy.side === 'buy' && nth === 1 && buyers.length === 1 && isScout(person);
   const info = { ...((await withTimeout(tokenInfo(buy.chain, buy.token, meta), ENRICH_MS)) || {}) };
   // Brand-new pairs often have no price/mcap on DexScreener yet: derive them from this trade.
