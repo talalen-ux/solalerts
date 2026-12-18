@@ -52,10 +52,26 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
   const key = personKey;
   const tag = (n) => `${esc(n)}${top.has(key(n)) ? ' ⭐' : weak.has(key(n)) ? ' ⚠️' : ''}`;
 
-  // Line 1: kind of alert, market-cap title, token.
+  // Line 1: who did what, dollars first ("kenzo pf ⭐ bought $500 $WALTER"), so the
+  // notification preview says it all.
   const pctSold = sell && buy.soldPct != null ? (buy.soldPct >= 99.5 ? 100 : Math.round(buy.soldPct)) : null;
+  const stable = /^(USDC|USDT|USD1|USDS|DAI|PYUSD)$/i.test(buy.spent.symbol || '');
+  const native = `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}`;
+  const money = spentUsd ? usd(spentUsd) : native;
+  const paid = spentUsd && !stable ? ` (${native})` : '';
+  const who = `<a href="${WALLET[buy.chain](buy.wallet)}">${tag(buy.name)}</a>`;
+  let action = sell
+    ? `${who} sold${pctSold != null ? ` ${pctSold}% of` : ''} <b>${sym}</b> for <b>${money}</b>${paid}`
+    : `${who} ${nth > 1 ? 'added' : 'bought'} <b>${money} ${sym}</b>${paid}`;
+  if (pnl) {
+    const sign = pnl.pnlUsd >= 0 ? '+' : '-';
+    action += ` · ${pnl.pnlUsd >= 0 ? '📈' : '📉'} ${sign}${usd(Math.abs(pnl.pnlUsd))} (${sign}${Math.abs(pnl.pnlPct).toFixed(0)}%)`;
+  }
+  const lines = [action];
+
+  // Line 2: kind of alert, market-cap title, chain, X.
   const kind = sell
-    ? `🔴 <b>SELL${pctSold != null ? ` ${pctSold}%` : ''}</b>`
+    ? '🔴 <b>SELL</b>'
     : tier?.curve
       ? `🎓 <b>CURVE · ${tier.count} IN</b>`
       : tier
@@ -68,19 +84,7 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
   const band = !sell && info.mcap > 0 ? MC_BANDS.find((b) => info.mcap < b.max) : null;
   const chain = buy.chain === 'solana' ? '' : ` · ${CHAIN_LABEL[buy.chain]}`;
   const x = !sell && info.twitter ? ' · 📣 X' : '';
-  const lines = [`${kind}${band ? ` · ${band.label}` : ''} · <b>${sym}</b>${chain}${x}`];
-
-  // Line 2: who did what, dollars first.
-  const money = spentUsd
-    ? `${usd(spentUsd)} (${amt(buy.spent.amount)} ${esc(buy.spent.symbol)})`
-    : `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}`;
-  const who = `<a href="${WALLET[buy.chain](buy.wallet)}">${tag(buy.name)}</a>`;
-  let action = sell ? `${who} sold for ${money}` : `${who} ${nth > 1 ? 'added' : 'bought'} ${money}`;
-  if (pnl) {
-    const sign = pnl.pnlUsd >= 0 ? '+' : '-';
-    action += ` · ${pnl.pnlUsd >= 0 ? '📈' : '📉'} ${sign}${usd(Math.abs(pnl.pnlUsd))} (${sign}${Math.abs(pnl.pnlPct).toFixed(0)}%)`;
-  }
-  lines.push(action);
+  lines.push(`${kind}${band ? ` · ${band.label}` : ''}${chain}${x}`);
 
   // Line 3: market.
   const mkt = [
@@ -95,7 +99,9 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
 
   // Cluster and track record, only when there is something to say.
   if (!sell && buyers.length >= 2) {
-    lines.push(`👥 ${buyers.map(tag).join(', ')}${tier ? ` · ⏱ ${mins(tier.fastMs)} after ${esc(tier.firstName)}` : ''}`);
+    lines.push(`👥 ${buyers.map(tag).join(', ')}`);
+    // How long ago the first trader in bought (this alert is the latest buy).
+    if (tier && tier.firstName && personKey(tier.firstName) !== personKey(buy.name)) lines.push(`⏱ First in: ${esc(tier.firstName)}, ${mins(tier.fastMs)} before this buy`);
   }
   if (record) lines.push(`🎯 ${esc(record)}`);
 

@@ -155,7 +155,7 @@ const copyCache = new Map();
  * (Copies of a running token pump briefly and die; 2026-12-17: the copy DMR and two copy GEORGEs.)
  * Returns { symbol, mcap, address } of the original, or null.
  */
-export async function copycatOf(chain, token, symbol, { liquidity = 0, pairCreatedAt = 0 } = {}) {
+export async function copycatOf(chain, token, symbol, { liquidity = 0, pairCreatedAt = 0, mcap = 0 } = {}) {
   if (!symbol || symbol.length < 2) return null;
   const key = `${chain}:${symbol.toLowerCase()}`;
   let hit = copyCache.get(key);
@@ -168,6 +168,10 @@ export async function copycatOf(chain, token, symbol, { liquidity = 0, pairCreat
   let orig = null;
   for (const p of hit.pairs) {
     if (p.baseToken.address.toLowerCase() === token.toLowerCase()) continue;
+    // Only a token worth more than this one counts: a smaller same-ticker token is not the original
+    // being copied (2026-12-18: $WALTER at $234K was flagged over a $91K one).
+    const theirMc = p.marketCap || p.fdv || 0;
+    if (mcap && !(theirMc > mcap)) continue;
     const bigger = (p.liquidity?.usd || 0) >= Math.max(20_000, 3 * liquidity);
     const older = pairCreatedAt && p.pairCreatedAt && pairCreatedAt - p.pairCreatedAt > 86400_000 && (p.liquidity?.usd || 0) >= 10_000;
     if ((bigger || older) && (!orig || (p.liquidity?.usd || 0) > (orig.liquidity?.usd || 0))) orig = p;
