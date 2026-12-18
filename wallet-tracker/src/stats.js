@@ -19,6 +19,7 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
   let state = { buys: [], positions: {}, closed: [], lastReport: null };
   try {
     if (existsSync(file)) state = { ...state, ...JSON.parse(readFileSync(file, 'utf8')) };
+    for (const b of state.buys) if (b.peak > 1000) b.peak = 1; // glitched peaks saved before the two-sample rule
     log(`[stats] loaded ${state.buys.length} tracked buys from ${file}`);
   } catch (e) {
     log(`[stats] could not read ${file}: ${e.message} (starting fresh)`);
@@ -301,7 +302,11 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
         }
         b.last = now;
         const m = p / b.entry;
-        if (m > b.peak) b.peak = m;
+        // A peak counts only when two samples in a row reach it, so one glitched DexScreener
+        // price (e.g. $FUTA "16267x" on 2026-12-18) cannot become a wallet's peak.
+        const held = Math.min(m, b.lastM ?? 1);
+        b.lastM = m;
+        if (held > b.peak && held < 1000) b.peak = held;
         for (const [k, t] of Object.entries(CHECKPOINTS)) if (b[k] == null && age >= t) b[k] = m;
         dirty = true;
       }
