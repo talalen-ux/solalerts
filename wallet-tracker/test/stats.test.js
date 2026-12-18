@@ -25,6 +25,8 @@ test('hit rate: peaks, 24h close, first-buy-only, persistence', async () => {
     now += 10 * 60_000;
     prices = new Map([['A', 3], ['B', 0.5], ['C', 2.5]]);
     await s.sample();
+    now += 60_000;
+    await s.sample(); // a peak counts once two samples in a row reach it
     // A and C already hit 2x; B undecided until 24h.
     assert.equal(s.lineFor('kenzo pf', 2), '2/2 buys hit 2x (100%) · median peak 3.0x');
 
@@ -61,6 +63,25 @@ test('realized PnL from buy and sell, leaderboard ranking, wallet card', async (
   assert.match(s.walletCard('miss'), /Closed trades: 1\/1 in profit, realized \+\$488/);
 });
 
+test('one glitched price never becomes a peak', async () => {
+  let prices = new Map([['G', 1.2]]);
+  const s = createStats({ dataDir: mkdtempSync(join(tmpdir(), 'stats-')), getPrices: async () => prices, post: () => {} });
+  s.recordBuy({ name: 'zinc', chain: 'solana', token: 'G' }, 1);
+  const realNow = Date.now;
+  try {
+    let t = realNow();
+    for (const p of [1.2, 16267, 1.1]) {
+      prices = new Map([['G', p]]);
+      Date.now = () => t;
+      await s.sample();
+      t += 60_000;
+    }
+  } finally {
+    Date.now = realNow;
+  }
+  assert.doesNotMatch(s.mooners(24), /16267/);
+});
+
 test('/top ranks by realized + open PnL; /mooners lists runners by first entry', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'stats-'));
   const prices = new Map([['OPEN', 3]]);
@@ -79,7 +100,14 @@ test('/top ranks by realized + open PnL; /mooners lists runners by first entry',
   assert.ok(top.indexOf('Rookie') < top.indexOf('Loser'));
   assert.match(top, /Rookie<\/b> \+\$250 \(\+125%\)/);
   assert.match(top, /best 3\.0x \$OPN/);
-  await s.sample(); // OPEN priced at 3x entry
+  const realNow = Date.now;
+  try {
+    await s.sample();
+    Date.now = () => realNow() + 60_000;
+    await s.sample(); // OPEN priced at 3x entry on two samples
+  } finally {
+    Date.now = realNow;
+  }
   s.recordBuy(t('Kenzo', 'OPEN', 5), 2, 10, 'OPN'); // later buyer
   const m = s.mooners(24);
   assert.match(m, /\$OPN<\/b> peak <b>3\.0x<\/b> · first: Rookie/);

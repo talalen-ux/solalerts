@@ -15,7 +15,13 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
   const file = join(dataDir, 'calls.json');
   let calls = new Map(); // `${chain}:${token}` -> call
   try {
-    if (existsSync(file)) for (const c of JSON.parse(readFileSync(file, 'utf8'))) calls.set(`${c.chain}:${c.token}`, c);
+    if (existsSync(file)) for (const c of JSON.parse(readFileSync(file, 'utf8'))) {
+      // Peaks saved from a glitched DexScreener price before the sanity check existed (e.g. $FUTA
+      // "16267x" on 2026-12-18): no call has really done 1000x within the tracking window.
+      if (c.peakX > 1000) c.peakX = Math.max(1, Math.min(c.lastX > 1000 ? 1 : c.lastX || 1, 1000));
+      if (c.lastX > 1000) c.lastX = 1;
+      calls.set(`${c.chain}:${c.token}`, c);
+    }
   } catch (e) {
     log(`[calls] could not read ${file}: ${e.message}`);
   }
@@ -45,6 +51,22 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
     dirty = true;
   }
 
+  /**
+   * Reject prices that cannot be real: a market cap hundreds of times the pool's liquidity, or a
+   * price that disagrees with DexScreener's own market cap for the same pair.
+   */
+  function plausible(c, snap, x) {
+    if (!(x > 0) || !Number.isFinite(x)) return false;
+    if (!snap || typeof snap !== 'object') return x < 1000;
+    const mc = snap.mcap || (c.mcap0 ? c.mcap0 * x : null);
+    if (mc && snap.liquidity > 0 && mc > snap.liquidity * 200) return false;
+    if (c.mcap0 && snap.mcap) {
+      const r = snap.mcap / c.mcap0 / x;
+      if (r > 10 || r < 0.1) return false;
+    }
+    return true;
+  }
+
   const fmtX = (x) => (x >= 10 ? `${Math.round(x)}x` : `${x.toFixed(1)}x`);
   const dur = (ms) => (ms < 3600_000 ? `${Math.max(1, Math.round(ms / 60_000))}m` : ms < 86400_000 ? `${(ms / 3600_000).toFixed(1)}h` : `${(ms / 86400_000).toFixed(1)}d`);
 
@@ -66,15 +88,21 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
         const p = typeof snap === 'number' ? snap : snap?.price;
         if (!(p > 0)) continue;
         const x = p / c.price0;
+        if (!plausible(c, snap, x)) {
+          log(`[calls] ignored glitched price for ${c.symbol || c.token}: ${x.toFixed(1)}x, ${JSON.stringify(snap)}`);
+          continue;
+        }
+        const prevX = c.lastX;
         c.lastX = x;
         if (x > c.peakX) c.peakX = x;
         dirty = true;
         if (snap && typeof snap === 'object') followUps(c, snap, x, now);
-        const next = milestones.filter((m) => m > (c.hit || 0) && x >= m);
+        // A milestone must hold on two polls in a row, so one bad price can never post.
+        const next = milestones.filter((m) => m > (c.hit || 0) && x >= m && prevX >= m);
         if (!next.length) continue;
         const m = next.at(-1);
         c.hit = m;
-        const mcNow = c.mcap0 ? c.mcap0 * x : null;
+        const mcNow = (snap && typeof snap === 'object' && snap.mcap) || (c.mcap0 ? c.mcap0 * x : null);
         const text =
           `${m >= 10 ? '🌕' : '🚀'} <b>$${esc(c.symbol || '?')} ${fmtX(x)}</b> since the call` +
           `${c.mcap0 ? ` · MC ${usd(c.mcap0)} → ${usd(mcNow)}` : ''} · ${dur(now - c.at)}` +

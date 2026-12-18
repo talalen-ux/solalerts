@@ -14,14 +14,28 @@ test('replies once per milestone under the original alert', async () => {
   price = 1.5; await c.poll();
   assert.equal(sent.length, 0);
   price = 2.2; await c.poll();
+  assert.equal(sent.length, 0); // must hold on two polls in a row
   price = 2.5; await c.poll();
   assert.equal(sent.length, 1);
   assert.equal(sent[0][1], 42);
-  assert.match(sent[0][0], /MOON 2\.2x/);
-  price = 12; await c.poll(); // jumps past 5x straight to 10x: one reply, for 10x
+  assert.match(sent[0][0], /MOON 2\.5x/);
+  price = 12; await c.poll(); await c.poll(); // jumps past 5x straight to 10x: one reply, for 10x
   assert.equal(sent.length, 2);
   assert.match(sent[1][0], /🌕.*12x.*MC \$5\.5K → \$66\.0K/s);
   assert.match(c.summary(24), /peak <b>12x<\/b>/);
+});
+
+test('a glitched price (FUTA 2026-12-18) never posts or becomes the peak', async () => {
+  let snap = { price: 1, mcap: 6900, liquidity: 5500 };
+  const sent = [];
+  const c = createCalls({ dataDir: mkdtempSync(join(tmpdir(), 'calls-')), getMarket: async (_, ts) => new Map(ts.map((t) => [t, snap])), reply: (t) => sent.push(t) });
+  c.record({ chain: 'solana', token: 'F', symbol: 'FUTA', price: 1, mcap: 6900, who: 'zinc', msgId: 1 });
+  snap = { price: 16267, mcap: 6900 * 16267, liquidity: 5500 }; // $112M on $5.5K liquidity
+  await c.poll(); await c.poll();
+  snap = { price: 16267, mcap: 6900, liquidity: 5500 }; // price and market cap disagree
+  await c.poll(); await c.poll();
+  assert.equal(sent.length, 0);
+  assert.doesNotMatch(c.summary(24), /16267x/);
 });
 
 test('follow-up replies: socials added, graduated, heating up, two exits', async () => {
