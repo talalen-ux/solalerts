@@ -17,6 +17,15 @@ It needs an **always-on** host (VPS, Railway, Fly). Serverless hosts like Vercel
 
 To change wallets, edit `wallets.csv` and push. Railway redeploys on its own.
 
+## Dump check (pump.fun)
+
+On the pump.fun curve nobody can pull liquidity, so the real risk is the dev or insiders dumping.
+Solana buy alerts get a line under the safety line, for example
+`⚠️ Dev sold 77% of his 4% · Top 10 hold 30% · Insiders hold 18%`. ⚠️ means the dev sold half or more,
+the top 10 wallets (curve left out) hold 40%+, insiders hold 15%+, or a dev who hasn't sold holds 5%+.
+It uses the rugcheck full report plus the dev's token account history on a free RPC (`FREE_RPC_URL`),
+so it costs no Helius credits. `DEV_CHECK=0` turns it off.
+
 ## Sell alerts
 
 Sell alerts and the 🚪 "wallets sold" replies are off by default. Post `/sells on` in the channel to

@@ -49,6 +49,21 @@ test('plainTransfers: USDC transferChecked out', () => {
   assert.deepEqual(plainTransfers(t, A), [{ dir: 'out', counterparty: B, amount: 250, symbol: 'USDC' }]);
 });
 
+test('plainTransfers: memecoin bag moved (plain transfer) only reported with tokens: true', () => {
+  const MEME = 'Meme111111111111111111111111111111111111pump';
+  const srcAta = 'SrcAta1111111111111111111111111111111111111';
+  const dstAta = 'DstAta1111111111111111111111111111111111111';
+  const bal = (accountIndex, owner, amt) => ({ accountIndex, owner, mint: MEME, uiTokenAmount: { uiAmountString: String(amt) } });
+  const t = tx(
+    [A, srcAta, dstAta, MEME, TOKEN],
+    [{ programId: TOKEN, parsed: { type: 'transfer', info: { source: srcAta, destination: dstAta, authority: A, amount: '5000000000000' } } }],
+    { preTokenBalances: [bal(1, A, 9_000_000), bal(2, B, 0)], postTokenBalances: [bal(1, A, 4_000_000), bal(2, B, 5_000_000)] }
+  );
+  assert.deepEqual(plainTransfers(t, A), []); // the live link watcher keeps SOL/USDC/USDT only
+  assert.deepEqual(plainTransfers(t, A, { tokens: true }), [{ dir: 'out', counterparty: B, amount: 5_000_000, symbol: 'TOKEN', mint: MEME }]);
+  assert.deepEqual(plainTransfers(t, B, { tokens: true }), [{ dir: 'in', counterparty: A, amount: 5_000_000, symbol: 'TOKEN', mint: MEME }]);
+});
+
 test('plainTransfers: swap-like tx with an unknown program gives []', () => {
   const DEX = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4';
   const t = tx([A, B, SYS, DEX], [
