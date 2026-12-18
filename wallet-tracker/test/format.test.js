@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { formatBuy } from '../src/format.js';
 
 const buy = { side: 'buy', chain: 'solana', wallet: 'W', name: 'siris', token: 'T', amount: 1000, spent: { amount: 1, symbol: 'SOL' }, sig: 's' };
-const head = (mcap, b = buy) => formatBuy(b, { symbol: 'X', mcap }, { spentUsd: 50, buyers: ['siris'], nth: 1 }).split('\n')[0];
+const head = (mcap, b = buy) => formatBuy(b, { symbol: 'X', mcap }, { spentUsd: 50, buyers: ['siris'], nth: 1 }).split('\n')[1];
 
 test('market-cap titles on buys', () => {
   assert.match(head(12_000), /SUB \$20K/);
@@ -15,4 +15,19 @@ test('market-cap titles on buys', () => {
 
 test('no market-cap title on sells', () => {
   assert.doesNotMatch(head(12_000, { ...buy, side: 'sell', soldPct: 50 }), /SUB/);
+});
+
+test('first line says who bought how much of what', () => {
+  const t = formatBuy({ ...buy, name: 'kenzo pf', spent: { amount: 500.09, symbol: 'USDC' } }, { symbol: 'WALTER', mcap: 233_600 }, { spentUsd: 500, buyers: ['kenzo pf'], nth: 1 });
+  assert.match(t.split('\n')[0], /kenzo pf<\/a> bought <b>\$500 \$WALTER<\/b>$/); // no "(500.09 USDC)" repeat
+  const sol = formatBuy(buy, { symbol: 'X' }, { spentUsd: 150, buyers: ['siris'], nth: 1 }).split('\n')[0];
+  assert.match(sol, /bought <b>\$150 \$X<\/b> \(1\.00 SOL\)/);
+  const sell = formatBuy({ ...buy, side: 'sell', soldPct: 100 }, { symbol: 'X' }, { spentUsd: 900, buyers: [], nth: 1 }).split('\n')[0];
+  assert.match(sell, /siris<\/a> sold 100% of <b>\$X<\/b> for <b>\$900<\/b>/);
+});
+
+test('timer line names who was first and how long before this buy', () => {
+  const tier = { level: 'S', count: 5, fastMs: 71 * 60_000, firstName: 'zinc', top: [] };
+  const t = formatBuy({ ...buy, name: 'kenzo pf' }, { symbol: 'W' }, { spentUsd: 500, buyers: ['zinc', 'kenzo pf'], nth: 1, tier });
+  assert.match(t, /⏱ First in: zinc, 71m before this buy/);
 });

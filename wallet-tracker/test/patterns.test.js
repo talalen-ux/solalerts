@@ -7,7 +7,7 @@ const buy = { side: 'buy', chain: 'solana', wallet: 'W', name: 'alice', token: '
 
 test('curve tier header and X marker', () => {
   const tier = { level: 'S', curve: true, count: 2, fastMs: 50 * 60_000, firstName: 'bob', top: [] };
-  const head = formatBuy(buy, { symbol: 'DMR', mcap: 11_700, twitter: 'https://x.com/dmr' }, { spentUsd: 200, buyers: ['bob', 'alice'], nth: 1, tier }).split('\n')[0];
+  const head = formatBuy(buy, { symbol: 'DMR', mcap: 11_700, twitter: 'https://x.com/dmr' }, { spentUsd: 200, buyers: ['bob', 'alice'], nth: 1, tier }).split('\n')[1];
   assert.match(head, /🎓 <b>CURVE · 2 IN<\/b>/);
   assert.match(head, /SUB \$20K/);
   assert.match(head, /📣 X/);
