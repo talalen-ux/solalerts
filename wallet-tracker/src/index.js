@@ -123,6 +123,7 @@ const firstAlerts = DRY
 // first-alert feature is on; in a watched alerts chat that module answers /first itself).
 const HELP = [
   '<b>Commands</b>',
+  '/features: everything the bot does and what is on or off',
   '/top: wallets ranked by PnL (realized + open positions)',
   '/menu: tap-button menu (pin it in the channel)',
   '/calls [24h|7d]: our calls ranked by peak x since the alert, with hit rate per alert type',
@@ -138,6 +139,42 @@ const hoursArg = (arg) => {
   const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
   return Math.min(w ? Number(w[1]) * (w[2]?.toLowerCase() === 'd' ? 24 : 1) : 24, 30 * 24);
 };
+/** /features: everything the bot does, with each switch's current state. */
+function featuresText() {
+  const on = (b) => (b ? '✅' : '⛔');
+  const ms = String(env.MILESTONES || '2,5,10,25,50,100');
+  return [
+    '<b>🤖 What this bot does</b>',
+    '',
+    `<b>Tracking</b>: ${wallets.solana.size} Solana + ${wallets.evm.size} EVM smart-money wallets, live`,
+    '',
+    '<b>Alerts</b>',
+    `${on(CURVE_TIER)} 🎓 CURVE: a 2nd trader buys while the token is still on its launch curve (best signal)`,
+    '✅ 🚨 S / ⚡ A tiers and 🔥 "N IN": several different traders in the same token',
+    '✅ 🔭 SCOUT: first buy by a wallet that often finds runners first (/scouts)',
+    '✅ 🟢 BUY: single tracked buy',
+    `${SOLO_NO_SOCIALS === 'full' ? '✅' : SOLO_NO_SOCIALS === 'compact' ? '▫️' : '⛔'} Solo buys of tokens with no X or website: ${SOLO_NO_SOCIALS === 'full' ? 'full alert' : SOLO_NO_SOCIALS === 'compact' ? 'one quiet line' : 'muted'}`,
+    `${on(sellsOn())} 🔴 Sell alerts and 🚪 "wallets sold" replies (/sells on|off)`,
+    `• Muted: trades under $${NOISE.minUsd}, linked wallets of one trader buying within ${BUNDLE_MS / 1000}s count once`,
+    '',
+    '<b>On every alert</b>',
+    '✅ Market cap, liquidity, wallet hit rate and PnL',
+    `${on(SAFETY)} 🛡 Safety check (rugcheck / honeypot)`,
+    `${on(COPYCAT_CHECK)} ⚠️ Copycat warning when a bigger token has the same ticker`,
+    '✅ Buttons: 🌅 Dawn (buy), 🦎 GMGN, 📊 Chart, 𝕏 account or search, 🧾 Tx',
+    '',
+    '<b>Replies under a call</b>',
+    `${on(env.MILESTONES !== '0')} 🚀 Milestones (${ms}x since the call)`,
+    '✅ 📣 Socials added · 🎓 Graduated off the curve · 🔥 Heating up',
+    '',
+    '<b>Other</b>',
+    `${on(!!links)} 🔗 New wallets our wallets fund that start trading (/links)`,
+    `${on(webhook.enabled)} 🤖 Autobuyer feed (signed webhook)`,
+    `✅ Daily report at ${String(Number(env.REPORT_HOUR_UTC || 0)).padStart(2, '0')}:00 UTC`,
+    '',
+    'Commands: /help · Tap menu: /menu',
+  ].join('\n');
+}
 /** The text a command answers with (null = unknown command). */
 async function commandText(cmd, arg) {
   if (cmd === 'top' || cmd === 'top_performers' || cmd === 'topperformers') return stats.topPerformers();
@@ -146,6 +183,7 @@ async function commandText(cmd, arg) {
   if (cmd === 'scouts') return scoutsCard();
   if (cmd === 'stats') return arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.';
   if (cmd === 'links') return links ? links.summary() : 'Linked-wallet tracking is off (LINK_WATCH=0).';
+  if (cmd === 'features' || cmd === 'functions') return featuresText();
   if (cmd === 'help' || cmd === 'start') return HELP;
   return null;
 }
@@ -178,7 +216,8 @@ const MENU = {
     [{ text: '📊 Calls 24h', callback_data: 'calls' }, { text: '📊 Calls 7d', callback_data: 'calls 7d' }],
     [{ text: '🏆 Top wallets', callback_data: 'top' }, { text: '🔭 Scouts', callback_data: 'scouts' }],
     [{ text: '🚀 Mooners 24h', callback_data: 'mooners' }, { text: '🎯 Hit rates', callback_data: 'stats' }],
-    [{ text: '🔗 Linked wallets', callback_data: 'links' }, { text: '❓ Help', callback_data: 'help' }],
+    [{ text: '🔗 Linked wallets', callback_data: 'links' }, { text: '🤖 Features', callback_data: 'features' }],
+    [{ text: '❓ Help', callback_data: 'help' }],
   ],
 };
 async function postMenu() {
@@ -211,6 +250,7 @@ tg.setCommands([
   { command: 'links', description: 'Wallets our wallets funded' },
   { command: 'sells', description: 'Sell alerts: /sells on or /sells off' },
   { command: 'menu', description: 'Post the tap-button menu' },
+  { command: 'features', description: 'Everything the bot does, on/off' },
   { command: 'help', description: 'All commands' },
 ]);
 
