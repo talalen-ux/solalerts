@@ -8484,3 +8484,24 @@ alert2:
 
 # 6H REVIEW 2026-12-18 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (205th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 178 (2026-12-18 02:48 UTC): health (178 % 3 = 1), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 27, 154 0, 155 9.
+#   152 72h n=94, 2x+ 58.5%, 10x+ 1, median 2.39x, ev +0.059 / ev_lcb -0.046 -> OK. Best C 0xde72
+#     15.1x, Web4 9.5x, CUBEY 8.3x, DMR 7.1x, C 0xd5ac 6.7x.
+#   155 72h n=35, 2x+ 65.7%, 10x+ 1, median 2.80x, ev +0.148 / ev_lcb -0.024 -> OK.
+#   PROPOSE: candidates.py [] (cooldown, queue empty) -> no tests, no eval.
+#   ORGANIC 2x-SCALP STREAM - first fully out-of-sample read (24h ending now; the x1216 test
+#     ended 12-16 11:30, the c174 read 12-16 18:48): n=112, 2x+ 61.6%, 3x+ 17.0%, 5x+ 1 (C
+#     0xde72 6.3x from $42.3k), median 2.19x. scalp_2 ev +0.097 / ev_lcb +0.001 (default costs).
+#     Stress: exit cost 15% -> ev +0.014 / lcb -0.075; 25% -> ev -0.106. Trend of scalp_2 lcb:
+#     +0.073 (168h) -> +0.099 (72h) -> +0.087 (c174 24h) -> +0.001 (forward 24h). Reading: still
+#     positive on paper but thin and slippage-sensitive; most entries sit at $42-44k with
+#     repeated names (KATAKANA x2, katakana, George, AssCoin, Ollie). Recommendation stays:
+#     forward-test, do not swap 155 yet (155 itself is now ev +0.148 on 72h).
+#   LEARN (mooners 8h, buyers >= 100): a farm night - KATAKANA x3 (27.9x, 13.6x, 11.8x), FETISH
+#     12.7x, AssCoin 0xefb1 11.5x, Ollie 0x15b1 8.0x all peaked at $26-46k and are back BELOW
+#     launch (0.4-0.9x) within 1-8h. OLLIE 0x3c4c 10x (1,247 buyers) -> 2.4x. e/opt 9.9x (0.5h
+#     old). Lesson: copy-name tokens peaking near $40k are a pump-and-dump template; the 2x scalp
+#     exit (not a ladder) is what survives them.
+#   Backtests: 3 this run; 12-18 total 3.
