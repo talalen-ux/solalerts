@@ -31,3 +31,14 @@ test('timer line names who was first and how long before this buy', () => {
   const t = formatBuy({ ...buy, name: 'kenzo pf' }, { symbol: 'W' }, { spentUsd: 500, buyers: ['zinc', 'kenzo pf'], nth: 1, tier });
   assert.match(t, /⏱ First in: zinc, 71m before this buy/);
 });
+
+test('button row 2: plain X (account or search), copy-CA, Tx', async () => {
+  const { alertButtons } = await import('../src/format.js');
+  const [, withX] = alertButtons(buy, { twitter: 'https://x.com/proj' }).inline_keyboard;
+  assert.deepEqual(withX.map((b) => b.text), ['𝕏', '📋 CA', '🧾 Tx']);
+  assert.equal(withX[0].url, 'https://x.com/proj');
+  assert.deepEqual(withX[1].copy_text, { text: 'T' });
+  const [, noX] = alertButtons(buy, {}).inline_keyboard;
+  assert.equal(noX[0].text, '𝕏');
+  assert.match(noX[0].url, /x\.com\/search\?q=T/);
+});
