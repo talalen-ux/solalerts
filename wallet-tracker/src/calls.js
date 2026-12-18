@@ -11,7 +11,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<'
  * alert, so the channel shows its hits in the thread. /calls lists the best calls.
  * Persisted at DATA_DIR/calls.json.
  */
-export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () => {}, milestones = [2, 5, 10, 25, 50, 100], pollMs = 120_000, trackHours = 72 }) {
+export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () => {}, showExits = () => true, milestones = [2, 5, 10, 25, 50, 100], pollMs = 120_000, trackHours = 72 }) {
   const file = join(dataDir, 'calls.json');
   let calls = new Map(); // `${chain}:${token}` -> call
   try {
@@ -120,7 +120,7 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
     if (c.exits.length >= 2 && !c.f.exit) {
       c.f.exit = 1;
       notify({ type: 'exit', chain, token, symbol: c.symbol, sellers: c.exits.map((e) => e.name), xSinceCall: c.lastX });
-      reply(`🚪 <b>$${esc(c.symbol || '?')}</b>: ${c.exits.map((e) => esc(e.name)).join(', ')} sold · ${fmtX(c.lastX)} since the call`, c.msgId);
+      if (showExits()) reply(`🚪 <b>$${esc(c.symbol || '?')}</b>: ${c.exits.map((e) => esc(e.name)).join(', ')} sold · ${fmtX(c.lastX)} since the call`, c.msgId);
     }
   }
 
