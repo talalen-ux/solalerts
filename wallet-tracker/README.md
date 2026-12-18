@@ -17,6 +17,13 @@ It needs an **always-on** host (VPS, Railway, Fly). Serverless hosts like Vercel
 
 To change wallets, edit `wallets.csv` and push. Railway redeploys on its own.
 
+## Sell alerts
+
+Sell alerts and the 🚪 "wallets sold" replies are off by default. Post `/sells on` in the channel to
+turn them on, `/sells off` to turn them off, or `/sells` to see which it is. The choice is saved in
+`DATA_DIR/settings.json`, so it survives restarts. Exit events still go to the agent webhook (the
+autobuyer) either way.
+
 ## Wallet hit rate
 
 Each wallet's first buy of a token is followed for 24h, with the price checked every 3 minutes. A buy counts as a **hit** if the token reaches `HIT_MULTIPLE` (default 2x) of the wallet's entry price within those 24h.

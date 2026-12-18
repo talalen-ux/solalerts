@@ -12,6 +12,7 @@ import { startFirstAlerts } from './firstalert.js';
 import { createLinkWatch } from './linkwatch.js';
 import { formatBuy, formatCompact, alertButtons } from './format.js';
 import { createCalls } from './calls.js';
+import { createSettings } from './settings.js';
 import { createPeople } from './people.js';
 import { tokenSafety, safetyLine } from './safety.js';
 import { computeTier, parseNames, distinctPeople } from './tier.js';
@@ -32,7 +33,10 @@ const NOISE = noiseRules(env);
 const muted = new Map(); // reason -> count, logged hourly
 const CLUSTER_MS = Number(env.CLUSTER_WINDOW_HOURS || 6) * 3600_000;
 const ENRICH_MS = Number(env.ENRICH_TIMEOUT_MS || 900);
-const ALERT_SELLS = env.ALERT_SELLS !== '0';
+// Sell alerts (and the 🚪 "wallets sold" replies) are off unless ALERT_SELLS=1; /sells on|off in the
+// channel switches them and the choice is kept in DATA_DIR/settings.json.
+const settings = createSettings(resolve(root, env.DATA_DIR || 'data'), { sells: env.ALERT_SELLS === '1' });
+const sellsOn = () => settings.get('sells') === true;
 // Alert tiers (see src/tier.js). Defaults come from research/report-2026-12-16*.md; override in Railway.
 const TIER_FAST_MS = Number(env.TIER_FAST_MINUTES || 10) * 60_000;
 const personKey = createPeople(env.PEOPLE);
@@ -78,6 +82,7 @@ const calls = createCalls({
   dataDir: resolve(root, env.DATA_DIR || 'data'),
   getPrices: pricesFor,
   getMarket: marketFor,
+  showExits: () => sellsOn(),
   reply: (text, msgId) => tg.post(text, { replyTo: msgId }),
   // Agent feed: 🚪 exits (2 tracked buyers sold a called token).
   notify: (e) => webhook.enabled && webhook.send({ ...e, at: Date.now() }),
@@ -127,6 +132,7 @@ const HELP = [
   '/stats &lt;wallet&gt;: one wallet in detail',
   '/first &lt;address or $SYMBOL&gt;: first alert of a token',
   '/links: wallets our wallets funded that started trading',
+  '/sells on|off: show or hide sell alerts (admins)',
 ].join('\n');
 const hoursArg = (arg) => {
   const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
@@ -148,6 +154,13 @@ tg.onCommand(async (cmd, arg, m) => {
     const priv = m.chat.type === 'private';
     // Private chats: only admins of the alerts channel get answers (wallet names stay inside the channel).
     if (priv && !(m.from && (await tg.isAdmin(m.from.id)))) return tg.sendReply(m.chat.id, 'This bot answers admins of its alerts channel only.');
+    if (cmd === 'sells') {
+      if (m.chat.type !== 'channel' && !(m.from && (await tg.isAdmin(m.from.id)))) return;
+      const want = /^(on|1|yes)$/i.test(arg) ? true : /^(off|0|no)$/i.test(arg) ? false : null;
+      if (want !== null) settings.set('sells', want);
+      const text = `Sell alerts are <b>${sellsOn() ? 'ON' : 'OFF'}</b>. ${sellsOn() ? 'Turn off: /sells off' : 'Turn on: /sells on'}`;
+      return priv ? tg.sendReply(m.chat.id, text) : tg.post(text);
+    }
     if (cmd === 'menu') return priv ? tg.sendReply(m.chat.id, MENU_TEXT, { replyMarkup: MENU }) : postMenu();
     if (cmd === 'first' && firstAlerts && !firstAlerts.watches(m.chat)) return firstAlerts.answer(arg, m.chat.id, m.message_id);
     const text = await commandText(cmd, arg);
@@ -196,6 +209,7 @@ tg.setCommands([
   { command: 'mooners', description: 'Biggest runners our wallets bought' },
   { command: 'stats', description: 'Hit-rate leaderboard, or /stats <wallet>' },
   { command: 'links', description: 'Wallets our wallets funded' },
+  { command: 'sells', description: 'Sell alerts: /sells on or /sells off' },
   { command: 'menu', description: 'Post the tap-button menu' },
   { command: 'help', description: 'All commands' },
 ]);
@@ -281,7 +295,7 @@ async function onBuy(buy) {
   const meta = { solanaHttpUrl, evmMeta: buy.meta };
   const weak = WEAK_PEOPLE.has(person);
   const ctx = { side: buy.side, spentUsd, repeat, soldPct: buy.soldPct, weak, people: buyers.length, tier };
-  let why = buy.side === 'sell' && !ALERT_SELLS ? 'sells-off' : muteReason(ctx, NOISE);
+  let why = buy.side === 'sell' && !sellsOn() ? 'sells-off' : muteReason(ctx, NOISE);
   const execPrice = spentUsd && buy.amount > 0 ? spentUsd / buy.amount : null;
   if (why) {
     // Muted: keep the bookkeeping (positions, hit rate) without spending API calls on enrichment.
