@@ -53,6 +53,14 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
           continue;
         }
         log(`[telegram] ${j.error_code} ${j.description}`);
+        // A button Telegram rejects must not cost the alert: drop copy buttons, then all buttons.
+        if (j.error_code === 400 && body.reply_markup) {
+          const rows = body.reply_markup.inline_keyboard?.map((r) => r.filter((b) => !b.copy_text)).filter((r) => r.length);
+          const hadCopy = JSON.stringify(body.reply_markup).includes('copy_text');
+          if (hadCopy && rows?.length) body.reply_markup = { inline_keyboard: rows };
+          else delete body.reply_markup;
+          continue;
+        }
         return null;
       } catch (e) {
         log(`[telegram] ${e.message}`);

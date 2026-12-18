@@ -127,7 +127,7 @@ export function alertButtons(buy, info = {}) {
   return { inline_keyboard: [row1, row2] };
 }
 
-/** One quiet line for low-signal buys (solo buy, token with no socials): no buttons, CA copyable. */
+/** One quiet line for low-signal buys (solo buy, token with no socials); posted with the usual buttons. */
 export function formatCompact(buy, info, { spentUsd, nth, scout }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const money = spentUsd ? usd(spentUsd) : `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}`;
