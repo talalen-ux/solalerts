@@ -177,7 +177,7 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
     // Hit rate per alert type, so the tiers can be judged on live results.
     const types = new Map();
     for (const c of list) {
-      const t = c.tier === 'CURVE' ? '🎓 Curve' : c.tier === 'S' ? '🚨 S' : c.tier === 'A' ? '⚡ A' : c.tier === 'SCOUT' ? '🔭 Scout' : '🟢 Single';
+      const t = c.tier === 'CURVE' ? '🎓 Curve' : c.tier === 'S' ? '🚨 S' : c.tier === 'A' ? '⚡ A' : c.tier === 'SCOUT' ? '🔭 Scout' : c.tier === 'QUIET' ? '▫️ No socials' : '🟢 Single';
       const v = types.get(t) || [0, 0];
       v[0]++;
       if (c.peakX >= 2) v[1]++;
@@ -194,10 +194,36 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
     return lines.join('\n');
   }
 
+  /** /mooners: every call that ran at least `min` x since the call, biggest first. */
+  function mooners(hours = 168, min = 5, limit = 25) {
+    const since = Date.now() - hours * 3600_000;
+    const span = hours >= 48 ? `${Math.round(hours / 24)}d` : `${hours}h`;
+    const all = [...calls.values()].filter((c) => c.at >= since);
+    const list = all.filter((c) => c.peakX >= min).sort((a, b) => b.peakX - a.peakX);
+    if (!list.length) return `No call has run ${min}x+ in the last ${span} yet (${all.length} calls).`;
+    const ago = (ms) => (ms < 3600_000 ? `${Math.max(1, Math.round(ms / 60_000))}m` : ms < 86400_000 ? `${Math.round(ms / 3600_000)}h` : `${Math.round(ms / 86400_000)}d`);
+    const lines = [
+      `<b>🌕 Mooners: calls that ran ${min}x+, last ${span}</b>`,
+      `${list.length} of ${all.length} calls (${Math.round((list.length / all.length) * 100)}%) · peak measured from the call`,
+      '',
+    ];
+    list.slice(0, limit).forEach((c, i) => {
+      const link = `https://dexscreener.com/${c.chain}/${c.token}`;
+      lines.push(
+        `${i + 1}. ${c.peakX >= 10 ? '🌕' : '🚀'} <a href="${link}">$${esc(c.symbol || '?')}</a> <b>${fmtX(c.peakX)}</b>` +
+          `${c.mcap0 ? ` · called at ${usd(c.mcap0)}` : ''} · now ${fmtX(c.lastX)}` +
+          `${c.who ? ` · ${esc(c.who)}` : ''} · ${ago(Date.now() - c.at)} ago`
+      );
+    });
+    if (list.length > limit) lines.push(`…and ${list.length - limit} more`);
+    return lines.join('\n');
+  }
+
   let timer = null;
   return {
     record,
     summary,
+    mooners,
     poll,
     exit,
     scoutStats,

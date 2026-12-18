@@ -128,7 +128,7 @@ const HELP = [
   '/menu: tap-button menu (pin it in the channel)',
   '/calls [24h|7d]: our calls ranked by peak x since the alert, with hit rate per alert type',
   '/scouts: who is first into tokens that run',
-  '/mooners [24h|7d]: biggest runners our wallets bought',
+  '/mooners [24h|7d|30d]: every call that ran 5x+ since the call (default 7d)',
   '/stats: hit-rate leaderboard (buys reaching 2x in 24h)',
   '/stats &lt;wallet&gt;: one wallet in detail',
   '/first &lt;address or $SYMBOL&gt;: first alert of a token',
@@ -178,7 +178,7 @@ function featuresText() {
 /** The text a command answers with (null = unknown command). */
 async function commandText(cmd, arg) {
   if (cmd === 'top' || cmd === 'top_performers' || cmd === 'topperformers') return stats.topPerformers();
-  if (cmd === 'mooners') return stats.mooners(hoursArg(arg));
+  if (cmd === 'mooners' || cmd === 'moon') return calls.mooners(arg ? hoursArg(arg) : 7 * 24);
   if (cmd === 'calls') return calls.summary(hoursArg(arg));
   if (cmd === 'scouts') return scoutsCard();
   if (cmd === 'stats') return arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.';
@@ -215,7 +215,7 @@ const MENU = {
   inline_keyboard: [
     [{ text: '📊 Calls 24h', callback_data: 'calls' }, { text: '📊 Calls 7d', callback_data: 'calls 7d' }],
     [{ text: '🏆 Top wallets', callback_data: 'top' }, { text: '🔭 Scouts', callback_data: 'scouts' }],
-    [{ text: '🚀 Mooners 24h', callback_data: 'mooners' }, { text: '🎯 Hit rates', callback_data: 'stats' }],
+    [{ text: '🌕 Mooners 5x+', callback_data: 'mooners' }, { text: '🎯 Hit rates', callback_data: 'stats' }],
     [{ text: '🔗 Linked wallets', callback_data: 'links' }, { text: '🤖 Features', callback_data: 'features' }],
     [{ text: '❓ Help', callback_data: 'help' }],
   ],
@@ -245,7 +245,7 @@ tg.setCommands([
   { command: 'calls', description: 'Our calls ranked by peak x (add 7d for a week)' },
   { command: 'top', description: 'Wallets ranked by PnL' },
   { command: 'scouts', description: 'Who finds winners first' },
-  { command: 'mooners', description: 'Biggest runners our wallets bought' },
+  { command: 'mooners', description: 'Calls that ran 5x+ (add 24h or 30d)' },
   { command: 'stats', description: 'Hit-rate leaderboard, or /stats <wallet>' },
   { command: 'links', description: 'Wallets our wallets funded' },
   { command: 'sells', description: 'Sell alerts: /sells on or /sells off' },
@@ -385,7 +385,12 @@ async function onBuy(buy) {
   // Solo buy, token with no socials at all: the weakest pattern. Short line or muted (SOLO_NO_SOCIALS).
   if (buy.side === 'buy' && !tier && buyers.length < 2 && info.known && !info.hasSocials && SOLO_NO_SOCIALS !== 'full') {
     muted.set('solo-no-socials', (muted.get('solo-no-socials') || 0) + 1);
-    if (SOLO_NO_SOCIALS === 'compact') tg.post(formatCompact(buy, info, { spentUsd, nth, scout }), { replyMarkup: alertButtons(buy, info) });
+    if (SOLO_NO_SOCIALS === 'compact') {
+      // Recorded as a call too, so early no-socials tokens that moon show up in /calls and /mooners.
+      tg.post(formatCompact(buy, info, { spentUsd, nth, scout }), { replyMarkup: alertButtons(buy, info) }).then((msgId) => {
+        if (msgId) calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: scout ? 'SCOUT' : 'QUIET', hasSocials: false, onCurve: info.onCurve });
+      });
+    }
     return;
   }
   const copycatP = COPYCAT_CHECK && buy.side === 'buy' && info.symbol ? withTimeout(copycatOf(buy.chain, buy.token, info.symbol, info), 1200) : null;

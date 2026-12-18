@@ -61,3 +61,20 @@ test('follow-up replies: socials added, graduated, heating up, two exits', async
   assert.match(sent.at(-1)[0], /🚪 <b>\$ABC<\/b>: eve, bob sold/);
   assert.equal(c.scoutStats().get('eve').n, 1);
 });
+
+test('/mooners lists calls that ran 5x+ since the call, biggest first', async () => {
+  const prices = new Map([['A', 1], ['B', 1], ['C', 1]]);
+  const c = createCalls({ dataDir: mkdtempSync(join(tmpdir(), 'calls-')), getPrices: async () => prices, reply: () => {} });
+  c.record({ chain: 'solana', token: 'A', symbol: 'AAA', price: 1, mcap: 10_000, who: 'siris', msgId: 1 });
+  c.record({ chain: 'solana', token: 'B', symbol: 'BBB', price: 1, mcap: 5_000, who: 'zinc', msgId: 2, tier: 'QUIET' });
+  c.record({ chain: 'solana', token: 'C', symbol: 'CCC', price: 1, mcap: 8_000, who: 'kitty', msgId: 3 });
+  prices.set('A', 6); prices.set('B', 30); prices.set('C', 3);
+  await c.poll(); await c.poll();
+  const m = c.mooners();
+  assert.match(m, /calls that ran 5x\+, last 7d/);
+  assert.match(m, /2 of 3 calls \(67%\)/);
+  assert.ok(m.indexOf('BBB') < m.indexOf('AAA'));
+  assert.match(m, /🌕 <a [^>]+>\$BBB<\/a> <b>30x<\/b> · called at \$5\.0K/);
+  assert.doesNotMatch(m, /CCC/);
+  assert.match(c.summary(24), /▫️ No socials 1\/1/);
+});
