@@ -385,7 +385,7 @@ async function onBuy(buy) {
   // Solo buy, token with no socials at all: the weakest pattern. Short line or muted (SOLO_NO_SOCIALS).
   if (buy.side === 'buy' && !tier && buyers.length < 2 && info.known && !info.hasSocials && SOLO_NO_SOCIALS !== 'full') {
     muted.set('solo-no-socials', (muted.get('solo-no-socials') || 0) + 1);
-    if (SOLO_NO_SOCIALS === 'compact') tg.post(formatCompact(buy, info, { spentUsd, nth, scout }));
+    if (SOLO_NO_SOCIALS === 'compact') tg.post(formatCompact(buy, info, { spentUsd, nth, scout }), { replyMarkup: alertButtons(buy, info) });
     return;
   }
   const copycatP = COPYCAT_CHECK && buy.side === 'buy' && info.symbol ? withTimeout(copycatOf(buy.chain, buy.token, info.symbol, info), 1200) : null;
