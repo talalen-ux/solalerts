@@ -107,7 +107,7 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
 export function alertButtons(buy, info = {}) {
   const t = buy.token;
   const row1 = [
-    buy.chain === 'solana' && { text: '⚡ Axiom', url: `https://axiom.trade/t/${t}` },
+    buy.chain === 'solana' && { text: '🌅 Dawn', url: `https://t.me/DawnTradeBot?start=${t}` },
     { text: '🦎 GMGN', url: `https://gmgn.ai/${GMGN[buy.chain]}/token/${t}` },
     { text: '📊 Chart', url: `https://dexscreener.com/${buy.chain}/${t}` },
   ].filter(Boolean);
