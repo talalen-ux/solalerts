@@ -118,8 +118,10 @@ export function alertButtons(buy, info = {}) {
     { text: '📊 Chart', url: `https://dexscreener.com/${buy.chain}/${t}` },
   ].filter(Boolean);
   // X: the project's account when DexScreener knows it, otherwise a live X search for the contract.
+  // 📋 CA copies the contract address to the clipboard (Telegram copy_text button).
   const row2 = [
-    /^https:\/\//.test(info.twitter || '') ? { text: '𝕏 Account', url: info.twitter } : { text: '𝕏 Search', url: `https://x.com/search?q=${t}&f=live` },
+    { text: '𝕏', url: /^https:\/\//.test(info.twitter || '') ? info.twitter : `https://x.com/search?q=${t}&f=live` },
+    { text: '📋 CA', copy_text: { text: t } },
     buy.sig && { text: '🧾 Tx', url: EXPLORER[buy.chain](buy.sig) },
   ].filter(Boolean);
   return { inline_keyboard: [row1, row2] };

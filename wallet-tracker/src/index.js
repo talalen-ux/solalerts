@@ -161,7 +161,7 @@ function featuresText() {
     '✅ Market cap, liquidity, wallet hit rate and PnL',
     `${on(SAFETY)} 🛡 Safety check (rugcheck / honeypot)`,
     `${on(COPYCAT_CHECK)} ⚠️ Copycat warning when a bigger token has the same ticker`,
-    '✅ Buttons: 🌅 Dawn (buy), 🦎 GMGN, 📊 Chart, 𝕏 account or search, 🧾 Tx',
+    '✅ Buttons: 🌅 Dawn (buy), 🦎 GMGN, 📊 Chart, 𝕏 (account or search), 📋 copy CA, 🧾 Tx',
     '',
     '<b>Replies under a call</b>',
     `${on(env.MILESTONES !== '0')} 🚀 Milestones (${ms}x since the call)`,
