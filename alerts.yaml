@@ -8552,3 +8552,25 @@ alert2:
 #   Backlog #4 closed. New backlog item: "two-sided organic" stream for LAURA/SANTABALL-type
 #   misses (buy/sell <= 2x, buyers >= 100 fast, top_maker < 30) - needs a junk-rate test.
 #   RH backtests: 10 this run; 12-18 total 13.
+
+# STRATEGY AGENT CYCLE 179 (2026-12-18 10:48 UTC): health (179 % 3 = 2), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 28, 154 0, 155 7.
+#   152 72h n=92, 2x+ 57.6%, 10x+ 1, median 2.34x, best scalp_2 ev +0.048 / ev_lcb -0.059 -> OK
+#     (alarm 0). Best C 0xde72 15.1x, Web4 9.5x, CUBEY 8.3x, DMR 7.1x.
+#   155 72h n=31, 2x+ 71.0%, 10x+ 1, median 2.86x, scalp_2 ev +0.213 / ev_lcb +0.032 -> OK
+#     (alarm 0; first positive 72h lcb since c171).
+#   candidates.py: [] - nothing queued, nothing to eval.
+#   LEARN (mooners 12h, buyers >= 100): LAURA 0xc57e now 919x ($1.58M, at ATH) and SANTABALL
+#     0x928e 124x (now 89x) - the two plain organic tokens the buy > 2x sell wall missed (d1218).
+#     Hooked, holding: TVAULT 56x, TINFOIL 34x, SINGULARITY 31x, CHADMAS 13x (rtb < 0.9, 154 blind).
+#     Plain dumps (the $45-85k template): GiGi 18x -> 0.44x, SAKURA 14x -> 0.29x, KATAKANA #5
+#     13.6x -> 0.43x, e/opt 12x -> 0.20x.
+#   RESEARCH (backlog item from d1218, 1 backtest): "two-sided organic" stream
+#     launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 40 AND sellers >= 15 AND
+#     top_maker_pct < 30 AND buy_volume_usd > sell_volume_usd AND NOT (buy_volume_usd >
+#     2 * sell_volume_usd) AND mc > 15000 AND mc < 100000
+#     24h n=195, 2x+ 31.3%, below 2x 66%, median 1.81x; caught SANTABALL at $26.5k (32x) but not
+#     LAURA; scalp_2 ev -0.278 / ev_lcb -0.342, every policy negative. REJECTED - balanced flow
+#     is mostly dying tokens; LAURA/SANTABALL are outliers in a junk class, so the ratio wall is
+#     doing its job. Backlog item closed.
+#   RH backtests: 3 this run; 12-18 total 16.

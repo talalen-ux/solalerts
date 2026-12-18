@@ -573,7 +573,8 @@
   "[2026-12-16] c174: 152 alarm 4, 155 alarm 8, 4144 identical (9th). Baselines 152 lcb -0.070 n=218, 155 lcb -0.092 n=93. Organic stream 24h n=125 scalp_2 lcb +0.087 (overlaps x1216 window); ~$40k templated-symbol cluster (DMR x3, BROK x2); missed CPOP/Achi 0x1a44.",
   "[2026-12-17] c175 self-improvement: 152 alarm 5, 155 alarm 9, 4144 identical (10th). 40 arms, max 4 tests, none retire-eligible. Columns 96, no diff vs c154. Calibration blocked (token_history needs pre-approval). Tests 12/12.",
   "[2026-12-17] d1217 FROZEN-PEAK LAW: plain v4 copy-wave 'mooners' (top_maker >= 90, launch_mc 10-14k, buyers >= 100; 72h n=16, 15 of them 10x+) are ALL frozen at >= 90% of ATH with no trade for > 1h (16/16), vs 3 of 82 (3.7%) organic 10x+ plain tokens (top_maker < 50). Their ath_x is a synthetic peak (wash-traded by one sender, then abandoned), not an exit. Retire the top80 stream idea; do not count these as 152 misses. TIBBIR, AGENTOS, COMPUTE, Pnut 0xf465, CALYPSO, WT, ARBIHOOD, VERIQ, NANA 0x7541.",
-  "[2026-12-18] d1218: premium tier inside 152 rejected - top_maker<20 good on 720h (scalp_2 lcb +0.083, ladder_3_10 lcb +0.088, n=698) but negative on 168h (n=127, all policies < 0): regime effect. buyers>=40 is a later entry (10x+ halved), scalp-only. LAURA 383x / SANTABALL 28x missed at the buy>2x*sell wall (two-sided organic flow)."
+  "[2026-12-18] d1218: premium tier inside 152 rejected - top_maker<20 good on 720h (scalp_2 lcb +0.083, ladder_3_10 lcb +0.088, n=698) but negative on 168h (n=127, all policies < 0): regime effect. buyers>=40 is a later entry (10x+ halved), scalp-only. LAURA 383x / SANTABALL 28x missed at the buy>2x*sell wall (two-sided organic flow).",
+  "[2026-12-18] c179: health OK (152 n=92 lcb -0.059, 155 n=31 lcb +0.032). Two-sided organic stream (buy<=2x sell) rejected: 24h n=195, 2x+ 31%, scalp_2 lcb -0.342. LAURA 919x / SANTABALL 124x are outliers in a junk class."
  ],
  "held": [
   "f442cb1e1265",
@@ -1002,6 +1003,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-18T07:09:07Z",
+ "updated": "2026-12-18T10:49:33Z",
  "version": 1
 }
