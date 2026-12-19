@@ -8676,3 +8676,6 @@ alert2:
 #     Columns: 96, no diff vs runs/columns_c154.json. Calibration still blocked (token_history
 #     needs the user's pre-approval). Unit tests 12/12 OK.
 #   RH backtests: 4 this run; 12-19 total 11.
+
+# 6H REVIEW 2026-12-19 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (211th review in a row). No changes.
