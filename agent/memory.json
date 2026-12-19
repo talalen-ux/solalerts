@@ -578,7 +578,8 @@
   "[2026-12-18] c180 baseline: 152 n=225 lcb -0.062 FAIL 10; 155 n=71 lcb -0.071 FAIL 10 (recent half positive, 72h lcb +0.044); 154 FAIL 38. No candidates. HRGL 107x plain = two-sided class again.",
   "[2026-12-19] c181: organic 2x-scalp stream failed its 2nd out-of-sample day (24h n=25, 2x+ 12%, scalp_2 lcb -0.605) - retired from the 155 swap question. 152 alarm 1 (lcb -0.128), 155 OK. HRGL two-sided 107x rugged to 0.45x.",
   "[2026-12-19] d1219: RH 24h worst day this month (152 n=27 2x+ 22%, 155 n=35 burst 2x+ 23%). symbol_reuse split on 155 168h: copies (>=4) n=76 lcb -0.177 vs unique (<=3) n=24 lcb -0.419 - copies-stronger law holds in Dec, removed slice n=24 < 100, not deployable.",
-  "[2026-12-19] c182 self-improvement: no arms retired (max 4 tests), columns unchanged (96), tests 12/12, calibration blocked. 155 burst (41 sends/24h) -> alarm 1, lcb -0.253. Dev/owner columns (dev_funder_devs, deployer_launches) unpopulated on plain v4 backtest snapshots - no dev-farm guard possible for 152/155."
+  "[2026-12-19] c182 self-improvement: no arms retired (max 4 tests), columns unchanged (96), tests 12/12, calibration blocked. 155 burst (41 sends/24h) -> alarm 1, lcb -0.253. Dev/owner columns (dev_funder_devs, deployer_launches) unpopulated on plain v4 backtest snapshots - no dev-farm guard possible for 152/155.",
+  "[2026-12-19] c183 baseline: 152 FAIL 11 (lcb -0.081), 155 FAIL 11 (lcb -0.179, both halves negative), 154 FAIL 39. 155 ALARM 2 during a 2-day burst (~45 sends/day); rollback skipped - rev 3864 fails lint, no restorable target. Keep/pause 155 is the user's call."
  ],
  "held": [
   "f442cb1e1265",
@@ -590,14 +591,14 @@
   "152": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": -0.0621,
+    "ev_lcb": -0.0813,
     "hours": 168.0,
-    "n": 225,
-    "source": "2026-12-18T18:48:48Z"
+    "n": 234,
+    "source": "2026-12-19T18:48:39Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 10,
+   "failures": 11,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -609,11 +610,11 @@
     "ev_lcb": -0.6655,
     "hours": 336.0,
     "n": 1,
-    "source": "2026-12-18T18:48:55Z"
+    "source": "2026-12-19T18:48:39Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 38,
+   "failures": 39,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -627,15 +628,15 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 1,
+   "alarms": 2,
    "baseline": {
-    "ev_lcb": -0.0714,
+    "ev_lcb": -0.1785,
     "hours": 168.0,
-    "n": 71,
-    "source": "2026-12-18T18:48:49Z"
+    "n": 113,
+    "source": "2026-12-19T18:48:39Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 10,
+   "failures": 11,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -1007,6 +1008,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-19T10:49:23Z",
+ "updated": "2026-12-19T18:49:02Z",
  "version": 1
 }

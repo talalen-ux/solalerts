@@ -8682,3 +8682,23 @@ alert2:
 
 # 6H REVIEW 2026-12-19 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (212th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 183 (2026-12-19 18:48 UTC): BASELINE (183 % 3 = 0), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 31, 154 0, 155 47 (burst, day 2).
+#   152 72h n=85, 2x+ 55.3%, 10x+ 2, median 2.16x, scalp_2 ev +0.019 / ev_lcb -0.091 -> OK.
+#     New: SHRINK 0x345b caught at $34.8k, 6.9x so far (still 13.6x from launch).
+#   155 72h n=62, 2x+ 45.2%, 10x+ 1, median 1.84x, scalp_2 ev -0.106 / ev_lcb -0.230 -> ALARM 2.
+#     Ledger: "ROLLBACK via restore_filter". Rollback check: the only earlier 155 revision (3864)
+#     fails lint (no hooked guard) and memory holds no better previous 155 condition, so there
+#     is no restorable target - per PLAYBOOK the alarm is the market (a 2-day burst of ~45
+#     weak sends/day vs the usual 7-10), not a deployment. Rollback SKIPPED; keeping or pausing
+#     155 is the user's call (the agent may not disable filters).
+#   BASELINES (168h long / 72h recent):
+#     152 n=234, 2x+ 52.6%, 10x+ 5, ev_lcb -0.081 -> FAIL 11 (older half ev -0.034).
+#     155 n=113, 2x+ 46.9%, 10x+ 3, ev_lcb -0.179 -> FAIL 11 (both halves negative now).
+#     154 (c165 files) -> FAIL 39. No passing challenger exists (candidates.py: []), so the
+#     REPLACE-ME rule has nothing to promote.
+#   LEARN (mooners 12h, buyers >= 100): SHRINK 15x (caught by 152 and 155, holding); CORTEX 46x,
+#     CSTONK 41x, Banthropic 38x holding (not attributed - daily ops will); SCLAUDE 49x -> 0.31x,
+#     NODR x2 27x/15x -> ~1.0x, BANA 20x -> 1.0x (round-trips).
+#   RH backtests: 4 this run; 12-19 total 15.
