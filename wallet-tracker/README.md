@@ -17,6 +17,17 @@ It needs an **always-on** host (VPS, Railway, Fly). Serverless hosts like Vercel
 
 To change wallets, edit `wallets.csv` and push. Railway redeploys on its own.
 
+## Sleuth: fast wallet questions
+
+`research/sleuth.mjs` answers "same person?", "did they touch this token?" and "who launched and bought first?"
+from signature lists (1,000 transactions per request) instead of reading every transaction:
+
+    node research/sleuth.mjs same zinc 5ie2… 7N4b… "Tomj pf"     # same operator? shared txs, same-block rate vs chance, active hours
+    node research/sleuth.mjs token <mint> "Tomj pf" Ew6q…          # one request per wallet, via its computed token account
+    node research/sleuth.mjs launch <mint> 20                      # creator and first buyers of a pump.fun token
+
+Read full transactions (`links.mjs`, `analyze.mjs`) only for the shortlist it leaves.
+
 ## Dump check (pump.fun)
 
 On the pump.fun curve nobody can pull liquidity, so the real risk is the dev or insiders dumping.
