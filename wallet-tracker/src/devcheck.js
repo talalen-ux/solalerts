@@ -101,6 +101,8 @@ export async function devPeak(rpcUrl, { mint, creator, tokenProgram }, { maxTx =
  * Holder picture from a rugcheck full report: dev %, top-10 % (curve/pool/locker accounts left out),
  * insider %. Percentages are of total supply.
  */
+const isWallet = (a) => { try { return onCurve(b58decode(a)); } catch { return false; } };
+
 export function holderStats(r) {
   if (!r || !r.token) return null;
   const supply = Number(r.token.supply) / 10 ** (r.token.decimals ?? 6);
@@ -110,9 +112,13 @@ export function holderStats(r) {
   const holders = (r.topHolders || []).filter((h) => !skip.has(h.owner) && !skip.has(h.address));
   const top10 = holders.slice(0, 10).reduce((s, h) => s + (h.pct || 0), 0);
   const insider = holders.filter((h) => h.insider).reduce((s, h) => s + (h.pct || 0), 0);
-  const devNow = typeof r.creatorBalance === 'number' ? r.creatorBalance / 10 ** (r.token.decimals ?? 6) : null;
+  // Rugcheck sometimes names a program account (e.g. a pump.fun fee vault) as creator: not a person.
+  const creator = r.creator && isWallet(r.creator) ? r.creator : null;
+  const devNow = creator && typeof r.creatorBalance === 'number' ? r.creatorBalance / 10 ** (r.token.decimals ?? 6) : null;
+  const ageH = r.detectedAt ? (Date.now() - Date.parse(r.detectedAt)) / 3_600_000 : null;
   return {
-    creator: r.creator || null,
+    creator,
+    ageH,
     devNow,
     devPct: devNow != null ? (devNow / supply) * 100 : null,
     top10Pct: top10,
@@ -134,7 +140,8 @@ export function dumpRisk(h, peak) {
     parts.push(sold > 0 ? `Dev sold ${sold}% of his ${had}` : `Dev holds ${fmtPct(h.devPct)}, not sold`);
   } else if (h.devPct != null) {
     if (h.devPct >= 5) warn = true;
-    parts.push(peak && peak.peak === 0 ? `Dev didn't buy` : `Dev holds ${fmtPct(h.devPct)}`);
+    const fresh = h.ageH != null && h.ageH < 36;
+    parts.push(peak && peak.peak === 0 && peak.txs === 0 && fresh && !h.devNow ? `Dev didn't buy` : `Dev holds ${fmtPct(h.devPct)}`);
   }
   if (h.top10Pct) {
     if (h.top10Pct >= 40) warn = true;
@@ -148,4 +155,4 @@ export function dumpRisk(h, peak) {
   return { warn, line: `${warn ? '⚠️' : '👤'} ${parts.join(' · ')}` };
 }
 
-const fmtPct = (p) => (p < 1 ? `${p.toFixed(1)}%` : `${Math.round(p)}%`);
+const fmtPct = (p) => (p === 0 ? '0%' : p < 1 ? `${p.toFixed(1)}%` : `${Math.round(p)}%`);

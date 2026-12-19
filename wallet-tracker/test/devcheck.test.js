@@ -15,8 +15,10 @@ test('base58 round trip keeps leading zeros', () => {
   assert.equal(b58encode(b58decode(s)), s);
 });
 
+const DEV = '95Kxj5UkAcRAXsF9S4vCdMYKJaTWNAtakP9DEw4bCWaS'; // a real wallet address (on the curve)
 const report = {
-  creator: 'DEV',
+  creator: DEV,
+  detectedAt: new Date().toISOString(),
   creatorBalance: 0,
   token: { supply: 1_000_000_000_000_000, decimals: 6 },
   markets: [{ pubkey: 'CURVE', marketType: 'pump_fun' }],
@@ -53,4 +55,12 @@ test('dump risk: dev still holding and spread-out holders is calm', () => {
 test("dump risk: dev who never bought", () => {
   const r = dumpRisk(holderStats({ ...report, topHolders: [] }), { peak: 0, txs: 0 });
   assert.equal(r.line, "👤 Dev didn't buy");
+});
+
+test('a program account named as creator is ignored, and old tokens never say "didn\'t buy"', () => {
+  const pda = holderStats({ ...report, creator: '5u2nbSzCaaUV6PppfXDRPjjbtBPqF87xGjqSGKkWYWF3' });
+  assert.equal(pda.creator, null);
+  assert.equal(pda.devPct, null);
+  const old = holderStats({ ...report, topHolders: [], detectedAt: '2026-02-13T02:50:10Z' });
+  assert.equal(dumpRisk(old, { peak: 0, txs: 0 }).line, '👤 Dev holds 0%');
 });
