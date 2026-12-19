@@ -8600,3 +8600,6 @@ alert2:
 #     launched at $23k, spiked to $1.0M (43x), now 0.06x - the logged "high-launch wash spike,
 #     then drain" pattern. CHADMAS 38x -> 1.36x and BALL 35x -> 1.03x round-tripped.
 #   RH backtests: 4 this run; 12-18 total 20.
+
+# 6H REVIEW 2026-12-19 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (209th review in a row). No changes.
