@@ -576,7 +576,8 @@
   "[2026-12-18] d1218: premium tier inside 152 rejected - top_maker<20 good on 720h (scalp_2 lcb +0.083, ladder_3_10 lcb +0.088, n=698) but negative on 168h (n=127, all policies < 0): regime effect. buyers>=40 is a later entry (10x+ halved), scalp-only. LAURA 383x / SANTABALL 28x missed at the buy>2x*sell wall (two-sided organic flow).",
   "[2026-12-18] c179: health OK (152 n=92 lcb -0.059, 155 n=31 lcb +0.032). Two-sided organic stream (buy<=2x sell) rejected: 24h n=195, 2x+ 31%, scalp_2 lcb -0.342. LAURA 919x / SANTABALL 124x are outliers in a junk class.",
   "[2026-12-18] c180 baseline: 152 n=225 lcb -0.062 FAIL 10; 155 n=71 lcb -0.071 FAIL 10 (recent half positive, 72h lcb +0.044); 154 FAIL 38. No candidates. HRGL 107x plain = two-sided class again.",
-  "[2026-12-19] c181: organic 2x-scalp stream failed its 2nd out-of-sample day (24h n=25, 2x+ 12%, scalp_2 lcb -0.605) - retired from the 155 swap question. 152 alarm 1 (lcb -0.128), 155 OK. HRGL two-sided 107x rugged to 0.45x."
+  "[2026-12-19] c181: organic 2x-scalp stream failed its 2nd out-of-sample day (24h n=25, 2x+ 12%, scalp_2 lcb -0.605) - retired from the 155 swap question. 152 alarm 1 (lcb -0.128), 155 OK. HRGL two-sided 107x rugged to 0.45x.",
+  "[2026-12-19] d1219: RH 24h worst day this month (152 n=27 2x+ 22%, 155 n=35 burst 2x+ 23%). symbol_reuse split on 155 168h: copies (>=4) n=76 lcb -0.177 vs unique (<=3) n=24 lcb -0.419 - copies-stronger law holds in Dec, removed slice n=24 < 100, not deployable."
  ],
  "held": [
   "f442cb1e1265",
@@ -1005,6 +1006,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-19T02:48:56Z",
+ "updated": "2026-12-19T07:07:06Z",
  "version": 1
 }

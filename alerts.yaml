@@ -8624,3 +8624,37 @@ alert2:
 
 # 6H REVIEW 2026-12-19 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (210th review in a row). No changes.
+
+# DAILY OPS 2026-12-19 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   210th review in a row). No Solana changes.
+#   RH scorecard (24h) - the worst day this month for both plain slots:
+#   152 n=27, 2x+ 22.2%, 10x+ 1 (BALL 15.9x, then back to 1.03x), median 1.31x; scalp_2 ev -0.390
+#     / ev_lcb -0.517. Others: GAP 0xb613 6.6x, e/opt 0x11d3 5.0x, GEMINI HELIUM 4.6x, AGI 4.1x.
+#   155 n=35 (usual 7-10/day - a burst), 2x+ 22.9%, median 1.24x; scalp_2 ev -0.383 / ev_lcb -0.500.
+#     Best SHAREHOLDER 0x3e8a 8.7x, BALL 6.8x, GAP 5.6x, SPACEBALLS 3.1x.
+#   Caveat: part of the drop is age - entries from the last few hours have not had time to run.
+#   Expect 155 to alarm at c182 if the burst does not recover. Nothing to change on one day.
+# 2) Top mooners (24h, buyers >= 100, top 15), attributed with validate_condition (0 backtests):
+#   HOOKED (10, none with rtb >= 0.9 - 154 blind by design): TOYCAT 97x (48x now), VCAT 87x (47x),
+#     CATRO 72x (54x, 1.9h old), GAP 0x4e55 64x (13x), CLANKER 0xf71b 61x (30x), TVAULT 56x (35x),
+#     ROBOCLAW 44x -> 0.06x (high-launch wash spike, then drain), SI 41x, CHADMAS 38x -> 1.4x,
+#     Marin 35x. Hooked runners keep outnumbering plain ones ~2:1 - the sell test still matters.
+#   PLAIN (5): SHAREHOLDER 0x3e8a 42x - CAUGHT by 155 at $15.3k (8.7x); BALL 35x - CAUGHT by 152
+#     at $16k (15.9x) and 155 (6.8x), then round-tripped to 1.03x; HRGL 107x -> 0.45x (two-sided
+#     organic, rugged); SHAREHOLDER 0x6666 68x -> 0.31x inside 40 min (flash-lifespan class);
+#     SHAREHOLDER 0x6ced 35x (pons_v2, graduated). No plain miss worth an autopsy today.
+# 3) Watchlist (repeat names): SHAREHOLDER x3 (copy wave; the first plain one paid 8.7x, the 2nd
+#   flashed and died) - a 4th deploy is likely; GAP x2 (plain 0xb613 caught 6.6x, hooked 0x4e55
+#   64x); KATAKANA (5+ deploys, template - avoid); C (3 deploys 12-17/18, all caught); CUBS.
+# 4) EXPERIMENT - backlog #5, symbol_reuse split on 155 in the December regime (168h, 2 backtests).
+#   symbol_reuse is fixed at launch, so the two slices partition 155 exactly (n=100 total now -
+#   it was 71 at c180; the 24h burst added ~29 weak entries).
+#     155 + symbol_reuse >= 4 (copies):  n=76, 2x+ 48.7%, 10x+ 3; scalp_2 ev -0.063 / ev_lcb -0.177
+#     155 + symbol_reuse <= 3 (unique):  n=24, 2x+ 33.3%, 10x+ 0; scalp_2 ev -0.253 / ev_lcb -0.419
+#     155 all (sum):                     n=100, 2x+ 45.0%;       scalp_2 ev -0.108 / ev_lcb -0.207
+#   The November law holds in December: unique tickers are the weak slice and copies are
+#   stronger. But the removed slice is n=24 (< 100 no-tune bar) and the kept slice is still
+#   negative, so it is NOT deployable - logged, not queued. Re-test when the unique slice
+#   reaches n >= 100 (about 3 weeks at this rate).
+#   RH backtests: 4 this run; 12-19 total 7.
