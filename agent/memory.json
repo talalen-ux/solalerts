@@ -577,7 +577,8 @@
   "[2026-12-18] c179: health OK (152 n=92 lcb -0.059, 155 n=31 lcb +0.032). Two-sided organic stream (buy<=2x sell) rejected: 24h n=195, 2x+ 31%, scalp_2 lcb -0.342. LAURA 919x / SANTABALL 124x are outliers in a junk class.",
   "[2026-12-18] c180 baseline: 152 n=225 lcb -0.062 FAIL 10; 155 n=71 lcb -0.071 FAIL 10 (recent half positive, 72h lcb +0.044); 154 FAIL 38. No candidates. HRGL 107x plain = two-sided class again.",
   "[2026-12-19] c181: organic 2x-scalp stream failed its 2nd out-of-sample day (24h n=25, 2x+ 12%, scalp_2 lcb -0.605) - retired from the 155 swap question. 152 alarm 1 (lcb -0.128), 155 OK. HRGL two-sided 107x rugged to 0.45x.",
-  "[2026-12-19] d1219: RH 24h worst day this month (152 n=27 2x+ 22%, 155 n=35 burst 2x+ 23%). symbol_reuse split on 155 168h: copies (>=4) n=76 lcb -0.177 vs unique (<=3) n=24 lcb -0.419 - copies-stronger law holds in Dec, removed slice n=24 < 100, not deployable."
+  "[2026-12-19] d1219: RH 24h worst day this month (152 n=27 2x+ 22%, 155 n=35 burst 2x+ 23%). symbol_reuse split on 155 168h: copies (>=4) n=76 lcb -0.177 vs unique (<=3) n=24 lcb -0.419 - copies-stronger law holds in Dec, removed slice n=24 < 100, not deployable.",
+  "[2026-12-19] c182 self-improvement: no arms retired (max 4 tests), columns unchanged (96), tests 12/12, calibration blocked. 155 burst (41 sends/24h) -> alarm 1, lcb -0.253. Dev/owner columns (dev_funder_devs, deployer_launches) unpopulated on plain v4 backtest snapshots - no dev-farm guard possible for 152/155."
  ],
  "held": [
   "f442cb1e1265",
@@ -587,7 +588,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 1,
+   "alarms": 0,
    "baseline": {
     "ev_lcb": -0.0621,
     "hours": 168.0,
@@ -626,7 +627,7 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 0,
+   "alarms": 1,
    "baseline": {
     "ev_lcb": -0.0714,
     "hours": 168.0,
@@ -1006,6 +1007,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-19T07:07:06Z",
+ "updated": "2026-12-19T10:49:23Z",
  "version": 1
 }

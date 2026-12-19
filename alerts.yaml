@@ -8658,3 +8658,21 @@ alert2:
 #   negative, so it is NOT deployable - logged, not queued. Re-test when the unique slice
 #   reaches n >= 100 (about 3 weeks at this rate).
 #   RH backtests: 4 this run; 12-19 total 7.
+
+# STRATEGY AGENT CYCLE 182 (2026-12-19 10:48 UTC): health + SELF-IMPROVEMENT (182 % 7 = 0),
+#   no deployment. Live conditions match memory (edits 6/8/3). Sends 24h: 152 27, 154 0, 155 41.
+#   152 72h n=81, 2x+ 54.3%, 10x+ 2, median 2.24x, scalp_2 ev +0.007 / ev_lcb -0.106 -> OK
+#     (alarm reset 1 -> 0).
+#   155 72h n=60 (was 29 at c181 - the burst), 2x+ 43.3%, median 1.67x, scalp_2 ev -0.129 /
+#     ev_lcb -0.253 -> ALARM 1. Rollback rule needs 2+ alarms and the 155 rollback target (rev
+#     3864) fails lint, so nothing to do yet; if the burst persists to c184 the user decides.
+#   candidates.py: [] - nothing queued.
+#   BURST PROBE (2 backtests): 155 + dev farm (dev_funder_devs >= 3, not a hub) and 155 +
+#     serial deployer (deployer_launches >= 3) both match 0 of 24h entries - the owner/dev
+#     columns are not populated for plain uniswap_v4 snapshots, so a dev-farm guard cannot be
+#     built for 152/155. strategies.PREDICATES["clean_dev"] is NULL-guarded, so on plain slots it
+#     is a harmless no-op (no code change). The burst's source stays unidentified.
+#   SELF-IMPROVEMENT: arms 40, max tests 4 -> none eligible to retire (>= 8 tests, 0 wins).
+#     Columns: 96, no diff vs runs/columns_c154.json. Calibration still blocked (token_history
+#     needs the user's pre-approval). Unit tests 12/12 OK.
+#   RH backtests: 4 this run; 12-19 total 11.
