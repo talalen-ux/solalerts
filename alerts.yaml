@@ -8621,3 +8621,6 @@ alert2:
 #     (caught by 155), 0x6666 68x -> 0.31x (40 min), 0x6ced 35x (pons_v2, graduated). TOYCAT 97x
 #     holding (hooked). Rattle 32x -> 0.97x.
 #   RH backtests: 3 this run; 12-19 total 3.
+
+# 6H REVIEW 2026-12-19 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (210th review in a row). No changes.
