@@ -108,6 +108,25 @@ export function compare(A, B) {
   return { overlap: true, aN: a.length, bN: b.length, shared, near, nearRate, lift, hours, verdict, from: lo, to: hi };
 }
 
+// A shared tx only counts if one of the two wallets signed it. Third-party txs that touch both are common:
+// pump.fun's fee crank (HckQ93…) pays every holder of a token in batched txs, swap routers, airdrops.
+async function verifyShared(c, A, B, x, y) {
+  const bSig = new Set(B.map((s) => s.signature));
+  const shared = A.filter((s) => bSig.has(s.signature)).slice(0, 8);
+  let own = 0;
+  for (const s of shared) {
+    const t = await rpc(ARCHIVE, 'getTransaction', [s.signature, { encoding: 'json', maxSupportedTransactionVersion: 1 }]).catch(() => null);
+    const n = t?.transaction?.message?.header?.numRequiredSignatures || 1;
+    const signers = (t?.transaction?.message?.accountKeys || []).slice(0, n);
+    if (signers.includes(x) || signers.includes(y)) own++;
+  }
+  if (own === 0) {
+    c.thirdParty = c.shared; c.shared = 0;
+    // Batched third-party payouts also land in neighbouring blocks, so timing alone can't be trusted here.
+    c.verdict = c.near >= 3 && c.lift >= 5 ? 'weak (only third-party txs in common, e.g. fee payouts)' : 'unrelated';
+  } else if (own < shared.length) c.verdict += ` (${own}/${shared.length} shared txs signed by them)`;
+}
+
 async function same(wallets) {
   const lists = {};
   for (const w of wallets) {
@@ -121,12 +140,14 @@ async function same(wallets) {
     const [x, y] = lists[wallets[i]].length <= lists[wallets[j]].length ? [wallets[i], wallets[j]] : [wallets[j], wallets[i]];
     if (!lists[x].length || !lists[y].length) continue;
     const c = compare(lists[x], lists[y]);
+    if (c.shared) await verifyShared(c, lists[x], lists[y], x, y);
     rows.push({ x, y, c });
   }
   rows.sort((p, q) => (q.c.shared || 0) - (p.c.shared || 0) || (q.c.lift || 0) - (p.c.lift || 0));
   for (const { x, y, c } of rows) {
     const pair = `${label(x)} ~ ${label(y)}`.padEnd(54);
     if (!c.overlap) { console.log(`${pair} no time overlap in the last ${PAGES * 1000} txs`); continue; }
+    if (c.thirdParty) c.verdict += ` [${c.thirdParty} third-party txs ignored]`;
     console.log(`${pair} ${String(c.shared).padStart(6)}  ${String(c.near).padStart(4)} (${(c.nearRate * 100).toFixed(0).padStart(2)}%)  ${c.lift.toFixed(1).padStart(8)}x  ${c.hours.toFixed(2)}  ${c.verdict}`);
   }
   console.log('\nshared = same transaction. same-block = within ~0.8 s of the other wallet. vs chance = how many times');
