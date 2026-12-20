@@ -45,7 +45,7 @@ own history, which only works while the token isn't too busy.
 
 Each day's picks are then watched read-only for 7 days (`WATCH_DAYS`, at most `WATCH_MAX`=30 at a time,
 `WATCH=0` turns it off). Every 6 hours the bot reads their new transactions on the free RPC and tallies
-SOL in and out per token: no Helius credits and no alerts. `/watching` shows how they're doing, and when the
+SOL in and out per token: no Helius credits and no alerts. `/watching` shows how they're doing (admins can add wallets by hand with `/watch add <address...> [note]`), and when the
 week ends the bot posts each wallet's record.
 
 ## Focus filter

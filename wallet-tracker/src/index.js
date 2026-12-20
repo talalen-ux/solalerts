@@ -170,6 +170,7 @@ const HELP = [
   '/sells on|off: show or hide sell alerts (admins)',
   '/scout: latest daily wallet scout (/scout now runs it, admins)',
   '/watching: scout picks on the 7-day read-only watch and how they do',
+  '/watch add <address...> [note]: put wallets on that watch by hand (admins)',
   '/focus on|off: solo buys only for evening launches with a description (admins)',
 ].join('\n');
 const hoursArg = (arg) => {
@@ -279,6 +280,20 @@ tg.onCommand(async (cmd, arg, m) => {
         return walletScout.runNow().then((t) => t && send(t));
       }
       return send(walletScout.last() || `🔎 No scout report yet: it runs daily at ${SCOUT_HOUR}:00 UTC. /scout now runs it now.`);
+    }
+    if ((cmd === 'watch' || cmd === 'watching') && /^add\s/i.test(arg)) {
+      // /watch add <address...> [note]: put wallets on the read-only free-RPC watch by hand (admins).
+      if (m.chat.type !== 'channel' && !(m.from && (await tg.isAdmin(m.from.id)))) return;
+      const send = (t) => (priv ? tg.sendReply(m.chat.id, t) : tg.post(t));
+      const words = arg.split(/\s+/).slice(1);
+      const addrs = words.filter((w) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w));
+      const note = words.filter((w) => !addrs.includes(w)).join(' ').slice(0, 40) || 'added by hand';
+      const fresh = addrs.filter((a) => !wallets.solana.has(a));
+      const added = watch.add(fresh, note);
+      const skipped = addrs.length - added.length;
+      return send(addrs.length
+        ? `👀 Watching ${added.length} wallet${added.length === 1 ? '' : 's'} read-only for ${env.WATCH_DAYS || 7} days${skipped ? ` (${skipped} skipped: already tracked, already watched or watch full)` : ''}. /watching shows how they do.`
+        : 'Usage: /watch add <address> [address...] [note]');
     }
     if (cmd === 'menu') return priv ? tg.sendReply(m.chat.id, MENU_TEXT, { replyMarkup: MENU }) : postMenu();
     if (cmd === 'first' && firstAlerts && !firstAlerts.watches(m.chat)) return firstAlerts.answer(arg, m.chat.id, m.message_id);
