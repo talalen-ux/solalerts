@@ -182,9 +182,29 @@ function featuresText() {
   ].join('\n');
 }
 /** The text a command answers with (null = unknown command). */
+const MOONERS_PAGE = 25;
+/** A command answer is a string, { text, replyMarkup }, or a list of those (sent in order). */
+function deliver(res, send) {
+  for (const r of [].concat(res || [])) {
+    if (typeof r === 'string') send(r, {});
+    else if (r?.text) send(r.text, { replyMarkup: r.replyMarkup });
+  }
+}
 async function commandText(cmd, arg) {
   if (cmd === 'top' || cmd === 'top_performers' || cmd === 'topperformers') return stats.topPerformers();
-  if (cmd === 'mooners' || cmd === 'moon') return calls.mooners(arg ? hoursArg(arg) : 7 * 24);
+  if (cmd === 'mooners' || cmd === 'moon') {
+    const h = arg ? hoursArg(arg) : 7 * 24;
+    const rest = calls.moonersCount(h) - MOONERS_PAGE;
+    const text = calls.mooners(h, 5, MOONERS_PAGE);
+    // A button posts the rest of the list (callback_data stays far under Telegram's 64-byte cap).
+    return rest > 0 ? { text, replyMarkup: { inline_keyboard: [[{ text: `📜 Show ${rest} more`, callback_data: `moonersmore ${h}` }]] } } : text;
+  }
+  if (cmd === 'moonersmore') {
+    const h = Number(arg) || 7 * 24;
+    const pages = [];
+    for (let off = MOONERS_PAGE; off < calls.moonersCount(h); off += MOONERS_PAGE) pages.push(calls.mooners(h, 5, MOONERS_PAGE, off));
+    return pages.length ? pages : null;
+  }
   if (cmd === 'calls') return calls.summary(hoursArg(arg));
   if (cmd === 'scouts') return scoutsCard();
   if (cmd === 'stats') return arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.';
@@ -215,8 +235,8 @@ tg.onCommand(async (cmd, arg, m) => {
     }
     if (cmd === 'menu') return priv ? tg.sendReply(m.chat.id, MENU_TEXT, { replyMarkup: MENU }) : postMenu();
     if (cmd === 'first' && firstAlerts && !firstAlerts.watches(m.chat)) return firstAlerts.answer(arg, m.chat.id, m.message_id);
-    const text = await commandText(cmd, arg);
-    if (text) return priv ? tg.sendReply(m.chat.id, text) : tg.post(text);
+    const res = await commandText(cmd, arg);
+    deliver(res, (t, o) => (priv ? tg.sendReply(m.chat.id, t, o) : tg.post(t, o)));
   } catch (e) {
     log(`[command] /${cmd}: ${e.message}`);
   }
@@ -244,16 +264,15 @@ tg.onCallback(async (q) => {
   const inChannel = String(q.message?.chat?.id) === String(tg.chatId);
   if (!inChannel) {
     if (!(await tg.isAdmin(q.from.id))) return tg.answerCallback(q.id, 'Admins only.');
-    const text = await commandText(cmd, rest.join(' '));
+    const res = await commandText(cmd, rest.join(' '));
     tg.answerCallback(q.id, '');
-    return text && tg.sendReply(q.message.chat.id, text);
+    return deliver(res, (t, o) => tg.sendReply(q.message.chat.id, t, o));
   }
   const ago = Date.now() - (lastTap.get(q.data) || 0);
   if (ago < 600_000) return tg.answerCallback(q.id, `Posted ${Math.max(1, Math.round(ago / 60_000))}m ago: scroll up.`, false);
   lastTap.set(q.data, Date.now());
   tg.answerCallback(q.id, 'Posting…');
-  const text = await commandText(cmd, rest.join(' '));
-  if (text) tg.post(text);
+  deliver(await commandText(cmd, rest.join(' ')), (t, o) => tg.post(t, o));
 });
 tg.setCommands([
   { command: 'calls', description: 'Our calls ranked by peak x (add 7d for a week)' },
