@@ -195,19 +195,30 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
   }
 
   /** /mooners: every call that ran at least `min` x since the call, biggest first. */
-  function mooners(hours = 168, min = 5, limit = 25) {
+  function moonerList(hours, min) {
     const since = Date.now() - hours * 3600_000;
-    const span = hours >= 48 ? `${Math.round(hours / 24)}d` : `${hours}h`;
     const all = [...calls.values()].filter((c) => c.at >= since);
-    const list = all.filter((c) => c.peakX >= min).sort((a, b) => b.peakX - a.peakX);
+    return { all, list: all.filter((c) => c.peakX >= min).sort((a, b) => b.peakX - a.peakX) };
+  }
+  /** How many calls ran `min` x+ in the window (for the "Show N more" button). */
+  const moonersCount = (hours = 168, min = 5) => moonerList(hours, min).list.length;
+
+  /** /mooners: calls that ran at least `min` x since the call, biggest first; `offset` pages past the first `limit`. */
+  function mooners(hours = 168, min = 5, limit = 25, offset = 0) {
+    const span = hours >= 48 ? `${Math.round(hours / 24)}d` : `${hours}h`;
+    const { all, list } = moonerList(hours, min);
     if (!list.length) return `No call has run ${min}x+ in the last ${span} yet (${all.length} calls).`;
     const ago = (ms) => (ms < 3600_000 ? `${Math.max(1, Math.round(ms / 60_000))}m` : ms < 86400_000 ? `${Math.round(ms / 3600_000)}h` : `${Math.round(ms / 86400_000)}d`);
-    const lines = [
-      `<b>🌕 Mooners: calls that ran ${min}x+, last ${span}</b>`,
-      `${list.length} of ${all.length} calls (${Math.round((list.length / all.length) * 100)}%) · peak measured from the call`,
-      '',
-    ];
-    list.slice(0, limit).forEach((c, i) => {
+    const page = list.slice(offset, offset + limit);
+    const lines = offset
+      ? [`<b>🌕 Mooners ${min}x+, last ${span}: #${offset + 1}–${offset + page.length} of ${list.length}</b>`, '']
+      : [
+          `<b>🌕 Mooners: calls that ran ${min}x+, last ${span}</b>`,
+          `${list.length} of ${all.length} calls (${Math.round((list.length / all.length) * 100)}%) · peak measured from the call`,
+          '',
+        ];
+    page.forEach((c, j) => {
+      const i = offset + j;
       const link = `https://dexscreener.com/${c.chain}/${c.token}`;
       lines.push(
         `${i + 1}. ${c.peakX >= 10 ? '🌕' : '🚀'} <a href="${link}">$${esc(c.symbol || '?')}</a> <b>${fmtX(c.peakX)}</b>` +
@@ -215,7 +226,7 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
           `${c.who ? ` · ${esc(c.who)}` : ''} · ${ago(Date.now() - c.at)} ago`
       );
     });
-    if (list.length > limit) lines.push(`…and ${list.length - limit} more`);
+    if (list.length > offset + limit) lines.push(`…and ${list.length - offset - limit} more`);
     return lines.join('\n');
   }
 
@@ -224,6 +235,7 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
     record,
     summary,
     mooners,
+    moonersCount,
     poll,
     exit,
     scoutStats,

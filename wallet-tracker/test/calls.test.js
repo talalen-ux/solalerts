@@ -78,3 +78,19 @@ test('/mooners lists calls that ran 5x+ since the call, biggest first', async ()
   assert.doesNotMatch(m, /CCC/);
   assert.match(c.summary(24), /▫️ No socials 1\/1/);
 });
+
+test('/mooners pages past the first 25 for the "Show N more" button', async () => {
+  const prices = new Map();
+  const c = createCalls({ dataDir: mkdtempSync(join(tmpdir(), 'calls-')), getPrices: async () => prices, reply: () => {} });
+  for (let i = 0; i < 30; i++) {
+    c.record({ chain: 'solana', token: 'T' + i, symbol: 'S' + i, price: 1, mcap: 10_000, who: 'w', msgId: i + 1 });
+    prices.set('T' + i, 6 + i);
+  }
+  await c.poll(); await c.poll();
+  assert.equal(c.moonersCount(), 30);
+  assert.match(c.mooners(), /…and 5 more/);
+  const more = c.mooners(168, 5, 25, 25);
+  assert.match(more, /#26–30 of 30/);
+  assert.match(more, /^26\. /m);
+  assert.doesNotMatch(more, /more$/);
+});
