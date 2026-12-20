@@ -8722,3 +8722,83 @@ alert2:
 
 # 6H REVIEW 2026-12-20 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (214th review in a row). No changes.
+
+# DAILY OPS 2026-12-20 (07:06 UTC) + WEEKLY LAW REVIEW:
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in again (06:32, the
+#   214th review in a row). No Solana changes.
+#   RH scorecard (24h) - the burst is easing and 155 recovered:
+#   152 n=57 (burst spillover; usual 25-30), 2x+ 52.6%, 10x+ 0, median 2.16x; scalp_2 ev -0.014 /
+#     ev_lcb -0.147. Best SixM 0x7290 8.6x, OVRD 0x28ef 8.3x, basilisk 0x3ef5 7.3x, SHRINK 6.9x,
+#     Charlie 0x7d34 6.7x, PQAI 0x2c34 6.7x.
+#   155 n=30, 2x+ 73.3%, 5x+ 7, median 3.09x; scalp_2 ev +0.242 / ev_lcb +0.059 (ladder_2_5_20
+#     ev +0.105). Best SixM 6.8x, OVRD 6.7x, SHRINK 6.5x, Taylor 0xf491 5.5x, 0xe289 5.4x.
+#     First positive 155 day since 12-17 -> keeping 155 running looks right.
+# 2) Top mooners (24h, buyers >= 100, top 15):
+#   HOOKED (10, 0 with round_trip_back >= 0.85 - 154 blind by design): CLWCAT 0x157b 91x (86x now,
+#     2,344 buyers), CORTEX 59x (57x), Banthropic 48x -> 15x, CSTONK 41x (32x), AGX 19x -> 2.9x,
+#     and round-trips to ~1x: NODR 0x2f93 27x, BANA 20x, ALM 15x, POURNEAT 13x, NTR 13x.
+#   PLAIN (5), attributed with 3 backtests (48h):
+#     SHRINK 15x - CAUGHT by 152 ($34.8k) and 155 ($37.1k), holding 13.7x from launch.
+#     NODR 0x7b2a 15x - inside the 152/155 frame at $15.3k (3.1x), then round-tripped to 0.99x.
+#     VDOOM 0x5245 38x -> 6.9x (0.7h old) - MISSED at the ratio-5 wall; entry $16.4k = 12.3x.
+#     Djungelskog 14x -> 0.55x and SHROOM 19x -> 0.45x - MISSED at the ratio-5 wall (6.3x /
+#       4.0x from $16k), both drained. Wall blocked 2 knives and cost 1 runner today.
+#     (Every miss passed buyers >= 15 and top_maker < 50; the ratio was the only wall.)
+# 3) Watchlist (repeat names): NODR x2 (both round-tripped - avoid the ticker), SHAREHOLDER x3,
+#   BALL, C (all caught), SHRINK (caught, still holding). New: CLWCAT, CORTEX, CSTONK, VDOOM, SixM,
+#   OVRD, basilisk, Charlie, PQAI, Taylor.
+# 4) EXPERIMENT - the held "152 cap at $45k" idea (d1213 lead), re-tested at n >= 100 (5 backtests).
+#   Cap = add mc < 45000 to 152 (exclusion clause kept, so 155 overlap is unchanged). Removed
+#   slice = 152 minus cap45 (incremental: tokens whose first 152 match is at $45-100k).
+#                           n     2x+    10x+  scalp_2 ev / lcb   ladder_3_10 ev / lcb
+#   168h live 152          254   51.2%   4    -0.032 / -0.096    -0.295 / -0.370
+#   168h cap45             135   60.0%   4    +0.077 / -0.010    -0.095 / -0.218
+#   168h removed           119   41.2%   0    -0.156 / -0.244    -0.523 / -0.572
+#   720h live 152         1322   55.8%  154   +0.026 / -0.002    +0.118 / +0.056
+#   720h cap45            1143   57.4%  153   +0.045 / +0.015    +0.200 / +0.130
+#   720h removed           179   45.8%    1   -0.098 / -0.173    -0.407 / -0.472
+#   FINDING: the $45-100k first entries lose under every policy in both windows (n=119 / 179, both
+#   past the n >= 100 bar) and hold 1 of 154 10x+ tokens in 30 days. Cutting them lifts 152's
+#   30-day ladder_3_10 ev_lcb from +0.056 to +0.130 (+0.074, past the 0.05 margin), passes the
+#   720h rule (lcb >= -0.01) and cuts sends ~47%, including much of the burst spillover.
+#   The 7-day verdict still fails (cap45 168h best lcb -0.010 < 0), so ledger.py would print no
+#   DEPLOY ADVICE - the strategy agent cannot deploy it. QUEUED FOR THE USER'S DECISION.
+#   Proposed 152 condition (lint-clean: launchpad + NOT hooked kept):
+#     launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 *
+#     sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 45000 AND NOT (buyers >= 25
+#     AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)
+#   Rollback (live 152, verbatim): launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND
+#     buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000
+#     AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND
+#     mc < 45000)
+#   Prediction if deployed: ~15-20 sends/day instead of 25-57; 2x+ near 57-60%; same 10x+ catches.
+#   RH backtests: 10 this run; 12-20 total 12.
+# 5) WEEKLY LAW REVIEW (12-14..12-20):
+#   HELD:
+#     - Round-trip law: BALL 15.9x -> 1.03x, HRGL 107x -> 0.45x, SHAREHOLDER 0x6666 68x -> 0.31x,
+#       NODR x2, BANA, ALM, POURNEAT, NTR, Djungelskog, SHROOM. The 2x/ladder exit is what pays.
+#     - Hooked sell-test law: 0 exceptions again (10 hooked mooners today, rtb < 0.85 or NULL on
+#       all). 3+ weeks.
+#     - Ratio-5 law: cost LAURA 919x / SANTABALL 124x (two-sided organic, d1218) and VDOOM today,
+#       blocked Djungelskog / SHROOM drains; the organic 2x stream failed 2 out-of-sample days
+#       (c179, c181). Net keep.
+#     - Regime law: the 12-18..12-20 burst hit 152 and 155 together (155 alarm 3, 152 alarm 1) and
+#       is easing together (155 24h ev_lcb +0.059 today).
+#     - 720h rule: again 7-day FAIL / 30-day PASS (152 720h ladder lcb +0.056 vs 168h -0.096).
+#     - Copies > unique tickers (symbol_reuse): reconfirmed in December (d1219; unique n=24).
+#   NEW:
+#     - Frozen-peak law (d1217): top_maker >= 80-90 single-sender charts are wash-traded synthetic
+#       peaks (16/16 frozen at ATH vs 3.7% of organic 10x+). It closes the top_maker >= 50 re-test
+#       planned for today (c168) - retired, not re-run.
+#     - Entry-band law (today, promoted from the d1213 lead): on plain v4, first entries at
+#       $45-100k lose in both 7d and 30d (n=119 / 179). Proposed 152 cap above.
+#     - Burst (12-18..12-20): 155 sent 35-57/day (usual 7-10) and spread to 152 (57/24h). Owner/dev
+#       columns are empty on plain v4 snapshots, so no dev-farm guard is buildable (c182).
+#   CHANGED:
+#     - 155 reached alarm 3 with no valid rollback target (rev 3864 fails lint). PLAYBOOK has no
+#       path for that case, so it stays the user's call; the agent kept 155 running.
+#   BROKE: nothing. No filter changed all week (edits 6/8/3).
+#   PROCESS: Solana skipped all week (defirobot sign-in, reviews 193-214). Workflow not used in
+#     unattended runs despite repeated ultracode reminders (rule). token_history still needs the
+#     user's pre-approval, so calibration stays blocked. One slip: 3 parallel backtests at c181
+#     (rule: sequential) - corrected since.

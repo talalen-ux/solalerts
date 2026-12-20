@@ -580,7 +580,8 @@
   "[2026-12-19] d1219: RH 24h worst day this month (152 n=27 2x+ 22%, 155 n=35 burst 2x+ 23%). symbol_reuse split on 155 168h: copies (>=4) n=76 lcb -0.177 vs unique (<=3) n=24 lcb -0.419 - copies-stronger law holds in Dec, removed slice n=24 < 100, not deployable.",
   "[2026-12-19] c182 self-improvement: no arms retired (max 4 tests), columns unchanged (96), tests 12/12, calibration blocked. 155 burst (41 sends/24h) -> alarm 1, lcb -0.253. Dev/owner columns (dev_funder_devs, deployer_launches) unpopulated on plain v4 backtest snapshots - no dev-farm guard possible for 152/155.",
   "[2026-12-19] c183 baseline: 152 FAIL 11 (lcb -0.081), 155 FAIL 11 (lcb -0.179, both halves negative), 154 FAIL 39. 155 ALARM 2 during a 2-day burst (~45 sends/day); rollback skipped - rev 3864 fails lint, no restorable target. Keep/pause 155 is the user's call.",
-  "[2026-12-20] c184 health: 152 n=108 lcb -0.121 alarm1; 155 n=74 lcb -0.163 ALARM 3 (improving from -0.230), rollback skipped again (rev 3864 fails lint, no target). Burst spread to 152 (57 sends/24h). candidates []."
+  "[2026-12-20] c184 health: 152 n=108 lcb -0.121 alarm1; 155 n=74 lcb -0.163 ALARM 3 (improving from -0.230), rollback skipped again (rev 3864 fails lint, no target). Burst spread to 152 (57 sends/24h). candidates [].",
+  "[2026-12-20] d1220: 155 24h recovered (n=30, scalp_2 lcb +0.059); 152 n=57 lcb -0.147. Experiment: 152 cap45 - removed $45-100k first entries lose in 168h (n=119, scalp lcb -0.244) and 720h (n=179, -0.173); cap45 720h ladder_3_10 lcb +0.130 vs live +0.056. 168h verdict fails (lcb -0.010) -> no DEPLOY ADVICE; queued for user. Ratio-5 wall: VDOOM missed 12.3x, blocked Djungelskog/SHROOM drains. Weekly law review logged."
  ],
  "held": [
   "f442cb1e1265",
@@ -1009,6 +1010,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-20T02:49:45Z",
+ "updated": "2026-12-20T07:09:28Z",
  "version": 1
 }
