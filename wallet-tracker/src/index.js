@@ -14,6 +14,7 @@ import { formatBuy, formatCompact, alertButtons } from './format.js';
 import { createCalls } from './calls.js';
 import { createSettings } from './settings.js';
 import { focusCheck } from './focus.js';
+import { createScout } from './scout.js';
 import { createPeople } from './people.js';
 import { tokenSafety, safetyLine } from './safety.js';
 import { computeTier, parseNames, distinctPeople } from './tier.js';
@@ -93,6 +94,19 @@ const calls = createCalls({
   trackHours: Number(env.CALL_TRACK_HOURS || 72),
 });
 if (env.MILESTONES !== '0') calls.start();
+
+// Daily wallet scout (src/scout.js): early-by-choice buyers of the day's runners, vetted, posted for a human.
+const SCOUT_HOUR = Number(env.SCOUT_HOUR ?? 13);
+const walletScout = env.SCOUT !== '0'
+  ? createScout({
+      dataDir: resolve(root, env.DATA_DIR || 'data'),
+      rpcUrl: env.FREE_RPC_URL || 'https://solana-rpc.publicnode.com',
+      post: (t) => tg.post(t),
+      tracked: () => new Set(wallets.solana.keys()),
+      solUsd: () => nativeUsd.SOL,
+      hourUtc: SCOUT_HOUR,
+    })
+  : null;
 const SCOUT_PEOPLE = new Set([...SCOUT_SEED].map(personKey));
 function isScout(key) {
   if (SCOUT_PEOPLE.has(key)) return true;
@@ -137,6 +151,7 @@ const HELP = [
   '/first &lt;address or $SYMBOL&gt;: first alert of a token',
   '/links: wallets our wallets funded that started trading',
   '/sells on|off: show or hide sell alerts (admins)',
+  '/scout: latest daily wallet scout (/scout now runs it, admins)',
   '/focus on|off: solo buys only for evening launches with a description (admins)',
 ].join('\n');
 const hoursArg = (arg) => {
@@ -158,6 +173,7 @@ function featuresText() {
     '✅ 🔭 SCOUT: first buy by a wallet that often finds runners first (/scouts)',
     '✅ 🟢 BUY: single tracked buy',
     `${SOLO_NO_SOCIALS === 'full' ? '✅' : SOLO_NO_SOCIALS === 'compact' ? '▫️' : '⛔'} Solo buys of tokens with no X or website: ${SOLO_NO_SOCIALS === 'full' ? 'full alert' : SOLO_NO_SOCIALS === 'compact' ? 'one quiet line' : 'muted'}`,
+    `${on(!!walletScout)} 🔎 Daily wallet scout at ${SCOUT_HOUR}:00 UTC: early buyers of the day's runners, vetted (/scout)`,
     `${on(focusOn())} 🎯 Focus: solo buys only for tokens launched 18-23 UTC with a description (/focus on|off)`,
     `${on(sellsOn())} 🔴 Sell alerts and 🚪 "wallets sold" replies (/sells on|off)`,
     `• Muted: trades under $${NOISE.minUsd}, linked wallets of one trader buying within ${BUNDLE_MS / 1000}s count once`,
@@ -233,6 +249,17 @@ tg.onCommand(async (cmd, arg, m) => {
       const text = `Focus filter is <b>${focusOn() ? 'ON' : 'OFF'}</b>: solo buys alert only for tokens launched 18:00-23:59 UTC with a description (multi-wallet buys always alert). Held back so far: ${n}. ${focusOn() ? 'Turn off: /focus off' : 'Turn on: /focus on'}`;
       return priv ? tg.sendReply(m.chat.id, text) : tg.post(text);
     }
+    if (cmd === 'scout') {
+      if (!walletScout) return;
+      const send = (t) => (priv ? tg.sendReply(m.chat.id, t) : tg.post(t));
+      if (/^now$/i.test(arg)) {
+        if (m.chat.type !== 'channel' && !(m.from && (await tg.isAdmin(m.from.id)))) return;
+        if (walletScout.running) return send('🔎 The scout is already running: results in a few minutes.');
+        send('🔎 Scouting now: takes 5-20 minutes.');
+        return walletScout.runNow().then((t) => t && send(t));
+      }
+      return send(walletScout.last() || `🔎 No scout report yet: it runs daily at ${SCOUT_HOUR}:00 UTC. /scout now runs it now.`);
+    }
     if (cmd === 'menu') return priv ? tg.sendReply(m.chat.id, MENU_TEXT, { replyMarkup: MENU }) : postMenu();
     if (cmd === 'first' && firstAlerts && !firstAlerts.watches(m.chat)) return firstAlerts.answer(arg, m.chat.id, m.message_id);
     const res = await commandText(cmd, arg);
@@ -282,6 +309,7 @@ tg.setCommands([
   { command: 'stats', description: 'Hit-rate leaderboard, or /stats <wallet>' },
   { command: 'links', description: 'Wallets our wallets funded' },
   { command: 'sells', description: 'Sell alerts: /sells on or /sells off' },
+  { command: 'scout', description: 'Daily scout: new wallets worth copying' },
   { command: 'focus', description: 'Focus filter: /focus on or /focus off' },
   { command: 'menu', description: 'Post the tap-button menu' },
   { command: 'features', description: 'Everything the bot does, on/off' },
@@ -547,6 +575,10 @@ for (const chain of Object.keys(CHAINS)) {
   started.push(`${chain} (${wallets.evm.size})`);
 }
 
+if (walletScout) {
+  walletScout.start();
+  started.push(`Daily wallet scout (${SCOUT_HOUR}:00 UTC)`);
+}
 if (firstAlerts) started.push('First-alert button');
 if (!started.length) {
   console.error('No chains configured. See .env.example.');

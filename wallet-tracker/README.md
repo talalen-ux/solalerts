@@ -28,6 +28,18 @@ from signature lists (1,000 transactions per request) instead of reading every t
 
 Read full transactions (`links.mjs`, `analyze.mjs`) only for the shortlist it leaves.
 
+## Daily wallet scout
+
+Once a day (`SCOUT_HOUR`, default 13 UTC; `SCOUT=0` turns it off) the bot looks for wallets worth copying
+that we don't track yet, and posts them to the chat. It never adds a wallet itself.
+It takes the pump.fun tokens on GeckoTerminal's trending list that are under 30h old and worth $100K+, then
+reads who bought each one 30 s to 30 min after launch. The first 30 s are skipped because launch-block buyers
+are snipers that buy every launch. Hits are remembered for 7 days, so a wallet that is early on runners on
+different days adds up. Each candidate is vetted on its recent trades: busy bots (40+ tx/h), wallets buying
+60+ new tokens a day and wallets not up at least 0.5 SOL are dropped. Wallets that bought the same runner in
+the same block are flagged as maybe one owner. `/scout` shows the latest report and `/scout now` runs it now
+(admins). It uses GeckoTerminal and the free RPC (`FREE_RPC_URL`), not Helius credits.
+
 ## Focus filter
 
 `/focus on|off` (admins; on by default, `FOCUS=0` turns it off for good). A solo Solana buy alerts only
