@@ -112,6 +112,7 @@ export function holderStats(r) {
   const holders = (r.topHolders || []).filter((h) => !skip.has(h.owner) && !skip.has(h.address));
   const top10 = holders.slice(0, 10).reduce((s, h) => s + (h.pct || 0), 0);
   const insider = holders.filter((h) => h.insider).reduce((s, h) => s + (h.pct || 0), 0);
+  const maxHolder = holders.reduce((m, h) => Math.max(m, h.pct || 0), 0);
   // Rugcheck sometimes names a program account (e.g. a pump.fun fee vault) as creator: not a person.
   const creator = r.creator && isWallet(r.creator) ? r.creator : null;
   const devNow = creator && typeof r.creatorBalance === 'number' ? r.creatorBalance / 10 ** (r.token.decimals ?? 6) : null;
@@ -123,6 +124,7 @@ export function holderStats(r) {
     devPct: devNow != null ? (devNow / supply) * 100 : null,
     top10Pct: top10,
     insiderPct: insider,
+    maxHolderPct: maxHolder,
     insiderNets: r.graphInsidersDetected || 0,
     supply,
   };
@@ -152,7 +154,19 @@ export function dumpRisk(h, peak) {
     parts.push(`Insiders hold ${fmtPct(h.insiderPct)}`);
   }
   if (!parts.length) return null;
-  return { warn, line: `${warn ? '⚠️' : '👤'} ${parts.join(' · ')}` };
+  const clean = !warn && cleanSpread(h);
+  return { warn, clean, line: `${warn ? '⚠️' : clean ? '✅ Clean spread ·' : '👤'} ${parts.join(' · ')}` };
+}
+
+/**
+ * Clean spread, the holder picture of this month's best runners (top 10 held 16-32%, dev ~0%):
+ * top 10 at most 30%, dev under 2%, insiders under 5%, no single wallet over 8%.
+ * Only said when the top-10 number is known.
+ */
+export const CLEAN = { top10: 30, dev: 2, insider: 5, maxHolder: 8 };
+export function cleanSpread(h) {
+  if (!h || !(h.top10Pct > 0)) return false;
+  return h.top10Pct <= CLEAN.top10 && (h.devPct == null || h.devPct < CLEAN.dev) && (h.insiderPct || 0) < CLEAN.insider && (h.maxHolderPct ?? 0) <= CLEAN.maxHolder;
 }
 
 const fmtPct = (p) => (p === 0 ? '0%' : p < 1 ? `${p.toFixed(1)}%` : `${Math.round(p)}%`);

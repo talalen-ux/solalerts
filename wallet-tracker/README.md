@@ -65,6 +65,12 @@ the top 10 wallets (curve left out) hold 40%+, insiders hold 15%+, or a dev who 
 It uses the rugcheck full report plus the dev's token account history on a free RPC (`FREE_RPC_URL`),
 so it costs no Helius credits. `DEV_CHECK=0` turns it off.
 
+✅ **Clean spread** replaces 👤 when holders look like this month's best runners (their top 10 held
+16-32%, dev about 0%): top 10 at most 30%, dev under 2%, insiders under 5%, and no single wallet over 8%.
+It is a hint, not proof: checked today, dead tokens look just as spread out, so what counts is the
+spread at alert time. `/calls` shows the 2x hit rate of clean vs mixed vs crowded (⚠️) alerts, so the
+tag can be judged on live results.
+
 ## Sell alerts
 
 Sell alerts and the 🚪 "wallets sold" replies are off by default. Post `/sells on` in the channel to
