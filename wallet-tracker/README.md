@@ -39,6 +39,14 @@ different days adds up. Each candidate is vetted on its recent trades: busy bots
 60+ new tokens a day and wallets not up at least 0.5 SOL are dropped. Wallets that bought the same runner in
 the same block are flagged as maybe one owner. `/scout` shows the latest report and `/scout now` runs it now
 (admins). It uses GeckoTerminal and the free RPC (`FREE_RPC_URL`), not Helius credits.
+Early buyers are read from the pump.fun bonding curve, which also covers launchpads built on pump.fun's
+program (tokens without the "pump" ending); other launchpads such as Raydium LaunchLab fall back to the mint's
+own history, which only works while the token isn't too busy.
+
+Each day's picks are then watched read-only for 7 days (`WATCH_DAYS`, at most `WATCH_MAX`=30 at a time,
+`WATCH=0` turns it off): their trades count toward hit rate and PnL, but they never alert. `/watching` shows
+how they're doing, and when the week ends the bot posts each wallet's record. Watched wallets use the
+Solana subscription like tracked ones, so each costs Helius credits while it's watched.
 
 ## Focus filter
 

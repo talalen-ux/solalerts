@@ -15,6 +15,7 @@ import { createCalls } from './calls.js';
 import { createSettings } from './settings.js';
 import { focusCheck } from './focus.js';
 import { createScout } from './scout.js';
+import { createWatch } from './watch.js';
 import { createPeople } from './people.js';
 import { tokenSafety, safetyLine } from './safety.js';
 import { computeTier, parseNames, distinctPeople } from './tier.js';
@@ -97,6 +98,8 @@ if (env.MILESTONES !== '0') calls.start();
 
 // Daily wallet scout (src/scout.js): early-by-choice buyers of the day's runners, vetted, posted for a human.
 const SCOUT_HOUR = Number(env.SCOUT_HOUR ?? 13);
+// Scout picks are watched read-only for WATCH_DAYS: trades feed the stats, never alerts (src/watch.js).
+const watch = createWatch({ dataDir: resolve(root, env.DATA_DIR || 'data'), days: Number(env.WATCH_DAYS || 7), max: Number(env.WATCH_MAX || 30) });
 const walletScout = env.SCOUT !== '0'
   ? createScout({
       dataDir: resolve(root, env.DATA_DIR || 'data'),
@@ -104,6 +107,18 @@ const walletScout = env.SCOUT !== '0'
       post: (t) => tg.post(t),
       tracked: () => new Set(wallets.solana.keys()),
       solUsd: () => nativeUsd.SOL,
+      onPicks: (top) => {
+        if (env.WATCH === '0') return [];
+        const added = [];
+        for (const c of top) {
+          const note = c.hits.map((h) => `$${h.sym}`).join(', ');
+          for (const [a, name] of watch.add([c.w], note)) {
+            sol?.addWallet(a, name);
+            added.push(a);
+          }
+        }
+        return added;
+      },
       hourUtc: SCOUT_HOUR,
     })
   : null;
@@ -152,6 +167,7 @@ const HELP = [
   '/links: wallets our wallets funded that started trading',
   '/sells on|off: show or hide sell alerts (admins)',
   '/scout: latest daily wallet scout (/scout now runs it, admins)',
+  '/watching: scout picks on the 7-day read-only watch and how they do',
   '/focus on|off: solo buys only for evening launches with a description (admins)',
 ].join('\n');
 const hoursArg = (arg) => {
@@ -173,6 +189,7 @@ function featuresText() {
     '✅ 🔭 SCOUT: first buy by a wallet that often finds runners first (/scouts)',
     '✅ 🟢 BUY: single tracked buy',
     `${SOLO_NO_SOCIALS === 'full' ? '✅' : SOLO_NO_SOCIALS === 'compact' ? '▫️' : '⛔'} Solo buys of tokens with no X or website: ${SOLO_NO_SOCIALS === 'full' ? 'full alert' : SOLO_NO_SOCIALS === 'compact' ? 'one quiet line' : 'muted'}`,
+    `${on(!!walletScout && env.WATCH !== '0')} 👀 Scout picks watched read-only for ${env.WATCH_DAYS || 7} days, then reported (/watching)`,
     `${on(!!walletScout)} 🔎 Daily wallet scout at ${SCOUT_HOUR}:00 UTC: early buyers of the day's runners, vetted (/scout)`,
     `${on(focusOn())} 🎯 Focus: solo buys only for tokens launched 18-23 UTC with a description (/focus on|off)`,
     `${on(sellsOn())} 🔴 Sell alerts and 🚪 "wallets sold" replies (/sells on|off)`,
@@ -225,6 +242,7 @@ async function commandText(cmd, arg) {
   if (cmd === 'scouts') return scoutsCard();
   if (cmd === 'stats') return arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.';
   if (cmd === 'links') return links ? links.summary() : 'Linked-wallet tracking is off (LINK_WATCH=0).';
+  if (cmd === 'watching' || cmd === 'watch') return watchingText();
   if (cmd === 'features' || cmd === 'functions') return featuresText();
   if (cmd === 'help' || cmd === 'start') return HELP;
   return null;
@@ -310,6 +328,7 @@ tg.setCommands([
   { command: 'links', description: 'Wallets our wallets funded' },
   { command: 'sells', description: 'Sell alerts: /sells on or /sells off' },
   { command: 'scout', description: 'Daily scout: new wallets worth copying' },
+  { command: 'watching', description: 'Scout picks on the 7-day read-only watch' },
   { command: 'focus', description: 'Focus filter: /focus on or /focus off' },
   { command: 'menu', description: 'Post the tap-button menu' },
   { command: 'features', description: 'Everything the bot does, on/off' },
@@ -530,7 +549,24 @@ const links = LINK_WATCH
   : null;
 
 // Trades from candidate (unconfirmed) linked wallets never alert: a buy confirms the link.
+/** A watched (read-only) wallet: count the trade in the stats, never alert. */
+function recordWatched(trade) {
+  const usd = nativeUsd[trade.spent.symbol] ? trade.spent.amount * nativeUsd[trade.spent.symbol] : null;
+  if (trade.side === 'sell') return stats.recordSell(trade, usd);
+  if (usd && trade.amount > 0) stats.recordBuy(trade, usd / trade.amount, usd);
+}
+function watchingText() {
+  const rows = watch.entries();
+  if (!rows.length) return '👀 No wallets on the read-only watch. The daily /scout adds its picks.';
+  const lines = [`<b>👀 Read-only watch</b> (${rows.length}): trades counted, no alerts`, ''];
+  for (const [a, w] of rows) {
+    const d = Math.floor((Date.now() - w.since) / 86400_000);
+    lines.push(`<code>${a}</code> · day ${d + 1} of ${env.WATCH_DAYS || 7}${w.note ? ` · found on ${w.note}` : ''}`, `   ${stats.lineFor(w.name, 1) || 'no buys followed for 24h yet'}`);
+  }
+  return lines.join('\n');
+}
 async function onSolanaTrade(trade) {
+  if (watch.has(trade.wallet)) return recordWatched(trade);
   if (links?.status(trade.wallet) === 'watching') {
     if (trade.side !== 'buy') return;
     const info = await withTimeout(tokenInfo(trade.chain, trade.token, { solanaHttpUrl }), ENRICH_MS);
@@ -560,6 +596,8 @@ if (wallets.solana.size && solanaHttpUrl) {
     linkMinUsd: Number(env.LINK_MIN_USD || 25),
   });
   started.push(`Solana (${wallets.solana.size})`);
+  for (const [a, w] of watch.entries()) sol.addWallet(a, w.name);
+  if (watch.size) started.push(`Read-only watch (${watch.size})`);
   if (links) {
     links.start();
     started.push(`Linked-wallet watch (${links.size})`);
@@ -587,6 +625,19 @@ if (!started.length) {
 log(`tracking: ${started.join(', ')}`);
 if (!DRY) await tg.check(); // logs exactly what's wrong with the token / chat / admin rights
 if (env.STARTUP_MESSAGE !== '0') tg.post(`✅ Wallet tracker online\n${started.join('\n')}`);
+
+// Wallets whose watch week is over: report their record and stop watching (a human decides on tracking).
+setInterval(() => {
+  const done = watch.expire();
+  if (!done.length) return;
+  const lines = ['<b>👀 Watch week over</b>: how the scout picks did (read-only, no alerts were sent)', ''];
+  for (const [a, w] of done) {
+    sol?.removeWallet(a);
+    lines.push(`<code>${a}</code>${w.note ? ` (found on ${w.note})` : ''}`, stats.walletCard(w.name), '');
+  }
+  lines.push('To track one for real, add it to wallets.csv.');
+  tg.post(lines.join('\n'));
+}, 3600_000).unref();
 
 // Hourly line: how many trades were muted and why (MIN_BUY_USD, REPEAT_MUTE_HOURS, SELL_MIN_PCT, ...).
 setInterval(() => {
