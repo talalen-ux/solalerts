@@ -1,7 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fetchJson, rpcHttp, limiter, log, sleep } from './util.js';
-import { findProgramAddress, b58decode } from './devcheck.js';
 
 /**
  * Daily wallet scout. Finds wallets worth copying that we don't track yet, and posts them for a human
@@ -16,7 +15,6 @@ import { findProgramAddress, b58decode } from './devcheck.js';
  *     SOL are dropped. Wallets that bought the same runner in the same block are flagged as one owner.
  * Uses no Helius credits: GeckoTerminal plus FREE_RPC_URL.
  */
-const PUMP = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 const WSOL = 'So11111111111111111111111111111111111111112';
 const STABLE = new Set([WSOL, 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB']);
 const DAY = 86400_000;
@@ -31,7 +29,7 @@ export const SCOUT_RULES = {
   windowSec: [30, 1800], // "early by choice": 30 s to 30 min after launch
   readsPerRunner: 400,
   minBuySol: 0.2, // dust buys say nothing about conviction
-  sigPages: 40, // 40,000 curve transactions at most before giving up on a spammed curve
+  sigPages: 120, // 120,000 pool transactions at most (busy Raydium pools) before giving up
   keepDays: 7,
   maxTxPerHour: 40,
   maxTokensPerDay: 60,
@@ -183,14 +181,23 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
   }
 
   /**
-   * Early-by-choice buyers of one runner. Read from the pump.fun bonding curve (any pump.fun mint, with or
-   * without the "pump" suffix): it only trades until graduation, so its history is short. Other launchpads
-   * fall back to the mint's own transaction list, which works while the token is not too busy.
+   * Where the token first traded: DexScreener's oldest pair for it (a pump.fun curve, a Raydium CPMM or
+   * LaunchLab pool, a Meteora pool...). That pool's history starts at launch and holds every early trade,
+   * so the scout reads exactly one known account instead of trying addresses.
    */
+  async function launchVenue(mint) {
+    const pairs = await fetchJson(`https://api.dexscreener.com/token-pairs/v1/solana/${mint}`, { timeout: 8000 }).catch(() => null);
+    const first = (Array.isArray(pairs) ? pairs : []).filter((p) => p.pairAddress && p.pairCreatedAt).sort((a, b) => a.pairCreatedAt - b.pairCreatedAt)[0];
+    if (!first) return null;
+    return { account: first.pairAddress, venue: [first.dexId, ...(first.labels || [])].join(' ') };
+  }
+
+  /** Early-by-choice buyers of one runner, read from the pool it launched in. */
   async function earlyBuyers(r) {
-    const curve = findProgramAddress([Buffer.from('bonding-curve'), b58decode(r.mint)], PUMP);
-    const h = (await history(curve)) || (await history(r.mint));
-    if (!h) return { ...r, skipped: 'launch not reachable' };
+    const v = await launchVenue(r.mint);
+    if (!v) return { ...r, skipped: 'no pool on DexScreener' };
+    const h = await history(v.account);
+    if (!h) return { ...r, venue: v.venue, skipped: `${v.venue} pool too busy to read back to launch` };
     const { sigs, oldest } = h;
     const launch = oldest.blockTime * 1000;
     const inWindow = sigs
@@ -207,7 +214,7 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
       if (!b || buyers.has(b.w) || b.sol < rules.minBuySol) continue;
       buyers.set(b.w, { ...b, sec: Math.round((b.at - launch) / 1000), mcUsd: sol ? Math.round((b.sol / b.tokens) * 1e9 * sol) : null });
     }
-    return { ...r, launch, buyers: [...buyers.values()] };
+    return { ...r, venue: v.venue, launch, buyers: [...buyers.values()] };
   }
 
   async function vet(w) {
@@ -257,7 +264,8 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
     const ok = done.filter((d) => d.buyers);
     const lines = [
       '<b>🔎 Daily wallet scout</b>',
-      `Runners checked: ${ok.map((d) => `$${esc(d.sym)}`).join(', ') || 'none'}${done.length > ok.length ? ` (${done.length - ok.length} skipped)` : ''}`,
+      `Runners checked: ${ok.map((d) => `$${esc(d.sym)} (${esc(d.venue)})`).join(', ') || 'none'}`,
+      ...done.filter((d) => !d.buyers).map((d) => `Skipped $${esc(d.sym)}: ${esc(d.skipped)}`),
       `${seen} early buyers in memory (7 days) · bots and losing wallets dropped`,
       '',
     ];
