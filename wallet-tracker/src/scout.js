@@ -7,7 +7,7 @@ import { findProgramAddress, b58decode } from './devcheck.js';
  * Daily wallet scout. Finds wallets worth copying that we don't track yet, and posts them for a human
  * to decide (it never adds a wallet itself).
  *
- *  1. Runners: pump.fun tokens on GeckoTerminal's trending list that are under 30h old (so a free RPC
+ *  1. Runners: tokens from any launchpad on GeckoTerminal's trending list that are under 30h old (so a free RPC
  *     still has their whole history) and already worth $100K+, biggest first. Wash-traded tokens (volume > 50x market cap) are skipped.
  *  2. Early buyers by choice: wallets that bought 30 s to 30 min after launch. The first seconds are left
  *     out on purpose: launch-block buyers are snipers that buy every launch (see README "Scout").
@@ -18,6 +18,7 @@ import { findProgramAddress, b58decode } from './devcheck.js';
  */
 const PUMP = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 const WSOL = 'So11111111111111111111111111111111111111112';
+const STABLE = new Set([WSOL, 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB']);
 const DAY = 86400_000;
 
 export const SCOUT_RULES = {
@@ -29,6 +30,7 @@ export const SCOUT_RULES = {
   maxVolToMcap: 50,
   windowSec: [30, 1800], // "early by choice": 30 s to 30 min after launch
   readsPerRunner: 400,
+  minBuySol: 0.2, // dust buys say nothing about conviction
   sigPages: 40, // 40,000 curve transactions at most before giving up on a spammed curve
   keepDays: 7,
   maxTxPerHour: 40,
@@ -93,7 +95,7 @@ export function profile(w, txs, sigs) {
     tokensPerDay: readHours > 0.5 ? Math.round((bought.length / readHours) * 24) : bought.length,
     winRate: bought.length ? Math.round((bought.filter((d) => d.sol > 0).length / bought.length) * 100) : 0,
     txPerHour: hours > 0 ? Math.round((sigs.length / hours) * 10) / 10 : sigs?.length || 0,
-    hours: Math.round(hours),
+    hours: Math.round(readHours),
   };
 }
 
@@ -132,7 +134,7 @@ export function sameOwnerPairs(cands) {
   return pairs;
 }
 
-export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), solUsd = () => 0, rules = SCOUT_RULES, hourUtc = 13 }) {
+export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), solUsd = () => 0, onPicks = null, rules = SCOUT_RULES, hourUtc = 13 }) {
   const file = join(dataDir, 'scout.json');
   let state = { memory: {}, lastRun: 0, lastReport: null };
   try { state = { ...state, ...JSON.parse(readFileSync(file, 'utf8')) }; } catch { /* first run */ }
@@ -154,7 +156,7 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
       const j = await fetchJson(`https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?duration=24h&page=${page}`, { timeout: 10_000, headers: { accept: 'application/json' } }).catch(() => null);
       for (const p of j?.data || []) {
         const a = p.attributes, mint = p.relationships?.base_token?.data?.id?.split('_')[1];
-        if (!mint || !mint.endsWith('pump') || seen.has(mint)) continue;
+        if (!mint || seen.has(mint) || STABLE.has(mint)) continue;
         const mc = Number(a.market_cap_usd || a.fdv_usd || 0), vol = Number(a.volume_usd?.h24 || 0), liq = Number(a.reserve_in_usd || 0);
         const ageH = (Date.now() - Date.parse(a.pool_created_at)) / 3600_000;
         const gain = Number(a.price_change_percentage?.h24 || 0);
@@ -166,19 +168,30 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
     return [...seen.values()].sort((a, b) => b.mc - a.mc).slice(0, rules.runners);
   }
 
-  /** Early-by-choice buyers of one runner, read from its bonding curve. */
-  async function earlyBuyers(r) {
-    const curve = findProgramAddress([Buffer.from('bonding-curve'), b58decode(r.mint)], PUMP);
-    let before, oldest = null;
+  /** Every signature of `addr` back to its first, or null if there are more than the page cap allows. */
+  async function history(addr) {
+    let before;
     const sigs = [];
     for (let p = 0; p < rules.sigPages; p++) {
-      const page = await rpc('getSignaturesForAddress', [curve, { limit: 1000, ...(before ? { before } : {}) }]);
-      if (!page?.length) break;
+      const page = await rpc('getSignaturesForAddress', [addr, { limit: 1000, ...(before ? { before } : {}) }]);
+      if (!page?.length) return sigs.length ? { sigs, oldest: sigs[sigs.length - 1] } : null;
       sigs.push(...page);
       before = page[page.length - 1].signature;
-      if (page.length < 1000) { oldest = page[page.length - 1]; break; }
+      if (page.length < 1000) return { sigs, oldest: page[page.length - 1] };
     }
-    if (!oldest) return { ...r, skipped: 'launch not reachable' };
+    return null;
+  }
+
+  /**
+   * Early-by-choice buyers of one runner. Read from the pump.fun bonding curve (any pump.fun mint, with or
+   * without the "pump" suffix): it only trades until graduation, so its history is short. Other launchpads
+   * fall back to the mint's own transaction list, which works while the token is not too busy.
+   */
+  async function earlyBuyers(r) {
+    const curve = findProgramAddress([Buffer.from('bonding-curve'), b58decode(r.mint)], PUMP);
+    const h = (await history(curve)) || (await history(r.mint));
+    if (!h) return { ...r, skipped: 'launch not reachable' };
+    const { sigs, oldest } = h;
     const launch = oldest.blockTime * 1000;
     const inWindow = sigs
       .filter((s) => !s.err && s.blockTime && s.blockTime * 1000 >= launch + rules.windowSec[0] * 1000 && s.blockTime * 1000 <= launch + rules.windowSec[1] * 1000)
@@ -191,7 +204,7 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
     const sol = solUsd();
     for (const tx of txs) {
       const b = parseBuy(tx, r.mint);
-      if (!b || buyers.has(b.w) || b.sol <= 0) continue;
+      if (!b || buyers.has(b.w) || b.sol < rules.minBuySol) continue;
       buyers.set(b.w, { ...b, sec: Math.round((b.at - launch) / 1000), mcUsd: sol ? Math.round((b.sol / b.tokens) * 1e9 * sol) : null });
     }
     return { ...r, launch, buyers: [...buyers.values()] };
@@ -232,14 +245,15 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
     }
     vetted.sort((a, b) => b.runners - a.runners || b.p.netSol - a.p.netSol);
     const top = vetted.slice(0, rules.report);
+    const watched = onPicks ? onPicks(top) : [];
     state.lastRun = Date.now();
-    state.lastReport = report(done, top, ranked.length, Math.round((Date.now() - t0) / 60_000));
+    state.lastReport = report(done, top, ranked.length, Math.round((Date.now() - t0) / 60_000), watched);
     save();
     log(`[scout] ${done.length} runners, ${ranked.length} early wallets, ${top.length} passed`);
     return state.lastReport;
   }
 
-  function report(done, top, seen, mins) {
+  function report(done, top, seen, mins, watched = []) {
     const ok = done.filter((d) => d.buyers);
     const lines = [
       '<b>🔎 Daily wallet scout</b>',
@@ -255,12 +269,13 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
       lines.push(
         `${i + 1}. <code>${c.w}</code>`,
         `   Early on ${c.runners} runner${c.runners > 1 ? 's' : ''}: ${entries}`,
-        `   Last ${c.p.hours}h: ${c.p.netSol >= 0 ? '+' : ''}${c.p.netSol} SOL · ${c.p.winRate}% of tokens in profit · ${c.p.tokensPerDay} tokens/day` +
+        `   Recent trades (${c.p.hours}h): ${c.p.netSol >= 0 ? '+' : ''}${c.p.netSol} SOL · ${c.p.winRate}% of tokens in profit · ${c.p.tokensPerDay} tokens/day` +
           (with_.length ? `\n   ⚠️ Same block as ${with_.join(', ')}: maybe one owner` : ''),
         ''
       );
     });
-    lines.push('Nothing was added. To track one, add it to wallets.csv.', `<i>Took ${mins} min.</i>`);
+    if (watched.length) lines.push(`👀 Watching ${watched.length} of them read-only for 7 days (no alerts): /watching shows how they do.`);
+    lines.push('Nothing was added to the tracked list. To track one, add it to wallets.csv.', `<i>Took ${mins} min.</i>`);
     return lines.join('\n');
   }
 
@@ -281,6 +296,8 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
     }
   }
   return {
+    earlyBuyers,
+    vet,
     start() {
       timer = setInterval(tick, 10 * 60_000);
       timer.unref?.();
