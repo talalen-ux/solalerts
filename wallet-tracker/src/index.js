@@ -13,6 +13,7 @@ import { createLinkWatch } from './linkwatch.js';
 import { formatBuy, formatCompact, alertButtons } from './format.js';
 import { createCalls } from './calls.js';
 import { createSettings } from './settings.js';
+import { focusCheck } from './focus.js';
 import { createPeople } from './people.js';
 import { tokenSafety, safetyLine } from './safety.js';
 import { computeTier, parseNames, distinctPeople } from './tier.js';
@@ -37,6 +38,8 @@ const ENRICH_MS = Number(env.ENRICH_TIMEOUT_MS || 900);
 // channel switches them and the choice is kept in DATA_DIR/settings.json.
 const settings = createSettings(resolve(root, env.DATA_DIR || 'data'), { sells: env.ALERT_SELLS === '1' });
 const sellsOn = () => settings.get('sells') === true;
+// Focus filter (/focus on|off): solo Solana buys only for tokens that launched 18-23 UTC with a description.
+const focusOn = () => settings.get('focus') !== false && env.FOCUS !== '0';
 // Alert tiers (see src/tier.js). Defaults come from research/report-2026-12-16*.md; override in Railway.
 const TIER_FAST_MS = Number(env.TIER_FAST_MINUTES || 10) * 60_000;
 const personKey = createPeople(env.PEOPLE);
@@ -134,6 +137,7 @@ const HELP = [
   '/first &lt;address or $SYMBOL&gt;: first alert of a token',
   '/links: wallets our wallets funded that started trading',
   '/sells on|off: show or hide sell alerts (admins)',
+  '/focus on|off: solo buys only for evening launches with a description (admins)',
 ].join('\n');
 const hoursArg = (arg) => {
   const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
@@ -154,6 +158,7 @@ function featuresText() {
     '✅ 🔭 SCOUT: first buy by a wallet that often finds runners first (/scouts)',
     '✅ 🟢 BUY: single tracked buy',
     `${SOLO_NO_SOCIALS === 'full' ? '✅' : SOLO_NO_SOCIALS === 'compact' ? '▫️' : '⛔'} Solo buys of tokens with no X or website: ${SOLO_NO_SOCIALS === 'full' ? 'full alert' : SOLO_NO_SOCIALS === 'compact' ? 'one quiet line' : 'muted'}`,
+    `${on(focusOn())} 🎯 Focus: solo buys only for tokens launched 18-23 UTC with a description (/focus on|off)`,
     `${on(sellsOn())} 🔴 Sell alerts and 🚪 "wallets sold" replies (/sells on|off)`,
     `• Muted: trades under $${NOISE.minUsd}, linked wallets of one trader buying within ${BUNDLE_MS / 1000}s count once`,
     '',
@@ -198,6 +203,14 @@ tg.onCommand(async (cmd, arg, m) => {
       const want = /^(on|1|yes)$/i.test(arg) ? true : /^(off|0|no)$/i.test(arg) ? false : null;
       if (want !== null) settings.set('sells', want);
       const text = `Sell alerts are <b>${sellsOn() ? 'ON' : 'OFF'}</b>. ${sellsOn() ? 'Turn off: /sells off' : 'Turn on: /sells on'}`;
+      return priv ? tg.sendReply(m.chat.id, text) : tg.post(text);
+    }
+    if (cmd === 'focus') {
+      if (m.chat.type !== 'channel' && !(m.from && (await tg.isAdmin(m.from.id)))) return;
+      const want = /^(on|1|yes)$/i.test(arg) ? true : /^(off|0|no)$/i.test(arg) ? false : null;
+      if (want !== null) settings.set('focus', want);
+      const n = (muted.get('focus-hour') || 0) + (muted.get('focus-no-description') || 0);
+      const text = `Focus filter is <b>${focusOn() ? 'ON' : 'OFF'}</b>: solo buys alert only for tokens launched 18:00-23:59 UTC with a description (multi-wallet buys always alert). Held back so far: ${n}. ${focusOn() ? 'Turn off: /focus off' : 'Turn on: /focus on'}`;
       return priv ? tg.sendReply(m.chat.id, text) : tg.post(text);
     }
     if (cmd === 'menu') return priv ? tg.sendReply(m.chat.id, MENU_TEXT, { replyMarkup: MENU }) : postMenu();
@@ -250,6 +263,7 @@ tg.setCommands([
   { command: 'stats', description: 'Hit-rate leaderboard, or /stats <wallet>' },
   { command: 'links', description: 'Wallets our wallets funded' },
   { command: 'sells', description: 'Sell alerts: /sells on or /sells off' },
+  { command: 'focus', description: 'Focus filter: /focus on or /focus off' },
   { command: 'menu', description: 'Post the tap-button menu' },
   { command: 'features', description: 'Everything the bot does, on/off' },
   { command: 'help', description: 'All commands' },
@@ -397,6 +411,13 @@ async function onBuy(buy) {
   const copycatP = COPYCAT_CHECK && buy.side === 'buy' && info.symbol ? withTimeout(copycatOf(buy.chain, buy.token, info.symbol, info), 1200) : null;
   const [safetyRes, copycat] = await Promise.all([safetyP, copycatP]);
   const safety = safetyRes ? safetyLine(safetyRes) : null;
+  if (focusOn() && buy.side === 'buy' && buy.chain === 'solana' && !tier && buyers.length < 2 && safetyRes) {
+    const f = focusCheck({ launchAt: safetyRes.launchAt, description: safetyRes.description });
+    if (!f.pass) {
+      muted.set(f.reason, (muted.get(f.reason) || 0) + 1);
+      return;
+    }
+  }
   // Not awaited: the send queue paces posts, and detection must never wait on it.
   tg.post(
     formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, scout, copycat, top: TOP_PEOPLE, weak: WEAK_PEOPLE, personKey }),

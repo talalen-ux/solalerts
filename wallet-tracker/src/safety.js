@@ -1,5 +1,6 @@
 import { fetchJson, log, withTimeout } from './util.js';
 import { holderStats, devPeak, dumpRisk } from './devcheck.js';
+import { launchDescription } from './focus.js';
 
 const env = process.env;
 const DEV_CHECK = env.DEV_CHECK !== '0';
@@ -45,7 +46,11 @@ async function rugcheck(mint) {
     score: j.score_normalised ?? null,
     risks,
     lpLockedPct: typeof lp === 'number' ? lp : null,
+    // For the focus filter: when rugcheck first saw the token, and the launch description.
+    launchAt: j.detectedAt || null,
+    description: undefined,
   };
+  const descP = launchDescription(j.tokenMeta?.uri).then((d) => (out.description = d));
   if (DEV_CHECK) {
     const h = holderStats(j);
     // The dev history lookup gets 0.9 s; if slower, it still lands in the cache for the next alert.
@@ -54,6 +59,8 @@ async function rugcheck(mint) {
     out.dump = dumpRisk(h, peak);
     if (!peak && h?.creator) devP.then((p) => { if (p) out.dump = dumpRisk(h, p); });
   }
+  // Late metadata still fills the cache for the next alert on this token; unknown never blocks.
+  await withTimeout(descP, DEV_CHECK ? 300 : 900);
   return out;
 }
 

@@ -28,6 +28,14 @@ from signature lists (1,000 transactions per request) instead of reading every t
 
 Read full transactions (`links.mjs`, `analyze.mjs`) only for the shortlist it leaves.
 
+## Focus filter
+
+`/focus on|off` (admins; on by default, `FOCUS=0` turns it off for good). A solo Solana buy alerts only
+when the token launched between 18:00 and 23:59 UTC and its launch metadata has a description: in a study
+of 34 mooners vs 60 flops bought by the same wallets, 78% of mooners had a description (flops 50%) and 53%
+launched in that window (flops 38%). Buys by two or more tracked wallets, and S/A/CURVE tiers, always alert.
+Missing data never holds an alert back. `/focus` shows how many alerts it held back.
+
 ## Dump check (pump.fun)
 
 On the pump.fun curve nobody can pull liquidity, so the real risk is the dev or insiders dumping.
