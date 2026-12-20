@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fetchJson, rpcHttp, limiter, log, sleep } from './util.js';
+import { findProgramAddress, b58decode } from './devcheck.js';
 
 /**
  * Daily wallet scout. Finds wallets worth copying that we don't track yet, and posts them for a human
@@ -15,6 +16,7 @@ import { fetchJson, rpcHttp, limiter, log, sleep } from './util.js';
  *     SOL are dropped. Wallets that bought the same runner in the same block are flagged as one owner.
  * Uses no Helius credits: GeckoTerminal plus FREE_RPC_URL.
  */
+const PUMP = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 const WSOL = 'So11111111111111111111111111111111111111112';
 const STABLE = new Set([WSOL, 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB']);
 const DAY = 86400_000;
@@ -189,6 +191,9 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
     const pairs = await fetchJson(`https://api.dexscreener.com/token-pairs/v1/solana/${mint}`, { timeout: 8000 }).catch(() => null);
     const first = (Array.isArray(pairs) ? pairs : []).filter((p) => p.pairAddress && p.pairCreatedAt).sort((a, b) => a.pairCreatedAt - b.pairCreatedAt)[0];
     if (!first) return null;
+    // A PumpSwap pool is where a pump.fun curve graduates to; the launch itself happened on the curve,
+    // which DexScreener sometimes no longer lists. The curve address is fixed by the mint, so read that.
+    if (first.dexId === 'pumpswap') return { account: findProgramAddress([Buffer.from('bonding-curve'), b58decode(mint)], PUMP), venue: 'pumpfun curve' };
     return { account: first.pairAddress, venue: [first.dexId, ...(first.labels || [])].join(' ') };
   }
 
@@ -251,7 +256,15 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
       if (vetted.length >= rules.report * 2) break;
     }
     vetted.sort((a, b) => b.runners - a.runners || b.p.netSol - a.p.netSol);
-    const top = vetted.slice(0, rules.report);
+    // Wallets that bought a runner in the same block are probably one owner: keep the best one, list the rest.
+    const pairs = sameOwnerPairs(vetted);
+    const top = [];
+    for (const c of vetted) {
+      if (top.length >= rules.report) break;
+      const twin = top.find((t) => pairs.some((p) => p.includes(t.w) && p.includes(c.w)));
+      if (twin) (twin.twins ||= []).push(c.w);
+      else top.push(c);
+    }
     const watched = onPicks ? onPicks(top) : [];
     state.lastRun = Date.now();
     state.lastReport = report(done, top, ranked.length, Math.round((Date.now() - t0) / 60_000), watched);
@@ -270,15 +283,14 @@ export function createScout({ dataDir, rpcUrl, post, tracked = () => new Set(), 
       '',
     ];
     if (!top.length) lines.push('No wallet passed today. Nothing to add.');
-    const pairs = sameOwnerPairs(top);
     top.forEach((c, i) => {
-      const with_ = pairs.filter((p) => p.includes(c.w)).map((p) => (p[0] === c.w ? p[1] : p[0]).slice(0, 6));
+      const with_ = (c.twins || []).map((w) => w.slice(0, 6));
       const entries = c.hits.map((h) => `$${esc(h.sym)} ${h.mcUsd ? `@ $${fmtK(h.mcUsd)}` : ''} +${Math.round(h.sec / 60)}m`).join(', ');
       lines.push(
         `${i + 1}. <code>${c.w}</code>`,
         `   Early on ${c.runners} runner${c.runners > 1 ? 's' : ''}: ${entries}`,
         `   Recent trades (${c.p.hours}h): ${c.p.netSol >= 0 ? '+' : ''}${c.p.netSol} SOL · ${c.p.winRate}% of tokens in profit · ${c.p.tokensPerDay} tokens/day` +
-          (with_.length ? `\n   ⚠️ Same block as ${with_.join(', ')}: maybe one owner` : ''),
+          (with_.length ? `\n   ⚠️ Probably the same owner as ${with_.join(', ')} (bought in the same block)` : ''),
         ''
       );
     });
