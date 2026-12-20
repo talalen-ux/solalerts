@@ -1,0 +1,171 @@
+{
+ "long_hours": 168,
+ "results": [
+  {
+   "slot": "155",
+   "id": "c1-f6eaaa",
+   "arm": "plain_v4:pred:held_low",
+   "long_hours": 168,
+   "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000 AND (held_pct IS NULL OR held_pct < 60)",
+   "long": {
+    "window_hours": 168,
+    "matched": 119,
+    "scored": 119,
+    "reached": [
+     {
+      "at_least_x": 100,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 50,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 20,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 10,
+      "tokens": 3
+     },
+     {
+      "at_least_x": 5,
+      "tokens": 18
+     },
+     {
+      "at_least_x": 3,
+      "tokens": 40
+     },
+     {
+      "at_least_x": 2,
+      "tokens": 60
+     }
+    ],
+    "post_ath": {
+     "tokens": 1
+    }
+   },
+   "recent": {
+    "window_hours": 72,
+    "matched": 70,
+    "scored": 70,
+    "reached": [
+     {
+      "at_least_x": 100,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 50,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 20,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 10,
+      "tokens": 1
+     },
+     {
+      "at_least_x": 5,
+      "tokens": 10
+     },
+     {
+      "at_least_x": 3,
+      "tokens": 21
+     },
+     {
+      "at_least_x": 2,
+      "tokens": 33
+     }
+    ],
+    "post_ath": {
+     "tokens": 1
+    }
+   }
+  },
+  {
+   "slot": "155",
+   "id": "c2-f46bf7",
+   "arm": "plain_v4:pred:unique_symbol",
+   "long_hours": 168,
+   "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000 AND symbol_reuse <= 3",
+   "long": {
+    "window_hours": 168,
+    "matched": 33,
+    "scored": 33,
+    "reached": [
+     {
+      "at_least_x": 100,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 50,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 20,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 10,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 5,
+      "tokens": 3
+     },
+     {
+      "at_least_x": 3,
+      "tokens": 8
+     },
+     {
+      "at_least_x": 2,
+      "tokens": 16
+     }
+    ],
+    "post_ath": {
+     "tokens": 0
+    }
+   },
+   "recent": {
+    "window_hours": 72,
+    "matched": 23,
+    "scored": 23,
+    "reached": [
+     {
+      "at_least_x": 100,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 50,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 20,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 10,
+      "tokens": 0
+     },
+     {
+      "at_least_x": 5,
+      "tokens": 2
+     },
+     {
+      "at_least_x": 3,
+      "tokens": 6
+     },
+     {
+      "at_least_x": 2,
+      "tokens": 11
+     }
+    ],
+    "post_ath": {
+     "tokens": 0
+    }
+   }
+  }
+ ]
+}

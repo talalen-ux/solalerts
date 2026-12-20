@@ -8825,3 +8825,30 @@ alert2:
 
 # 6H REVIEW 2026-12-20 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (216th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 186 (2026-12-20 18:48 UTC): BASELINE (186 % 3 = 0) + ROLLBACK CHECK on 152,
+#   no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 79 (8 in the last hour - the
+#     burst now sits on 152), 154 0, 155 20.
+#   152 72h n=131, 2x+ 45.0%, 10x+ 2, median 1.95x, scalp_2 ev -0.108 / ev_lcb -0.194 -> ALARM 3.
+#     Rollback target rev 4144 (buy > 4x sell), SAME 72h window: n=142, 2x+ 43.7%, scalp_2 ev
+#     -0.125 / ev_lcb -0.207 - WORSE again -> NO ROLLBACK.
+#   155 72h n=72, 2x+ 47.2%, 10x+ 1, median 1.86x, scalp_2 ev -0.081 / ev_lcb -0.197 -> ALARM 5.
+#     No restorable target (rev 3864 fails lint). Rollback skipped; user's call.
+#   BASELINES (168h long / 72h recent):
+#     152 n=277, 2x+ 50.5%, 10x+ 5, ev_lcb -0.101 -> FAIL 12.
+#     155 n=126, 2x+ 50.0%, 10x+ 3, ev_lcb -0.136 -> FAIL 12.
+#     154 (c165 files) -> FAIL 40.
+#   REPLACE-ME path - candidates.py returned 2 (cooldowns expired), tested sequentially:
+#     c1-f6eaaa 155 + (held_pct IS NULL OR held_pct < 60): 168h n=119 ev_lcb -0.134 (+0.003 vs
+#       155), recent half ev -0.082 -> FAIL. It removes only 7 tokens - near no-op.
+#     c2-f46bf7 155 + symbol_reuse <= 3: 168h n=33 ev_lcb -0.234 -> FAIL (the unique-ticker
+#       slice is the weak one - matches d1219).
+#     ledger.py eval: "NO DEPLOYMENT: no candidate cleared every gate".
+#   The 152 cap-45k proposal (daily ops 12-20) stays with the user (7-day verdict fails, so no
+#     DEPLOY ADVICE; 720h ladder_3_10 lcb +0.130 vs live +0.056).
+#   LEARN (mooners 12h, buyers >= 100): RENTR 0x4082 CAUGHT by 152 ($19.2k, 13.4x) and 155
+#     ($23.7k, 10.8x) - the 3rd RENTR deploy today; CSTONK 0x03ff 91x -> 0 (liquidity gone - hard
+#     rug); CLUD 55x -> 0.39x, THANOS 23x -> 0.37x, 総 21x -> 0.84x (drains); GATE x2 (0x191a
+#     101x holding 81x; 0xea55 27x -> 7.6x); FuckDario 19x (6.7x now).
+#   RH backtests: 9 this run; 12-20 total 24.
