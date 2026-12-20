@@ -201,7 +201,7 @@ function featuresText() {
     '<b>On every alert</b>',
     '✅ Market cap, liquidity, wallet hit rate and PnL',
     `${on(SAFETY)} 🛡 Safety check (rugcheck / honeypot)`,
-    `${on(SAFETY && process.env.DEV_CHECK !== '0')} 👤 Dump check: dev sold %, top 10 and insider holdings`,
+    `${on(SAFETY && process.env.DEV_CHECK !== '0')} 👤 Dump check: dev sold %, top 10 and insider holdings; ✅ Clean spread when holders are spread like this month's best runners`,
     `${on(COPYCAT_CHECK)} ⚠️ Copycat warning when a bigger token has the same ticker`,
     '✅ Buttons: 🌅 Dawn (buy), 🦎 GMGN, 📊 Chart, 𝕏 (account or search), 📋 copy CA, 🧾 Tx',
     '',
@@ -538,7 +538,7 @@ async function onBuy(buy) {
       });
     }
     if (buy.side === 'buy' && msgId) {
-      calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: tier?.curve ? 'CURVE' : tier?.level || (scout ? 'SCOUT' : null), hasSocials: info.hasSocials, onCurve: info.onCurve });
+      calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: tier?.curve ? 'CURVE' : tier?.level || (scout ? 'SCOUT' : null), hasSocials: info.hasSocials, onCurve: info.onCurve, spread: safetyRes?.dump ? (safetyRes.dump.warn ? 'warn' : safetyRes.dump.clean ? 'clean' : 'mid') : null });
     }
   });
   log(

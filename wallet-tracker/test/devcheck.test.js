@@ -64,3 +64,20 @@ test('a program account named as creator is ignored, and old tokens never say "d
   const old = holderStats({ ...report, topHolders: [], detectedAt: '2026-02-13T02:50:10Z' });
   assert.equal(dumpRisk(old, { peak: 0, txs: 0 }).line, '👤 Dev holds 0%');
 });
+
+test('clean spread: spread-out holders, dev out, no insiders, no whale', () => {
+  const holders = Array.from({ length: 10 }, (_, i) => ({ owner: `H${i}`, address: `h${i}`, pct: 2.5 }));
+  const r = dumpRisk(holderStats({ ...report, topHolders: holders }), { peak: 0, txs: 0 });
+  assert.equal(r.clean, true);
+  assert.match(r.line, /^✅ Clean spread · .*Top 10 hold 25%/);
+});
+
+test('not a clean spread: one whale, or insiders, or top 10 too high', () => {
+  const whale = [{ owner: 'W', address: 'w', pct: 12 }, ...Array.from({ length: 5 }, (_, i) => ({ owner: `H${i}`, address: `h${i}`, pct: 2 }))];
+  assert.equal(dumpRisk(holderStats({ ...report, topHolders: whale }), { peak: 0, txs: 0 }).clean, false);
+  assert.equal(dumpRisk(holderStats(report), { peak: 0, txs: 0 }).clean, false); // insiders 18%
+  const heavy = Array.from({ length: 10 }, (_, i) => ({ owner: `H${i}`, address: `h${i}`, pct: 3.5 }));
+  const r = dumpRisk(holderStats({ ...report, topHolders: heavy }), { peak: 0, txs: 0 });
+  assert.equal(r.clean, false);
+  assert.match(r.line, /^👤 /);
+});

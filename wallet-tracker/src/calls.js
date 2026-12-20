@@ -39,14 +39,14 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
   }
 
   /** Record an alert. Only the first alert of a token (within trackHours) becomes the call. */
-  function record({ chain, token, symbol, price, mcap, who, whoKey, msgId, tier, hasSocials, onCurve }) {
+  function record({ chain, token, symbol, price, mcap, who, whoKey, msgId, tier, hasSocials, onCurve, spread }) {
     if (!(price > 0)) return;
     const k = `${chain}:${token}`;
     const prev = calls.get(k);
     if (prev && Date.now() - prev.at < trackHours * 3600_000) return;
     calls.set(k, {
       chain, token, symbol, price0: price, mcap0: mcap || null, at: Date.now(), who, whoKey: whoKey || null, msgId, tier: tier || null,
-      peakX: 1, lastX: 1, hit: 0, soc0: !!hasSocials, curve0: !!onCurve, f: {}, exits: [],
+      peakX: 1, lastX: 1, hit: 0, soc0: !!hasSocials, curve0: !!onCurve, spread0: spread || null, f: {}, exits: [],
     });
     dirty = true;
   }
@@ -183,7 +183,12 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
       if (c.peakX >= 2) v[1]++;
       types.set(t, v);
     }
-    lines.push([...types].map(([t, [n, h]]) => `${t} ${h}/${n}`).join(' · '), '');
+    lines.push([...types].map(([t, [n, h]]) => `${t} ${h}/${n}`).join(' · '));
+    // Holder spread at alert time vs result: is "clean spread" worth anything live?
+    const sp = (f) => { const l = list.filter(f); return l.length ? `${l.filter((c) => c.peakX >= 2).length}/${l.length}` : null; };
+    const clean = sp((c) => c.spread0 === 'clean'), crowded = sp((c) => c.spread0 === 'warn'), mid = sp((c) => c.spread0 === 'mid');
+    if (clean || crowded) lines.push(`Spread: ✅ clean ${clean || '0/0'} · 👤 mixed ${mid || '0/0'} · ⚠️ crowded ${crowded || '0/0'} hit 2x`);
+    lines.push('');
     for (const c of list.slice(0, 15)) {
       const link = c.chain === 'solana' ? `https://dexscreener.com/solana/${c.token}` : `https://dexscreener.com/${c.chain}/${c.token}`;
       lines.push(
