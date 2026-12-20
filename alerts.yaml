@@ -8705,3 +8705,17 @@ alert2:
 
 # 6H REVIEW 2026-12-20 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (213th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 184 (2026-12-20 02:48 UTC): HEALTH (184 % 3 = 1), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 57, 154 0, 155 57 - the burst
+#     (day 3) has spread to 152 (normally ~25-30/day).
+#   152 72h n=108, 2x+ 51.9%, 10x+ 2, median 2.09x, scalp_2 ev -0.024 / ev_lcb -0.121 -> alarm 1
+#     (ledger action ok). Best: BALL 15.9x, C 15.1x, SixM 8.6x, OVRD 8.3x, basilisk 7.3x.
+#   155 72h n=74, 2x+ 50.0%, 10x+ 1, median 2.07x, scalp_2 ev -0.046 / ev_lcb -0.163 -> ALARM 3
+#     (better than c183's -0.230, still under the bar). Best: C 12.1x, SHAREHOLDER 8.7x,
+#     BALL 6.8x, SixM 6.8x, OVRD 6.7x.
+#     Ledger: "ROLLBACK via restore_filter". Same as c183: the only earlier revision (3864)
+#     fails lint (no hooked guard), so there is no restorable target. Rollback SKIPPED;
+#     keeping or pausing 155 stays the user's call.
+#   candidates.py --k 4: [] (no challenger).
+#   RH backtests: 2 this run; 12-20 total 2.
