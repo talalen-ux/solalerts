@@ -8819,3 +8819,6 @@ alert2:
 #     CPU 15x -> 0.6x (drains); RENTR x2 (0x5e1f 38x, 17.6x now; 0xde2f 9.7x -> 0.17x), 総 21x
 #     (15.5x now) holding.
 #   RH backtests: 3 this run; 12-20 total 15.
+
+# 6H REVIEW 2026-12-20 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (215th review in a row). No changes.
