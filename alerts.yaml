@@ -8802,3 +8802,20 @@ alert2:
 #     unattended runs despite repeated ultracode reminders (rule). token_history still needs the
 #     user's pre-approval, so calibration stays blocked. One slip: 3 parallel backtests at c181
 #     (rule: sequential) - corrected since.
+
+# STRATEGY AGENT CYCLE 185 (2026-12-20 10:48 UTC): HEALTH (185 % 3 = 2) + ROLLBACK CHECK on 152,
+#   no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 63, 154 0, 155 26 (155 easing).
+#   152 72h n=118, 2x+ 50.8%, 10x+ 2, median 2.09x, scalp_2 ev -0.036 / ev_lcb -0.129 -> ALARM 2.
+#     Rollback target rev 4144 (buy > 4x sell) on the SAME 72h window: n=129, 2x+ 48.8%, scalp_2
+#     ev -0.061 / ev_lcb -0.149 - WORSE -> NO ROLLBACK (PLAYBOOK: restore only if better).
+#   155 72h n=74, 2x+ 48.6%, 10x+ 1, median 1.89x, scalp_2 ev -0.063 / ev_lcb -0.179 -> ALARM 4.
+#     The 72h window still holds the 12-18/19 burst days (155's own 24h was +0.059 at daily ops).
+#     Rollback skipped again: rev 3864 fails lint, no restorable target. User's call.
+#   candidates.py --k 4: [] (no challenger). The 152 cap-45k proposal (daily ops 12-20) stays
+#     with the user - its 7-day verdict fails, so ledger.py gives no DEPLOY ADVICE.
+#   LEARN (mooners 6h, buyers >= 100): VDOOM 38x -> 0.74x (the ratio-5 miss from daily ops
+#     drained within 4h - the wall's 3rd knife today), CLUD 55x -> 0.39x, THANOS 23x -> 0.37x,
+#     CPU 15x -> 0.6x (drains); RENTR x2 (0x5e1f 38x, 17.6x now; 0xde2f 9.7x -> 0.17x), 総 21x
+#     (15.5x now) holding.
+#   RH backtests: 3 this run; 12-20 total 15.
