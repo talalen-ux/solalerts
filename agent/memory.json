@@ -106,8 +106,8 @@
    "wins": 0
   },
   "plain_v4:pred:no_sweep": {
-   "sum_delta": 0.0391,
-   "tests": 3,
+   "sum_delta": 0.0875,
+   "tests": 4,
    "wins": 0
   },
   "plain_v4:pred:no_untracked": {
@@ -479,6 +479,12 @@
    "passed": 0,
    "run": "runs/c186_eval.json",
    "tested": 2
+  },
+  {
+   "at": "2026-12-21T12:33:26Z",
+   "passed": 0,
+   "run": "runs/c187_eval.json",
+   "tested": 1
   }
  ],
  "facts": [
@@ -589,7 +595,8 @@
   "[2026-12-20] c184 health: 152 n=108 lcb -0.121 alarm1; 155 n=74 lcb -0.163 ALARM 3 (improving from -0.230), rollback skipped again (rev 3864 fails lint, no target). Burst spread to 152 (57 sends/24h). candidates [].",
   "[2026-12-20] d1220: 155 24h recovered (n=30, scalp_2 lcb +0.059); 152 n=57 lcb -0.147. Experiment: 152 cap45 - removed $45-100k first entries lose in 168h (n=119, scalp lcb -0.244) and 720h (n=179, -0.173); cap45 720h ladder_3_10 lcb +0.130 vs live +0.056. 168h verdict fails (lcb -0.010) -> no DEPLOY ADVICE; queued for user. Ratio-5 wall: VDOOM missed 12.3x, blocked Djungelskog/SHROOM drains. Weekly law review logged.",
   "[2026-12-20] c185: 152 alarm 2 (n=118 lcb -0.129); rollback rev 4144 worse (n=129 lcb -0.149) -> kept. 155 alarm 4 (n=74 lcb -0.179), no valid target. VDOOM (ratio-5 miss) drained to 0.74x. candidates [].",
-  "[2026-12-20] c186 baseline: 152 alarm 3 (n=131 lcb -0.194), rb 4144 worse (n=142 -0.207) -> kept; 155 alarm 5 (n=72 -0.197), no target. Baselines FAIL 12/12/40. Candidates c1 held_low (n=119 lcb -0.134) and c2 unique_symbol (n=33 -0.234) both FAIL -> no deployment. RENTR 0x4082 caught 13.4x/10.8x."
+  "[2026-12-20] c186 baseline: 152 alarm 3 (n=131 lcb -0.194), rb 4144 worse (n=142 -0.207) -> kept; 155 alarm 5 (n=72 -0.197), no target. Baselines FAIL 12/12/40. Candidates c1 held_low (n=119 lcb -0.134) and c2 unique_symbol (n=33 -0.234) both FAIL -> no deployment. RENTR 0x4082 caught 13.4x/10.8x.",
+  "[2026-12-21] c187-188 catch-up (late triggers): 152 alarm 4 (n=167 lcb -0.121), rb 4144 worse (n=177 -0.133) -> kept; 155 alarm 6 (n=83 -0.178). Candidates no_sweep (n=124 -0.088), buyers35 (n=76 -0.239), 154 rtb0.85 (n=1) all FAIL. No deployment."
  ],
  "held": [
   "f442cb1e1265",
@@ -599,7 +606,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 3,
+   "alarms": 4,
    "baseline": {
     "ev_lcb": -0.1008,
     "hours": 168.0,
@@ -638,7 +645,7 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 5,
+   "alarms": 6,
    "baseline": {
     "ev_lcb": -0.1363,
     "hours": 168.0,
@@ -1008,14 +1015,13 @@
   "f97d7c38fc16": {
    "arm": "plain_v4:pred:no_sweep",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000 AND (swept_pct IS NULL OR swept_pct < 15)",
-   "date": "2026-12-07T10:48:39Z",
-   "ev_lcb": 0.2508,
-   "n": 118,
-   "note": "c146: n=118 = live 155 count; below the +0.264 bar",
+   "date": "2026-12-21T12:33:26Z",
+   "ev_lcb": -0.0879,
+   "n": 124,
    "pass": false,
    "slot": "155"
   }
  },
- "updated": "2026-12-20T18:49:39Z",
+ "updated": "2026-12-21T12:33:39Z",
  "version": 1
 }

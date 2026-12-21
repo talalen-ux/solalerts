@@ -8852,3 +8852,26 @@ alert2:
 #     rug); CLUD 55x -> 0.39x, THANOS 23x -> 0.37x, 総 21x -> 0.84x (drains); GATE x2 (0x191a
 #     101x holding 81x; 0xea55 27x -> 7.6x); FuckDario 19x (6.7x now).
 #   RH backtests: 9 this run; 12-20 total 24.
+
+# 6H REVIEWS 2026-12-21 00:32 / 06:32 / 12:32 UTC (Solana): SKIPPED - all three triggers reached this
+#   session together at 12:32 (it was idle overnight); defirobot refused the stored sign-in again
+#   (217th-219th reviews in a row). No changes.
+
+# STRATEGY AGENT CYCLES 187-188 (2026-12-21, catch-up run at 12:32 UTC): the 02:48 and 10:48
+#   triggers were delivered late together, so ONE health pass covers both (187 % 3 = 1, 188 % 3 = 2,
+#   both health-only; ledger.py watch ran once). No restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 72, 154 0, 155 16.
+#   152 72h n=167, 2x+ 50.3%, 10x+ 2, median 2.01x, scalp_2 ev -0.043 / ev_lcb -0.121 -> ALARM 4.
+#     Rollback target rev 4144, SAME 72h window: n=177, 2x+ 49.2%, scalp_2 ev -0.057 / ev_lcb
+#     -0.133 - WORSE (4th time) -> NO ROLLBACK. New catch: UFO 0x016e at $20.7k, 9.3x.
+#   155 72h n=83, 2x+ 48.2%, 10x+ 1, median 1.91x, scalp_2 ev -0.069 / ev_lcb -0.178 -> ALARM 6.
+#     No restorable target (rev 3864 fails lint). User's call.
+#   CANDIDATES (candidates.py --k 4; 6 backtests, sequential):
+#     c1-f97d7c 155 + (swept_pct IS NULL OR swept_pct < 15): 168h n=124 ev_lcb -0.088 (+0.048 vs
+#       the 155 champion), 72h identical to live 155 (n=83) -> FAIL (ev_lcb <= 0, recent half < 0).
+#     c2-08f1f1 155 with buyers >= 35: 168h n=76, 2x+ 43.4%, ev_lcb -0.239 -> FAIL on the long
+#       window (later entries); recent window not run.
+#     c3-7575a9 154 with round_trip_back >= 0.85: 336h n=1 (RATCHET 1.7x) -> FAIL (n < 30);
+#       recent window not run. c4 (154 buyers >= 5) not tested - same empty class.
+#     ledger.py eval: "NO DEPLOYMENT: no candidate cleared every gate".
+#   RH backtests: 7 this run; 12-21 total 7.
