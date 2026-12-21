@@ -8875,3 +8875,35 @@ alert2:
 #       recent window not run. c4 (154 buyers >= 5) not tested - same empty class.
 #     ledger.py eval: "NO DEPLOYMENT: no candidate cleared every gate".
 #   RH backtests: 7 this run; 12-21 total 7.
+
+# DAILY OPS 2026-12-21 (07:06 trigger, run late at ~12:45 UTC - the session was idle overnight):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in (219th review in a row).
+#   RH scorecard (24h):
+#   152 n=73 (burst still on 152), 2x+ 52.1%, 10x+ 0, median 2.01x; scalp_2 ev -0.021 / ev_lcb
+#     -0.139. Best UFO 0x016e 9.3x (then 0.46x), SATOSHI 0xb922 6.9x, e/opt 0x263e 5.2x (from $47k),
+#     aura 0x5a0e 5.1x, AGI 0x3b53 4.3x, SANTAMOUSE 0x2e3c 4.3x (from $47k).
+#   155 n=16, 2x+ 56.3%, median 2.81x; scalp_2 ev +0.031 / ev_lcb -0.214 (n too small to read).
+#     Best SATOSHI 0xb922 5.5x, aura 4.4x, AGI 4.1x, SI 0x34ae 3.4x, SATOSHI 0x140d 3.2x.
+# 2) Top mooners (24h, buyers >= 100, top 15):
+#   HOOKED (9, 0 with round_trip_back >= 0.85 - sell-test law holds): GATE 0x191a 101x (88x now),
+#     QFOX 0xf695 76x (51x), 치즈호랑이 0x0346 24x (21x), XRAY 0xc6ee 17x (at ATH), GATE 0xea55 27x ->
+#     5.4x, MIRAI 11x -> 5.9x, CSM 9.9x -> 3.0x, Nikumar 8.9x -> 4.4x, KIN3TIQ 16x -> 0.84x.
+#   PLAIN (6), attributed with 2 backtests (48h):
+#     UFO 23x -> 0.46x: CAUGHT by 152 at $20.7k (9.3x), then round-tripped.
+#     AGI 11x -> 1.0x: CAUGHT by 152 ($19.5k, 4.3x) and 155 ($20.9k, 4.1x).
+#     MERTIMUS 16x -> 0.34x and PEPEMAS 9x -> 0.10x: MISSED at the ratio-5 wall (passed buyers /
+#       top_maker at $25-27k), both drained - the wall blocked 2 knives.
+#     SATOSHI 0x9b5a 10x -> 0.04x: launched at $40k, failed the buyers/top_maker walls; drained.
+#     BORRO 9x -> 1.0x: in the band only at 1.5x. No runner was missed today.
+# 3) Watchlist (repeat names): SATOSHI x3 (0xb922 caught 6.9x, 0x140d caught 3.2x, 0x9b5a drained -
+#   copies of a hot ticker, mixed), GATE x2 (both hooked), RENTR x3 (yesterday), UFO. New: QFOX,
+#   치즈호랑이, XRAY, MIRAI, Nikumar, aura, NETCOIN, e/opt, SANTAMOUSE.
+# 4) EXPERIMENT - first out-of-sample day for the 152 cap-45k proposal (1 backtest):
+#     152 24h                n=73, 2x+ 52.1%; scalp_2 ev -0.021 / lcb -0.139; ladder_3_10 ev -0.317
+#     cap45 (kept)           n=35, 2x+ 48.6%; scalp_2 ev -0.064 / lcb -0.229; ladder_3_10 ev -0.215
+#     removed $45-100k       n=38, 2x+ 55.3%; scalp_2 ev +0.019 / lcb -0.144; ladder_3_10 ev -0.410
+#   Day 1 is MIXED: the removed band did better on a 2x scalp (e/opt 5.2x and SANTAMOUSE 4.3x came
+#   from ~$47k) and worse on the 3x/10x ladder. n=35/38 is far below the n >= 100 bar, so it neither
+#   confirms nor breaks the 7d/30d result (removed slice n=119/179, every policy negative). The
+#   proposal stays with the user; tracking continues daily.
+#   RH backtests: 5 this run; 12-21 total 12.
