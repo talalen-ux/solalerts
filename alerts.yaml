@@ -8907,3 +8907,6 @@ alert2:
 #   confirms nor breaks the 7d/30d result (removed slice n=119/179, every policy negative). The
 #   proposal stays with the user; tracking continues daily.
 #   RH backtests: 5 this run; 12-21 total 12.
+
+# 6H REVIEW 2026-12-21 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (220th review in a row). No changes.
