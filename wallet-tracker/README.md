@@ -71,6 +71,20 @@ It is a hint, not proof: checked today, dead tokens look just as spread out, so 
 spread at alert time. `/calls` shows the 2x hit rate of clean vs mixed vs crowded (⚠️) alerts, so the
 tag can be judged on live results.
 
+## Runner score
+
+Solana buy alerts on tokens at $50K+ market cap get a line such as
+`🚀 Runner score 3/4 · ⚡ $50K+ in 9m · 1h vol $180K · few insiders`. It comes from a study of 119
+Solana tokens measured from their first $50K (2026-12-21), where speed and a clean early buyer base
+separated runners from flops and wallet counts did not:
+
+- **+2** reached $50K within 15 minutes of launch, **+1** within 60 minutes;
+- **+1** $60K+ traded in the last hour (DexScreener);
+- **+1** insiders hold under 5% (rugcheck), **-1** when insiders hold 15%+ or the dump check warns.
+
+The study's sample was small and partly chosen from known winners, so `/calls` shows the 2x hit rate
+of 🚀 3-4 vs 1-2 vs 0 alerts to judge the score live. `RUNNER_SCORE=0` turns it off.
+
 ## Sell alerts
 
 Sell alerts and the 🚪 "wallets sold" replies are off by default. Post `/sells on` in the channel to

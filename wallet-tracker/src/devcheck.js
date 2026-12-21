@@ -155,7 +155,7 @@ export function dumpRisk(h, peak) {
   }
   if (!parts.length) return null;
   const clean = !warn && cleanSpread(h);
-  return { warn, clean, line: `${warn ? '⚠️' : clean ? '✅ Clean spread ·' : '👤'} ${parts.join(' · ')}` };
+  return { warn, clean, insiderPct: h.insiderPct ?? null, line: `${warn ? '⚠️' : clean ? '✅ Clean spread ·' : '👤'} ${parts.join(' · ')}` };
 }
 
 /**
