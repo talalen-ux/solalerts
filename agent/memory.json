@@ -2,7 +2,7 @@
  "arms": {
   "hooked_verified:buyers:down": {
    "sum_delta": 0.0754,
-   "tests": 2,
+   "tests": 3,
    "wins": 0
   },
   "hooked_verified:mc_max:down": {
@@ -40,12 +40,12 @@
   },
   "hooked_verified:rtb:down": {
    "sum_delta": -0.0615,
-   "tests": 2,
+   "tests": 3,
    "wins": 0
   },
   "hooked_verified:top:up": {
    "sum_delta": 0.0754,
-   "tests": 3,
+   "tests": 4,
    "wins": 0
   },
   "plain_v4:buyers:down": {
@@ -54,8 +54,8 @@
    "wins": 0
   },
   "plain_v4:buyers:up": {
-   "sum_delta": -0.0996,
-   "tests": 3,
+   "sum_delta": -0.2026,
+   "tests": 4,
    "wins": 0
   },
   "plain_v4:mc_max:down": {
@@ -597,7 +597,8 @@
   "[2026-12-20] c185: 152 alarm 2 (n=118 lcb -0.129); rollback rev 4144 worse (n=129 lcb -0.149) -> kept. 155 alarm 4 (n=74 lcb -0.179), no valid target. VDOOM (ratio-5 miss) drained to 0.74x. candidates [].",
   "[2026-12-20] c186 baseline: 152 alarm 3 (n=131 lcb -0.194), rb 4144 worse (n=142 -0.207) -> kept; 155 alarm 5 (n=72 -0.197), no target. Baselines FAIL 12/12/40. Candidates c1 held_low (n=119 lcb -0.134) and c2 unique_symbol (n=33 -0.234) both FAIL -> no deployment. RENTR 0x4082 caught 13.4x/10.8x.",
   "[2026-12-21] c187-188 catch-up (late triggers): 152 alarm 4 (n=167 lcb -0.121), rb 4144 worse (n=177 -0.133) -> kept; 155 alarm 6 (n=83 -0.178). Candidates no_sweep (n=124 -0.088), buyers35 (n=76 -0.239), 154 rtb0.85 (n=1) all FAIL. No deployment.",
-  "[2026-12-21] d1221 (late): 152 24h n=73 lcb -0.139; 155 n=16. Plain misses MERTIMUS/PEPEMAS (ratio-5) and SATOSHI 0x9b5a all drained; UFO/AGI caught. Cap45 forward day 1 mixed: removed band n=38 scalp ev +0.019 vs kept n=35 -0.064, ladder worse (-0.410 vs -0.215)."
+  "[2026-12-21] d1221 (late): 152 24h n=73 lcb -0.139; 155 n=16. Plain misses MERTIMUS/PEPEMAS (ratio-5) and SATOSHI 0x9b5a all drained; UFO/AGI caught. Cap45 forward day 1 mixed: removed band n=38 scalp ev +0.019 vs kept n=35 -0.064, ladder worse (-0.410 vs -0.215).",
+  "[2026-12-21] c189 baseline+self-improve: 152 OK (n=172 lcb -0.052, alarms reset); 155 alarm 7 (n=88 -0.140, improving). Baselines 152 -0.038 / 155 -0.069 FAIL 13. 154 candidates n=1 FAIL. Recorded 4 long-only arm tests in memory. Columns 96 unchanged; tests OK; calibration blocked."
  ],
  "held": [
   "f442cb1e1265",
@@ -607,16 +608,16 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 4,
+   "alarms": 0,
    "baseline": {
-    "ev_lcb": -0.1008,
+    "ev_lcb": -0.0383,
     "hours": 168.0,
-    "n": 277,
-    "source": "2026-12-20T18:49:01Z"
+    "n": 292,
+    "source": "2026-12-21T18:48:44Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 12,
+   "failures": 13,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -628,11 +629,11 @@
     "ev_lcb": -0.6655,
     "hours": 336.0,
     "n": 1,
-    "source": "2026-12-20T18:49:01Z"
+    "source": "2026-12-21T18:48:44Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 40,
+   "failures": 41,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -646,15 +647,15 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 6,
+   "alarms": 7,
    "baseline": {
-    "ev_lcb": -0.1363,
+    "ev_lcb": -0.0688,
     "hours": 168.0,
-    "n": 126,
-    "source": "2026-12-20T18:49:01Z"
+    "n": 128,
+    "source": "2026-12-21T18:48:44Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 12,
+   "failures": 13,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -689,9 +690,10 @@
   "08f1f119603b": {
    "arm": "plain_v4:buyers:up",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 35 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "date": "2026-12-07T02:48:32Z",
-   "ev_lcb": 0.0834,
-   "n": 19,
+   "date": "2026-12-21T18:49:15Z",
+   "ev_lcb": -0.239,
+   "n": 76,
+   "note": "long window only (failed before the recent window was needed), c187/c189",
    "pass": false,
    "slot": "155"
   },
@@ -725,10 +727,11 @@
   },
   "403c89527132": {
    "arm": "hooked_verified:buyers:down",
-   "date": "2026-12-07T10:48:39Z",
-   "ev_lcb": null,
+   "cond": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 5 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
+   "date": "2026-12-21T18:49:15Z",
+   "ev_lcb": -0.6655,
    "n": 1,
-   "note": "c146: union of all three 154 loosenings = n=1 on 336h; cannot pass",
+   "note": "long window only (failed before the recent window was needed), c187/c189",
    "pass": false,
    "slot": "154"
   },
@@ -752,10 +755,11 @@
   },
   "4b5d7fa7f02f": {
    "arm": "hooked_verified:top:up",
-   "date": "2026-12-07T10:48:39Z",
-   "ev_lcb": null,
+   "cond": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 70 AND mc > 30000 AND mc < 200000",
+   "date": "2026-12-21T18:49:15Z",
+   "ev_lcb": -0.6655,
    "n": 1,
-   "note": "c146: union of all three 154 loosenings = n=1 on 336h; cannot pass",
+   "note": "long window only (failed before the recent window was needed), c187/c189",
    "pass": false,
    "slot": "154"
   },
@@ -807,10 +811,11 @@
   },
   "7575a953d1a3": {
    "arm": "hooked_verified:rtb:down",
-   "date": "2026-12-07T10:48:39Z",
-   "ev_lcb": null,
+   "cond": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.85 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
+   "date": "2026-12-21T18:49:15Z",
+   "ev_lcb": -0.6655,
    "n": 1,
-   "note": "c146: union of all three 154 loosenings = n=1 on 336h; cannot pass",
+   "note": "long window only (failed before the recent window was needed), c187/c189",
    "pass": false,
    "slot": "154"
   },
@@ -1023,6 +1028,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-21T12:34:45Z",
+ "updated": "2026-12-21T18:49:50Z",
  "version": 1
 }

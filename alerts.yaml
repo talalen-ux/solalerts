@@ -8910,3 +8910,30 @@ alert2:
 
 # 6H REVIEW 2026-12-21 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (220th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 189 (2026-12-21 18:48 UTC): BASELINE (189 % 3 = 0) + SELF-IMPROVEMENT
+#   (189 % 7 = 0), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 62, 154 0, 155 21.
+#   152 72h n=172, 2x+ 55.8%, 10x+ 1, median 2.20x, scalp_2 ev +0.025 / ev_lcb -0.052 -> OK
+#     (alarm streak 4 -> 0; the burst tokens are now running - RENTR 13.4x, UFO 9.3x).
+#   155 72h n=88, 2x+ 51.1%, 10x+ 1, median 2.08x, scalp_2 ev -0.033 / ev_lcb -0.140 -> ALARM 7
+#     (improving: -0.197 -> -0.178 -> -0.140). No restorable target (rev 3864 fails lint).
+#   BASELINES (168h long / 72h recent) - both plain slots improving:
+#     152 n=292, 2x+ 55.5%, 10x+ 4, ev_lcb -0.038 -> FAIL 13 (was -0.101 at c186).
+#     155 n=128, 2x+ 55.5%, 10x+ 3, ev_lcb -0.069 -> FAIL 13 (was -0.136).
+#     154 (c165 files) -> FAIL 41.
+#   CANDIDATES (candidates.py --k 4, 2 backtests): c1 154 buyers >= 5 and c3 154 top_maker < 70 ->
+#     336h n=1 each (RATCHET 1.7x) -> FAIL (n < 30). c2 (154 rtb >= 0.85) and c4 (155 buyers >= 35)
+#     were already tested this morning (c187: n=1 / ev_lcb -0.239) - not re-run.
+#   SELF-IMPROVEMENT:
+#     - Memory fix: arm tests that failed on the long window alone were never recorded (ledger.py
+#       eval only logs full long+recent runs), so candidates.py kept re-proposing them. Recorded
+#       4 of them in memory (arms + tested hashes, pass=False): plain_v4:buyers:up (now 4 tests),
+#       hooked_verified:rtb:down (3), hooked_verified:buyers:down (3), hooked_verified:top:up (4).
+#       Max tests per arm is 4 -> none reach the >= 8-test retire bar yet.
+#     - Columns: 96, no diff vs runs/columns_c154.json. Unit tests OK.
+#     - Calibration still blocked (token_history needs the user's pre-approval).
+#   LEARN (mooners 12h, buyers >= 100): BIRCAT 115x (56x now), ADA 23x (12x), 치즈호랑이 24x (21x),
+#     NLV 16x (5.8x) - all hooked or other venues (validate: 0 plain); QUANTUM 49x -> 0.96x and
+#     NODAL 33x -> 0.92x (pons, graduated) round-tripped; UFO and MERTIMUS as in daily ops.
+#   RH backtests: 6 this run; 12-21 total 18.
