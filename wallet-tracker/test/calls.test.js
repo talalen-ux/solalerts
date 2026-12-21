@@ -94,3 +94,14 @@ test('/mooners pages past the first 25 for the "Show N more" button', async () =
   assert.match(more, /^26\. /m);
   assert.doesNotMatch(more, /more$/);
 });
+
+test('/calls scores the runner score against results', async () => {
+  const prices = new Map([['A', 1], ['B', 1], ['C', 1]]);
+  const c = createCalls({ dataDir: mkdtempSync(join(tmpdir(), 'calls-')), getPrices: async () => prices, reply: () => {} });
+  c.record({ chain: 'solana', token: 'A', symbol: 'AAA', price: 1, mcap: 60_000, who: 'w', msgId: 1, runner: 4 });
+  c.record({ chain: 'solana', token: 'B', symbol: 'BBB', price: 1, mcap: 60_000, who: 'w', msgId: 2, runner: 1 });
+  c.record({ chain: 'solana', token: 'C', symbol: 'CCC', price: 1, mcap: 60_000, who: 'w', msgId: 3, runner: 0 });
+  prices.set('A', 3); prices.set('B', 1.2); prices.set('C', 0.5);
+  await c.poll(); await c.poll();
+  assert.match(c.summary(24), /Runner score: 🚀 3-4 1\/1 · 1-2 0\/1 · 0 0\/1 hit 2x/);
+});

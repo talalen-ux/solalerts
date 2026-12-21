@@ -18,6 +18,7 @@ import { createScout } from './scout.js';
 import { createWatch } from './watch.js';
 import { createPeople } from './people.js';
 import { tokenSafety, safetyLine } from './safety.js';
+import { runnerScore } from './runner.js';
 import { computeTier, parseNames, distinctPeople } from './tier.js';
 import { noiseRules, muteReason } from './noise.js';
 import { withTimeout, log, rpcUsage } from './util.js';
@@ -53,6 +54,12 @@ const SAFETY = env.SAFETY_CHECK !== '0';
 const SOLO_NO_SOCIALS = ['compact', 'mute', 'full'].includes(env.SOLO_NO_SOCIALS) ? env.SOLO_NO_SOCIALS : 'compact';
 const CURVE_TIER = env.CURVE_TIER !== '0';
 const COPYCAT_CHECK = env.COPYCAT_CHECK !== '0';
+const RUNNER_SCORE = env.RUNNER_SCORE !== '0';
+// Earliest known launch time (ms) from DexScreener's pair and rugcheck's first sighting.
+const earliest = (...ts) => {
+  const v = ts.map((t) => (t ? new Date(t).getTime() : NaN)).filter(Number.isFinite);
+  return v.length ? Math.min(...v) : null;
+};
 // Scouts: people who are usually FIRST into tokens that run (2026-12-16/17 scans; override with SCOUT_WALLETS). Their first buy of a
 // token is marked 🔭. The list also learns from live calls: 4+ calls in 14 days with 30%+ reaching 3x.
 const SCOUT_SEED = parseNames(env.SCOUT_WALLETS ?? 'siris,zinc,coyote pf,gr3g sife,kenzo pf,Tomj pf,Dipwheeler #1,maybe AB');
@@ -202,6 +209,7 @@ function featuresText() {
     '✅ Market cap, liquidity, wallet hit rate and PnL',
     `${on(SAFETY)} 🛡 Safety check (rugcheck / honeypot)`,
     `${on(SAFETY && process.env.DEV_CHECK !== '0')} 👤 Dump check: dev sold %, top 10 and insider holdings; ✅ Clean spread when holders are spread like this month's best runners`,
+    `${on(RUNNER_SCORE)} 🚀 Runner score 0-4 on Solana buys at $50K+: fast to $50K, $60K+ 1h volume, few insiders`,
     `${on(COPYCAT_CHECK)} ⚠️ Copycat warning when a bigger token has the same ticker`,
     '✅ Buttons: 🌅 Dawn (buy), 🦎 GMGN, 📊 Chart, 𝕏 (account or search), 📋 copy CA, 🧾 Tx',
     '',
@@ -493,7 +501,11 @@ async function onBuy(buy) {
   }
   const copycatP = COPYCAT_CHECK && buy.side === 'buy' && info.symbol ? withTimeout(copycatOf(buy.chain, buy.token, info.symbol, info), 1200) : null;
   const [safetyRes, copycat] = await Promise.all([safetyP, copycatP]);
-  const safety = safetyRes ? safetyLine(safetyRes) : null;
+  // Runner score (src/runner.js): fast to $50K, strong volume, few insiders. Solana buys only.
+  const runner = RUNNER_SCORE && buy.side === 'buy' && buy.chain === 'solana'
+    ? runnerScore({ mcap: info.mcap, launchAt: earliest(info.pairCreatedAt, safetyRes?.launchAt), vol1h: info.vol1h, dump: safetyRes?.dump })
+    : null;
+  const safety = [safetyRes ? safetyLine(safetyRes) : null, runner?.line].filter(Boolean).join('\n') || null;
   if (focusOn() && buy.side === 'buy' && buy.chain === 'solana' && !tier && buyers.length < 2 && safetyRes) {
     const f = focusCheck({ launchAt: safetyRes.launchAt, description: safetyRes.description });
     if (!f.pass) {
@@ -538,7 +550,7 @@ async function onBuy(buy) {
       });
     }
     if (buy.side === 'buy' && msgId) {
-      calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: tier?.curve ? 'CURVE' : tier?.level || (scout ? 'SCOUT' : null), hasSocials: info.hasSocials, onCurve: info.onCurve, spread: safetyRes?.dump ? (safetyRes.dump.warn ? 'warn' : safetyRes.dump.clean ? 'clean' : 'mid') : null });
+      calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: tier?.curve ? 'CURVE' : tier?.level || (scout ? 'SCOUT' : null), hasSocials: info.hasSocials, onCurve: info.onCurve, spread: safetyRes?.dump ? (safetyRes.dump.warn ? 'warn' : safetyRes.dump.clean ? 'clean' : 'mid') : null, runner: runner?.score ?? null });
     }
   });
   log(

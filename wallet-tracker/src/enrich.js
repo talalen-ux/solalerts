@@ -45,6 +45,7 @@ export async function tokenInfo(chain, token, { solanaHttpUrl, evmMeta } = {}) {
       pairCreatedAt: p.pairCreatedAt || null,
       dex: p.dexId,
       change1h: p.priceChange?.h1,
+      vol1h: p.volume?.h1 ?? null,
       twitter: p.info?.socials?.find((s) => s.type === 'twitter')?.url,
       // Any X / Telegram / website listed. Known = DexScreener had a pair, so "no socials" is real.
       hasSocials: !!(p.info?.socials?.length || p.info?.websites?.length),
