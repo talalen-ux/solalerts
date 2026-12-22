@@ -6,6 +6,29 @@ const env = process.env;
 const DEV_CHECK = env.DEV_CHECK !== '0';
 const FREE_RPC = env.FREE_RPC_URL || 'https://solana-rpc.publicnode.com';
 
+// Token-factory ring (2026-12-22): Top30 #1's dev wallet, its 4 sell wallets and its 4 fake-demand
+// buyers. They launch ~44 tokens a day and sell into whoever follows; their wallets stay in the
+// holder list at 0% after they sell. FARM_WALLETS (comma-separated) replaces the list; FARM_WALLETS=0 turns it off.
+const FARM_DEFAULT = [
+  '8ZN71XTdVo8yRovnGLmNgW3Tgniw6A4J3JGLvPD686FP', // dev: creates and buys in the creation tx
+  'B8EVJr4HyetViNvJqBbJYHkrQm1o4NJXhumVZxX58iun', // sell wallets: get the dev's tokens by transfer
+  '46qjgvZNdiLxCqJ6oMBf8NoA3dZtC3xuagLpfMLYG8f9',
+  'G3fk9NykrzmcXr4YYmToftFayrC6Y6ACiuc6WCKq3f8B',
+  'Cu1cXMvtXdEafDoPjtvjxgvyXHAK7Yh8AFvuKUVDy6yG',
+  '9e8iqu8PZgGtmbE7yJq1gaqu6pBqcmX77ADVyX6sDWtF', // fake-demand buyers 2 s after launch; send SOL back to the dev
+  '7Tu8PRNofLV8b6jotJLhWAQ7oLMgFLNyCeLSTfimoQH8',
+  'BCSiwiLK2mq694Jw99wFx9U7C6gqUqwfrMdjPTNYC41J',
+  '91puegJFGmrX8nxduaVViSnjaDrSY11xNzn4ZJB26tyu',
+];
+const FARM = new Set(env.FARM_WALLETS === '0' ? [] : env.FARM_WALLETS ? env.FARM_WALLETS.split(',').map((a) => a.trim()).filter(Boolean) : FARM_DEFAULT);
+
+/** True when the rugcheck report shows a known token-factory wallet as creator or among the holders. */
+export function farmHit(report, farm = FARM) {
+  if (!report || !farm.size) return false;
+  if (report.creator && farm.has(report.creator)) return true;
+  return (report.topHolders || []).some((h) => farm.has(h.owner) || farm.has(h.address));
+}
+
 /**
  * Free token-safety second opinion, cached per token. Never a guarantee.
  *  - Solana: rugcheck.xyz report summary (risk list, normalised score 0-100, LP locked %).
@@ -49,6 +72,7 @@ async function rugcheck(mint) {
     // For the focus filter: when rugcheck first saw the token, and the launch description.
     launchAt: j.detectedAt || null,
     description: undefined,
+    farm: farmHit(j),
   };
   const descP = launchDescription(j.tokenMeta?.uri).then((d) => (out.description = d));
   if (DEV_CHECK) {
