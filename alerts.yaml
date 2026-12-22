@@ -8937,3 +8937,6 @@ alert2:
 #     NLV 16x (5.8x) - all hooked or other venues (validate: 0 plain); QUANTUM 49x -> 0.96x and
 #     NODAL 33x -> 0.92x (pons, graduated) round-tripped; UFO and MERTIMUS as in daily ops.
 #   RH backtests: 6 this run; 12-21 total 18.
+
+# 6H REVIEW 2026-12-22 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (221st review in a row). No changes.
