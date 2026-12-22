@@ -29,7 +29,7 @@ test('first line says who bought how much of what', () => {
 test('timer line names who was first and how long before this buy', () => {
   const tier = { level: 'S', count: 5, fastMs: 71 * 60_000, firstName: 'zinc', top: [] };
   const t = formatBuy({ ...buy, name: 'kenzo pf' }, { symbol: 'W' }, { spentUsd: 500, buyers: ['zinc', 'kenzo pf'], nth: 1, tier });
-  assert.match(t, /⏱ First in: zinc, 71m before this buy/);
+  assert.match(t, /With zinc, in 71m before/);
 });
 
 test('button row 2: plain X (account or search), copy-CA, Tx', async () => {
@@ -48,13 +48,13 @@ test('alerts carry a links line (Dawn, GMGN, Chart, X, Tx) and no "No flags" / "
   const { safetyLine } = await import('../src/safety.js');
   const buy = { chain: 'solana', side: 'buy', token: 'Mint111', wallet: 'W111', name: 'alice', sig: 'Sig111', spent: { amount: 1, symbol: 'SOL' } };
   const withX = alertLinks(buy, { twitter: 'https://x.com/proj' });
-  assert.match(withX, /<a href="https:\/\/x\.com\/proj">𝕏<\/a>/);
+  assert.match(withX, /<a href="https:\/\/x\.com\/proj">X<\/a>/);
   assert.match(withX, /DawnTradeBot\?start=Mint111.*gmgn\.ai\/sol\/token\/Mint111.*dexscreener\.com\/solana\/Mint111.*>Tx</);
-  assert.match(alertLinks(buy, {}), /x\.com\/search\?q=Mint111&amp;f=live">𝕏 search</);
+  assert.match(alertLinks(buy, {}), /x\.com\/search\?q=Mint111&amp;f=live">X search</);
   assert.equal(safetyLine({ level: 'ok', risks: [], lpLockedPct: 100, dump: { clean: true, warn: false, line: '✅ Clean spread · Top 10 hold 22%' } }), null);
   assert.match(safetyLine({ level: 'ok', risks: [], dump: { clean: false, warn: true, line: '⚠️ Dev sold 80%' } }), /^⚠️ Dev sold 80%$/);
   assert.match(safetyLine({ level: 'danger', risks: [{ name: 'Mint authority', level: 'danger' }] }), /⛔ Mint authority/);
   const text = formatBuy(buy, { symbol: 'MONA', mcap: 74_300, twitter: 'https://x.com/proj' }, { spentUsd: 500, buyers: ['alice'], nth: 1, safety: null, personKey: (n) => n });
-  assert.match(text, /🔗 .*𝕏/);
+  assert.match(text, /GMGN.*>X<\/a>/);
   assert.doesNotMatch(text, /No flags|Clean spread/);
 });

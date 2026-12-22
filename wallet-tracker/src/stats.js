@@ -124,7 +124,7 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
   };
   const x = (m) => (m >= 10 ? m.toFixed(0) : m.toFixed(1)) + 'x';
 
-  /** One line for an alert, e.g. "kenzo pf: 7/12 buys hit 2x (58%) · median peak 2.4x". */
+  /** One short line for an alert, e.g. "7/12 hit 2x (58%) · +$3.1K realized". */
   /** Numbers for machine consumers (webhook): null fields when there is no data yet. */
   function statsFor(name) {
     const s = summary().get(person(name));
@@ -144,8 +144,8 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
     const s = summary().get(person(name));
     if (!s) return null;
     const parts = [];
-    if (s.n >= minSample) parts.push(`${s.hits}/${s.n} buys hit ${hitMultiple}x (${Math.round((s.hits / s.n) * 100)}%) · median peak ${x(median(s.peaks))}`);
-    if (s.closed >= minSample) parts.push(`${s.wins}/${s.closed} trades in profit, ${money(s.pnl)}`);
+    if (s.n >= minSample) parts.push(`${s.hits}/${s.n} hit ${hitMultiple}x (${Math.round((s.hits / s.n) * 100)}%)`);
+    if (s.closed >= minSample) parts.push(`${money(s.pnl)} realized`);
     return parts.length ? parts.join(' · ') : null;
   }
 

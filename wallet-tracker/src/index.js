@@ -530,7 +530,7 @@ async function onBuy(buy) {
   const runner = RUNNER_SCORE && buy.side === 'buy' && buy.chain === 'solana'
     ? runnerScore({ mcap: info.mcap, launchAt: earliest(info.pairCreatedAt, safetyRes?.launchAt), vol1h: info.vol1h, dump: safetyRes?.dump })
     : null;
-  const safety = [safetyRes ? safetyLine(safetyRes) : null, runner?.line].filter(Boolean).join('\n') || null;
+  const safety = safetyRes ? safetyLine(safetyRes) : null;
   if (focusOn() && buy.side === 'buy' && buy.chain === 'solana' && !tier && buyers.length < 2 && safetyRes) {
     const f = focusCheck({ launchAt: safetyRes.launchAt, description: safetyRes.description });
     if (!f.pass) {
@@ -540,7 +540,7 @@ async function onBuy(buy) {
   }
   // Not awaited: the send queue paces posts, and detection must never wait on it.
   tg.post(
-    formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, scout, copycat, top: TOP_PEOPLE, weak: WEAK_PEOPLE, personKey })
+    formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, runner, scout, copycat, top: TOP_PEOPLE, weak: WEAK_PEOPLE, personKey })
   ).then((msgId) => {
     // Agent feed: the alert as posted, with everything the filters need (see README "Agent webhook").
     if (buy.side === 'buy' && webhook.enabled) {
