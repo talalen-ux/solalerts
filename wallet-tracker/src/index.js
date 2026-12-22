@@ -19,6 +19,7 @@ import { createWatch } from './watch.js';
 import { createPeople } from './people.js';
 import { tokenSafety, safetyLine } from './safety.js';
 import { runnerScore } from './runner.js';
+import { hoursArg } from './hours.js';
 import { computeTier, parseNames, distinctPeople } from './tier.js';
 import { noiseRules, muteReason } from './noise.js';
 import { withTimeout, log, rpcUsage } from './util.js';
@@ -181,10 +182,6 @@ const HELP = [
   '/focus on|off: solo buys only for evening launches with a description (admins)',
   '/datafile: send the call record and buy log as files, for analysis (admins)',
 ].join('\n');
-const hoursArg = (arg) => {
-  const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
-  return Math.min(w ? Number(w[1]) * (w[2]?.toLowerCase() === 'd' ? 24 : 1) : 24, 30 * 24);
-};
 /** /features: everything the bot does, with each switch's current state. */
 function featuresText() {
   const on = (b) => (b ? '✅' : '⛔');
