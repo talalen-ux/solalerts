@@ -9013,3 +9013,23 @@ alert2:
 
 # 6H REVIEW 2026-12-22 18:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (224th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 192 (2026-12-22 18:48 UTC): BASELINE (192 % 3 = 0), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 35, 154 0, 155 8.
+#   152 72h n=177, 2x+ 56.5%, 10x+ 1, median 2.22x, scalp_2 ev +0.034 / ev_lcb -0.043 -> OK (alarm 0).
+#   155 72h n=50, 2x+ 72.0%, 3x+ 54.0%, median 3.15x, scalp_2 ev +0.226 / ev_lcb +0.085 -> OK (alarm 0).
+#   BASELINES (168h long / 72h recent) - both plain slots close to the bar, still improving:
+#     152 n=293, 2x+ 56.0%, 10x+ 3, ev_lcb -0.032 -> FAIL 14 (-0.101 c186 -> -0.038 c189 -> -0.032).
+#     155 n=125, 2x+ 59.2%, 10x+ 2, ev_lcb -0.024 -> FAIL 14 (-0.136 -> -0.069 -> -0.024); its
+#       older half (the burst days) is the only negative half.
+#     154 (c165 files) -> FAIL 42 (n=1).
+#     ledger prints "DISABLE or REPLACE" for all three - never actioned (standing rule: never
+#     disable filters; replacement only via DEPLOY ADVICE). The user's call.
+#   candidates.py --k 4: [] -> nothing to test.
+#   LEARN (mooners 8h, buyers >= 100): two more PLAIN drains missed at the ratio-5 wall -
+#     OLWEN 0x765a ($18.2k, 9.4x available, 36x from launch -> 0.31x within 25 min) and
+#     GROKODIL 0x3271 ($18.9k, 7.8x, 31x -> 0.31x within 41 min). Both passed buyers / top_maker /
+#     band and failed only buy > 5x sell (flash-lifespan class: only an instant exit pays).
+#     Hooked / other venues: WETO 73x (9.1x now), FATCAT 67x (24x), OLWEN 0xcc63 45x (31x, pons,
+#     graduated), 1SHARE 0xfec5 33x (4.6x, graduated). 1SHARE 0x8896 CAUGHT by 155 at $23.9k (5.6x).
+#   RH backtests: 7 this run (4 health/baseline + 3 attribution); 12-22 total 21.

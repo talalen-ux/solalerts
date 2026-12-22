@@ -607,7 +607,8 @@
   "[2026-12-21] c189 baseline+self-improve: 152 OK (n=172 lcb -0.052, alarms reset); 155 alarm 7 (n=88 -0.140, improving). Baselines 152 -0.038 / 155 -0.069 FAIL 13. 154 candidates n=1 FAIL. Recorded 4 long-only arm tests in memory. Columns 96 unchanged; tests OK; calibration blocked.",
   "[2026-12-22] c190 health: 152 OK (n=188 lcb -0.048); 155 alarm 8 but improving (n=88 -0.112). Candidate 155 mc<30k FAIL (n=95 -0.156). PUMPC caught 8.7x/6.9x, FI caught 5.8x. Slip: 2 parallel backtests.",
   "[2026-12-22] d1222: 152 24h n=43 scalp lcb +0.015 (2x+ 67%); 155 n=13 lcb +0.109 - burst over. Cap45 fwd day2: kept n=26 2x+ 85% scalp lcb +0.199 vs removed n=17 2x+ 41%; 2-day combined kept scalp ev +0.126 vs removed -0.035. SHAREHOLDER 0xdb10 plain 19x missed at ratio-5, drained to 0.44x in ~2h.",
-  "[2026-12-22] c191 health: 152 OK (n=185 lcb -0.038); 155 OK (n=55 lcb +0.054) - alarm streak 8 -> 0, burst out of window. candidates []."
+  "[2026-12-22] c191 health: 152 OK (n=185 lcb -0.038); 155 OK (n=55 lcb +0.054) - alarm streak 8 -> 0, burst out of window. candidates [].",
+  "[2026-12-22] c192 baseline: 152 OK (n=177 lcb -0.043), 155 OK (n=50 lcb +0.085). Baselines 152 -0.032 FAIL 14, 155 -0.024 FAIL 14 (both improving), 154 FAIL 42. candidates []. OLWEN 0x765a / GROKODIL 0x3271 plain flash drains missed at ratio-5."
  ],
  "held": [
   "f442cb1e1265",
@@ -619,14 +620,14 @@
   "152": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": -0.0383,
+    "ev_lcb": -0.0321,
     "hours": 168.0,
-    "n": 292,
-    "source": "2026-12-21T18:48:44Z"
+    "n": 293,
+    "source": "2026-12-22T18:48:50Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 13,
+   "failures": 14,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -638,11 +639,11 @@
     "ev_lcb": -0.6655,
     "hours": 336.0,
     "n": 1,
-    "source": "2026-12-21T18:48:44Z"
+    "source": "2026-12-22T18:48:57Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 30000 AND mc < 200000",
    "deployed_at": "2026-10-20T12:33:53Z",
-   "failures": 41,
+   "failures": 42,
    "family": "hooked_verified",
    "params": {
     "buyers": 8,
@@ -658,13 +659,13 @@
   "155": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": -0.0688,
+    "ev_lcb": -0.0237,
     "hours": 168.0,
-    "n": 128,
-    "source": "2026-12-21T18:48:44Z"
+    "n": 125,
+    "source": "2026-12-22T18:48:50Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 13,
+   "failures": 14,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -1036,6 +1037,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-22T10:48:45Z",
+ "updated": "2026-12-22T18:49:25Z",
  "version": 1
 }
