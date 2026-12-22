@@ -338,5 +338,12 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
     for (const sig of ['SIGTERM', 'SIGINT']) process.once(sig, () => (save(), process.exit(0)));
   }
 
-  return { recordBuy, recordSell, statsFor, topPerformers, mooners, lineFor, walletCard, leaderboard, sample, start, get size() { return state.buys.length; } };
+  /** Peak multiple a tracked buy reached (by wallet name and token); null if not followed. */
+  function peakFor(name, token) {
+    let best = null;
+    for (const b of state.buys) if (b.name === name && b.token === token && (best == null || b.peak > best)) best = b.peak;
+    return best;
+  }
+
+  return { recordBuy, recordSell, statsFor, peakFor, topPerformers, mooners, lineFor, walletCard, leaderboard, sample, start, get size() { return state.buys.length; } };
 }

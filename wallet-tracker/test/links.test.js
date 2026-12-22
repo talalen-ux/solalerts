@@ -194,3 +194,26 @@ test('linkwatch: expiry after LINK_WATCH_DAYS and watch cap', () => {
   // An expired address can be picked up again if it is funded again.
   assert.equal(h.lw.onLink({ from: A, name: 'coyote', to: addr(3), amount: 1, symbol: 'SOL', sig: 'again' }), true);
 });
+
+test('daily sweep flags linked wallets that are hitting, using their own buys', () => {
+  let t = 1_000_000_000_000;
+  const C = 'CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC';
+  const lw = createLinkWatch({ dataDir: mkdtempSync(join(tmpdir(), 'lw-')), post: () => {}, addWallet: () => {}, removeWallet: () => {}, now: () => t });
+  lw.onLink({ from: A, name: 'zinc', to: B, amount: 2, symbol: 'SOL', at: t });
+  lw.onLink({ from: A, name: 'zinc', to: C, amount: 2, symbol: 'SOL', at: t });
+  lw.onTrade({ wallet: B, side: 'buy', token: 'X0' });
+  lw.onTrade({ wallet: C, side: 'buy', token: 'Y0' });
+  for (const k of ['X1', 'X2', 'X3']) lw.noteBuy({ wallet: B, side: 'buy', token: k });
+  for (const k of ['Y1', 'Y2', 'Y3']) lw.noteBuy({ wallet: C, side: 'buy', token: k });
+  lw.noteBuy({ wallet: B, side: 'sell', token: 'X9' }); // sells don't count
+  const peaks = { X1: 3, X2: 2.5, X3: 1.1, Y1: 1, Y2: 1.2, Y3: 1.5 };
+  const text = lw.sweep({ peakFor: (name, token) => (name === 'zinc (linked)' ? peaks[token] : null) });
+  assert.match(text, /1 of 2 active linked wallets are hitting/);
+  assert.match(text, /2\/3 buys hit 2x · best 3\.0x/);
+  assert.match(text, new RegExp(B));
+  assert.doesNotMatch(text, new RegExp(C));
+  peaks.Y3 = 12; // one 10x is enough on its own
+  assert.match(lw.sweep({ peakFor: (n, k) => peaks[k] }), new RegExp(C));
+  t += 8 * 86400_000; // buys older than 7 days drop out
+  assert.equal(lw.sweep({ peakFor: (n, k) => peaks[k] }), null);
+});

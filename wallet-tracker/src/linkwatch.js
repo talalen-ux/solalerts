@@ -158,6 +158,51 @@ export function createLinkWatch({
       return true;
     },
 
+    /** A buy by a confirmed linked wallet: remembered (last 7 days, max 100) for the daily sweep. */
+    noteBuy(trade) {
+      const l = byAddr.get(trade.wallet);
+      if (!l || l.status !== 'confirmed' || trade.side !== 'buy') return;
+      const t = now();
+      l.buys = (l.buys || []).filter((b) => t - b.at < 7 * DAY && b.token !== trade.token);
+      l.buys.push({ token: trade.token, at: t });
+      if (l.buys.length > 100) l.buys = l.buys.slice(-100);
+      save();
+    },
+
+    /**
+     * Daily sweep: score each confirmed linked wallet on its own buys of the last `days` days.
+     * `peakFor(name, token)` gives the peak multiple after that buy (from the buy log).
+     * Flags wallets worth moving onto the tracked list. Returns HTML, or null if none qualify.
+     */
+    sweep({ peakFor, days = 7, minBuys = 3, minHitRate = 0.5, bigX = 10 } = {}) {
+      const since = now() - days * DAY;
+      const rows = [];
+      for (const l of links) {
+        if (l.status !== 'confirmed') continue;
+        const buys = (l.buys || []).filter((b) => b.at >= since);
+        if (!buys.length) continue;
+        const peaks = buys.map((b) => Number(peakFor(linkedName(l), b.token)) || 1);
+        const hits = peaks.filter((x) => x >= 2).length;
+        const best = Math.max(...peaks);
+        const good = (buys.length >= minBuys && hits / buys.length >= minHitRate) || best >= bigX;
+        rows.push({ l, n: buys.length, hits, best, good });
+      }
+      const flagged = rows.filter((r) => r.good).sort((a, b) => b.best - a.best || b.hits / b.n - a.hits / a.n);
+      if (!flagged.length) return null;
+      const fx = (x) => (x >= 10 ? `${Math.round(x)}x` : `${x.toFixed(1)}x`);
+      const lines = [
+        `🔗 <b>Linked-wallet sweep</b>: ${flagged.length} of ${rows.length} active linked wallets are hitting (last ${days}d)`,
+        'Worth adding to the tracked list by name. Ask Claude to add them.',
+        '',
+        ...flagged.slice(0, 15).map(
+          (r) =>
+            `• <b>${esc(r.l.parentName)}</b> → <a href="https://gmgn.ai/sol/address/${r.l.addr}">${r.l.addr.slice(0, 4)}…${r.l.addr.slice(-4)}</a>: ` +
+            `${r.hits}/${r.n} buys hit 2x · best ${fx(r.best)}\n  <code>${r.l.addr}</code>`
+        ),
+      ];
+      return lines.join('\n');
+    },
+
     status: (addr) => byAddr.get(addr)?.status ?? null,
     get: (addr) => byAddr.get(addr) || null,
 
