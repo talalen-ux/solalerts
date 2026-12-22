@@ -12,4 +12,5 @@ test('hoursArg reads the ways people type a window', () => {
   assert.equal(hoursArg(''), 24);
   assert.equal(hoursArg('banana'), 24);
   assert.equal(hoursArg('', 168), 168);
+  for (const s of ['all', 'all time', 'alltime']) assert.equal(hoursArg(s), 720, s);
 });
