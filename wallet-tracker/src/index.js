@@ -510,6 +510,8 @@ async function onBuy(buy) {
   if (buy.side === 'buy' && !tier && buyers.length < 2 && info.known && !info.hasSocials && SOLO_NO_SOCIALS !== 'full') {
     muted.set('solo-no-socials', (muted.get('solo-no-socials') || 0) + 1);
     if (SOLO_NO_SOCIALS === 'compact') {
+      // A launch of the known token factory never alerts, not even as a short line.
+      if ((await safetyP)?.farm) return void muted.set('farm-dev', (muted.get('farm-dev') || 0) + 1);
       // Recorded as a call too, so early no-socials tokens that moon show up in /calls and /mooners.
       tg.post(formatCompact(buy, info, { spentUsd, nth, scout })).then((msgId) => {
         if (msgId) calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: scout ? 'SCOUT' : 'QUIET', hasSocials: false, onCurve: info.onCurve });
@@ -519,6 +521,11 @@ async function onBuy(buy) {
   }
   const copycatP = COPYCAT_CHECK && buy.side === 'buy' && info.symbol ? withTimeout(copycatOf(buy.chain, buy.token, info.symbol, info), 1200) : null;
   const [safetyRes, copycat] = await Promise.all([safetyP, copycatP]);
+  // Known token-factory ring among the holders (src/safety.js FARM_WALLETS): never alert, so nobody buys into it.
+  if (buy.side === 'buy' && safetyRes?.farm) {
+    muted.set('farm-dev', (muted.get('farm-dev') || 0) + 1);
+    return;
+  }
   // Runner score (src/runner.js): fast to $50K, strong volume, few insiders. Solana buys only.
   const runner = RUNNER_SCORE && buy.side === 'buy' && buy.chain === 'solana'
     ? runnerScore({ mcap: info.mcap, launchAt: earliest(info.pairCreatedAt, safetyRes?.launchAt), vol1h: info.vol1h, dump: safetyRes?.dump })
