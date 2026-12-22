@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { loadWallets, parseExtraWallets } from './wallets.js';
@@ -179,6 +179,7 @@ const HELP = [
   '/watching: scout picks on the 7-day read-only watch and how they do',
   '/watch add <address...> [note]: put wallets on that watch by hand (admins)',
   '/focus on|off: solo buys only for evening launches with a description (admins)',
+  '/datafile: send the call record and buy log as files, for analysis (admins)',
 ].join('\n');
 const hoursArg = (arg) => {
   const w = /^(\d+)\s*([hd])?$/i.exec(arg || '');
@@ -302,6 +303,17 @@ tg.onCommand(async (cmd, arg, m) => {
       return send(addrs.length
         ? `👀 Watching ${added.length} wallet${added.length === 1 ? '' : 's'} read-only for ${env.WATCH_DAYS || 7} days${skipped ? ` (${skipped} skipped: already tracked, already watched or watch full)` : ''}. /watching shows how they do.`
         : 'Usage: /watch add <address> [address...] [note]');
+    }
+    if (cmd === 'datafile') {
+      // /datafile: upload the call record and buy log (last 30 days) to the alerts channel, for analysis (admins).
+      if (m.chat.type !== 'channel' && !(m.from && (await tg.isAdmin(m.from.id)))) return;
+      const dir = resolve(root, env.DATA_DIR || 'data');
+      const sent = [];
+      for (const name of ['calls.json', 'buys.json']) {
+        const p = resolve(dir, name);
+        if (existsSync(p) && (await tg.sendFile(name, readFileSync(p), name === 'calls.json' ? 'Every call (first alert per token) with its peak x' : 'Every tracked-wallet buy'))) sent.push(name);
+      }
+      return tg.post(sent.length ? `📁 Sent ${sent.join(' and ')}. Forward them to Claude for analysis.` : '📁 No data files found yet (DATA_DIR empty?).');
     }
     if (cmd === 'menu') return priv ? tg.sendReply(m.chat.id, MENU_TEXT, { replyMarkup: MENU }) : postMenu();
     if (cmd === 'first' && firstAlerts && !firstAlerts.watches(m.chat)) return firstAlerts.answer(arg, m.chat.id, m.message_id);
