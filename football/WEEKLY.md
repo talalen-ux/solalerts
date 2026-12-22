@@ -155,3 +155,11 @@ First review, card of 23 Nov 2026 (279 matches played): favourites predicted 61%
 If ESPN becomes unavailable, `python3 -m football.weekly card --source openfootball` still covers
 the big five leagues. Their results come from `football/ledger/`, which `gaps` and `ingest` keep
 up to date from researched scores.
+
+## All games and the country filter
+
+The Build tab has an "All games" list beside Wins and Win-or-draw: every match on the card in
+date order (top leagues first within a day) with the side more likely to win, however close.
+A country filter sits under the list selector and above the league selector on Fixtures;
+the league-to-country map is `COUNTRIES` in `weekend.py`. Over a winter break, build with
+`--days 14` so the leagues' first games back are on the card.

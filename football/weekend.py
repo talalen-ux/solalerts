@@ -175,7 +175,33 @@ def top_picks(preds, team_players, min_prob=PICK_MIN_PROB, limit=PICK_LIMIT):
                         "even": m.league in LOW_CONFIDENCE and prob > LOW_CONFIDENCE_CAP,
                         "stars": tp.get("stars", [])[:1], "missed_last": tp.get("missed_last", [])[:2]})
         return sorted(out, key=lambda r: -r["prob"])[:limit]
-    return {"wins": rows(("H", "A"), 1.0), "safe": rows(("1X", "X2"), WILDCARD_MAX_LEG)}
+    wins, safe = rows(("H", "A"), 1.0), rows(("1X", "X2"), WILDCARD_MAX_LEG)
+    min_prob, limit = 0.0, None          # every match, favourite to win, however close
+    return {"wins": wins, "safe": safe, "all": rows(("H", "A"), 1.0)}
+
+
+# Country shown in the card's country filter; continental cups are grouped under one label.
+COUNTRIES = {
+    "EPL": "England", "CHAMPIONSHIP": "England", "LEAGUEONE": "England", "LEAGUETWO": "England",
+    "LALIGA": "Spain", "LALIGA2": "Spain", "SERIEA": "Italy", "SERIEB": "Italy",
+    "BUNDESLIGA": "Germany", "BUNDESLIGA2": "Germany", "LIGUE1": "France", "LIGUE2": "France",
+    "EREDIVISIE": "Netherlands", "PRIMEIRA": "Portugal", "BELGIUM": "Belgium", "TURKEY": "Turkey",
+    "RUSSIA": "Russia", "SCOTLAND": "Scotland", "GREECE": "Greece", "AUSTRIA": "Austria",
+    "DENMARK": "Denmark", "NORWAY": "Norway", "SWEDEN": "Sweden", "SAUDI": "Saudi Arabia",
+    "JAPAN": "Japan", "BRAZIL": "Brazil", "ARGENTINA": "Argentina", "MLS": "USA", "LIGAMX": "Mexico",
+    "SOUTHAFRICA": "South Africa", "CHILE": "Chile",
+    "UCL": "Europe cups", "UEL": "Europe cups", "UECL": "Europe cups", "ACLE": "Asia cups",
+    "LIBERTADORES": "South America cups", "SUDAMERICANA": "South America cups",
+}
+COUNTRY_ORDER = ["England", "Spain", "Italy", "Germany", "France", "Europe cups"]
+
+
+def countries_json(league_keys):
+    """League -> country for the leagues on the card, plus the filter order (big five first)."""
+    by = {k: COUNTRIES.get(k, "Other") for k in league_keys}
+    present = set(by.values())
+    order = [c for c in COUNTRY_ORDER if c in present] + sorted(present - set(COUNTRY_ORDER))
+    return {"by_league": by, "order": order}
 
 
 VALUE_CODES = ["H", "A", "D", "1X", "X2", "O1.5", "O2.5", "U2.5", "O3.5", "U3.5", "BTTS_Y", "BTTS_N", "HO1.5", "AO1.5"]
@@ -547,6 +573,7 @@ def main(argv=None):
             "badges": badges.for_teams({(t, m["league"]) for m in matches for t in (m["home"], m["away"])}),
             "league_marks": badges.league_marks({m["league"] for m in matches}),
             "league_names": {k: league_label(k) for k in {m["league"] for m in matches}},
+            "countries": countries_json({m["league"] for m in matches}),
             "low_confidence": sorted(LOW_CONFIDENCE & {m["league"] for m in matches}),
             "top_singles": [leg_json(l) for l in singles[:15]]}
     for t in form_tiers + tiers + wildcards + doubles + winners["world_tiers"] + value_tiers:

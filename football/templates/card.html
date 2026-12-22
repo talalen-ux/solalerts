@@ -216,6 +216,7 @@ a.appicon{text-decoration:none}
   <div class="screen" id="v-build">
     <div class="myslip" id="myslip"></div>
     <div class="seg" id="pickseg" role="group" aria-label="Pick type"></div>
+    <div class="seg" id="pickcty" role="group" aria-label="Country"></div>
     <div class="section-h"><span id="pickhead"></span><span id="pickcount"></span></div>
     <div class="group" id="picklist"></div>
     <div class="section-f" id="pickfoot"></div>
@@ -264,6 +265,7 @@ a.appicon{text-decoration:none}
 
   <!-- FIXTURES -->
   <div class="screen" id="v-fixtures" hidden>
+    <div class="seg" id="fxcty" role="group" aria-label="Country"></div>
     <div class="seg" id="seg" role="group" aria-label="League"></div>
     <div class="section-h"><span id="fxhead"></span><span id="fxresults"></span></div>
     <div class="group" id="fxlist"></div>
@@ -462,6 +464,7 @@ $('sliprail').addEventListener('scroll',e=>{const r=e.target,c=r.querySelector('
 // FIXTURES screen
 const REG=['Cups','Europe','Asia','Africa','Americas'];
 const leagues=[...new Set(DATA.matches.map(m=>m.league))].sort((a,b)=>REG.indexOf((LN[a]||[])[2])-REG.indexOf((LN[b]||[])[2]));
+const leaguesAll=leagues;
 let lg=leagues[0]; try{const s=localStorage.getItem('lg2');if(leagues.includes(s))lg=s}catch(e){}
 function fixture(m){
   const p=m.probs, notes=[];
@@ -484,7 +487,15 @@ function fixture(m){
     const flag=((m.home_players||{}).missed_last||[]).length+((m.away_players||{}).missed_last||[]).length;
     return `<details class="news"><summary>Players${flag?` · ${flag} missed last game`:''}</summary><div class="pl">${h}${a}</div></details>`})()}</div>`;
 }
+const CTY=(DATA.countries||{}).by_league||{}, CTYS=((DATA.countries||{}).order||[]).filter(c=>DATA.matches.some(m=>CTY[m.league]===c));
+let country='';try{country=localStorage.getItem('cty')||''}catch(e){} if(!CTYS.includes(country))country='';
+const ctyHooks=[];
+function ctySeg(id){$(id).hidden=CTYS.length<2;$(id).innerHTML=[['','All countries'],...CTYS.map(c=>[c,c])].map(([k,t])=>`<button type="button" data-c="${esc(k)}" aria-pressed="${k===country}">${esc(t)}</button>`).join('')}
+function ctyBind(id){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;country=b.dataset.c;try{localStorage.setItem('cty',country)}catch(err){}ctyHooks.forEach(f=>f())})}
+const inCty=l=>!country||CTY[l]===country;
 function drawFX(){
+  ctySeg('fxcty');
+  const leagues=leaguesAll.filter(inCty); if(!leagues.includes(lg))lg=leagues[0];
   $('seg').innerHTML=leagues.map(l=>`<button type="button" id="seg-${l}" data-l="${l}" aria-pressed="${l===lg}">${lmark(l)}${LGS[l]}</button>`).join('');
   const ms=DATA.matches.filter(m=>m.league===lg);
   $('fxhead').textContent=`${LG[lg]} · ${ms.length} matches`;
@@ -492,6 +503,7 @@ function drawFX(){
   $('fxlist').innerHTML=(LOWC.has(lg)?`<div class="row"><div class="t2" style="margin:0">Evenly matched league: the model's edge is small here, so legs from it are capped at 80% on the slips.</div></div>`:'')+ms.map(fixture).join('');
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lg=b.dataset.l;try{localStorage.setItem('lg2',lg)}catch(err){}drawFX()});
+ctyBind('fxcty');ctyHooks.push(drawFX);
 drawFX();
 
 $('nleagues').textContent=`${leagues.length} leagues`;
@@ -506,7 +518,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
 // BUILD screen: tap picks to make your own slip
 (function(){
   const TP=DATA.top_picks||{wins:[],safe:[],value:[]}, TH=DATA.leg_thresholds||[];
-  const byId={}; for(const k of ['wins','safe','value']) for(const r of TP[k]||[]) byId[r.id]=r;
+  const byId={}; for(const k of ['wins','safe','value','all']) for(const r of TP[k]||[]) byId[r.id]=r;
   const KEY='myslip:'+DATA.window[0];
   let mode=(TP.wins||[]).length?'wins':'safe', sel=[];
   try{sel=(JSON.parse(localStorage.getItem(KEY)||'[]')).filter(id=>byId[id])}catch(e){}
@@ -541,9 +553,13 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
     $('ms-clear').onclick=()=>{sel=[];save();draw()};
   }
   function drawList(){
-    const rows=TP[mode]||[];
-    $('pickseg').innerHTML=[['wins',`Wins · ${(TP.wins||[]).length}`],['safe',`Win or draw · ${(TP.safe||[]).length}`],...((TP.value||[]).length?[['value',`Value · ${TP.value.length}`]]:[])].map(([k,t])=>`<button type="button" id="pm-${k}" data-m="${k}" aria-pressed="${k===mode}">${t}</button>`).join('');
-    $('pickhead').textContent=mode==='wins'?'Top matches to bet · 70%+ to win':mode==='safe'?'Safer picks · 70%+ win or draw':'Bookmaker pays above fair · next 3 days';
+    ctySeg('pickcty');
+    const cnt=k=>(TP[k]||[]).filter(r=>inCty(r.league)).length;
+    let rows=(TP[mode]||[]).filter(r=>inCty(r.league));
+    const TOP=['EPL','LALIGA','SERIEA','BUNDESLIGA','LIGUE1','UCL','UEL','UECL'],tr=l=>{const i=TOP.indexOf(l);return i<0?99:i};
+    if(mode==='all') rows=rows.slice().sort((a,b)=>a.date.localeCompare(b.date)||tr(a.league)-tr(b.league)||(a.ko||'').localeCompare(b.ko||'')||b.prob-a.prob);
+    $('pickseg').innerHTML=[['wins',`Wins · ${cnt('wins')}`],['safe',`Win or draw · ${cnt('safe')}`],['all',`All games · ${cnt('all')}`],...((TP.value||[]).length?[['value',`Value · ${cnt('value')}`]]:[])].map(([k,t])=>`<button type="button" id="pm-${k}" data-m="${k}" aria-pressed="${k===mode}">${t}</button>`).join('');
+    $('pickhead').textContent=mode==='all'?`Every match · favourite to win${country?' · '+country:''}`:mode==='wins'?'Top matches to bet · 70%+ to win':mode==='safe'?'Safer picks · 70%+ win or draw':'Bookmaker pays above fair · next 3 days';
     $('pickcount').textContent=`${rows.length} picks`;
     $('picklist').innerHTML=rows.map(r=>{const on=sel.includes(r.id);
       const extra=[(r.stars||[]).length?`<span class="chip c-star">★</span><span>${pstat(r.stars[0])}</span>`:'',(r.missed_last||[]).length?`<span class="chip c-miss">Missed last</span><span>${r.missed_last.map(x=>esc(x.name)).join(', ')}</span>`:'',r.even?'<span class="lg">even league</span>':''].filter(Boolean).join('');
@@ -554,13 +570,15 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
         <span class="pill">+${(r.edge*100).toFixed(0)}%<small>@${r.odds.toFixed(2)}</small></span></button>`;
       return `<button type="button" class="pick" id="pk-${esc(r.id).replace(/[^A-Za-z0-9]/g,'-')}" data-pick="${esc(r.id)}" aria-pressed="${on}"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${crest(r.team,36)}<span class="grow"><span class="t1" style="display:block">${esc(SHORT(r.team))}${mode==='safe'?' <span style="color:var(--label2)">or draw</span>':''}</span>
         <span class="t2">${lmark(r.league)}<span>${r.is_home?'vs':'at'} ${esc(SHORT(r.opponent))}</span><span>·</span><span>${day(r.date)}</span></span>${bookLine}${l10}${extra?`<span class="t2">${extra}</span>`:''}</span>
-        <span class="pill">${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></span></button>`}).join('')||'<div class="row"><div class="t2">No picks at 70% or better among the matches still to come.</div></div>';
+        <span class="pill"${r.prob<.5?' style="color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)"':r.prob<.7?' style="color:var(--label);background:var(--fill)"':''}>${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></span></button>`}).join('')||`<div class="row"><div class="t2">${mode==='all'?'No matches':'No picks at 70% or better'}${country?' in '+esc(country):''} among the matches still to come.${mode!=='all'?' Try All games.':''}</div></div>`;
     if(mode==='value'){$('pickfoot').textContent='Selections where the bookmaker price beats our fair price by 3 to 15 points of return, one per match, for matches in the next three days. Bigger gaps are left out because they usually mean the model is missing something. The probability is half model, half market.';return}
+    if(mode==='all'){$('pickfoot').textContent='Every match on the card in kick-off order, with the side more likely to win. Many are close: a pick under 50% loses more often than it wins, so check the percentage before adding it.';return}
     $('pickfoot').textContent=mode==='wins'?`Every match this week where the model gives one side at least 70% to win, strongest first (up to 30). Percentages are the model's; prices shown are fair odds.`:`The 30 strongest "win or draw" picks, between 70% and 92%. Safer legs, shorter prices.`;
   }
   function draw(){drawList();drawSlip()}
   $('pickseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;drawList()}});
   $('picklist').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)toggle(b.dataset.pick)});
+  ctyBind('pickcty');ctyHooks.push(drawList);
   $('myslip').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)toggle(b.dataset.rm)});
   $('sb-copy').onclick=e=>copy(e.target,'Copy');
   $('sb-view').onclick=()=>{location.hash='build';window.scrollTo({top:0,behavior:'smooth'})};
