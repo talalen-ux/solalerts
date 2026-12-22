@@ -10,7 +10,7 @@ import { createStats } from './stats.js';
 import { createWebhook } from './webhook.js';
 import { startFirstAlerts } from './firstalert.js';
 import { createLinkWatch } from './linkwatch.js';
-import { formatBuy, formatCompact, alertButtons } from './format.js';
+import { formatBuy, formatCompact } from './format.js';
 import { createCalls } from './calls.js';
 import { createSettings } from './settings.js';
 import { focusCheck } from './focus.js';
@@ -208,10 +208,10 @@ function featuresText() {
     '<b>On every alert</b>',
     '✅ Market cap, liquidity, wallet hit rate and PnL',
     `${on(SAFETY)} 🛡 Safety check (rugcheck / honeypot)`,
-    `${on(SAFETY && process.env.DEV_CHECK !== '0')} 👤 Dump check: dev sold %, top 10 and insider holdings; ✅ Clean spread when holders are spread like this month's best runners`,
+    `${on(SAFETY && process.env.DEV_CHECK !== '0')} 👤 Dump check: dev sold %, top 10 and insider holdings; shown only when something looks wrong`,
     `${on(RUNNER_SCORE)} 🚀 Runner score 0-4 on Solana buys at $50K+: fast to $50K, $60K+ 1h volume, few insiders`,
     `${on(COPYCAT_CHECK)} ⚠️ Copycat warning when a bigger token has the same ticker`,
-    '✅ Buttons: 🌅 Dawn (buy), 🦎 GMGN, 📊 Chart, 𝕏 (account or search), 📋 copy CA, 🧾 Tx',
+    '✅ Links in each alert: Dawn (buy), GMGN, Chart, 𝕏 (account or search), Tx',
     '',
     '<b>Replies under a call</b>',
     `${on(env.MILESTONES !== '0')} 🚀 Milestones (${ms}x since the call)`,
@@ -507,7 +507,7 @@ async function onBuy(buy) {
     muted.set('solo-no-socials', (muted.get('solo-no-socials') || 0) + 1);
     if (SOLO_NO_SOCIALS === 'compact') {
       // Recorded as a call too, so early no-socials tokens that moon show up in /calls and /mooners.
-      tg.post(formatCompact(buy, info, { spentUsd, nth, scout }), { replyMarkup: alertButtons(buy, info) }).then((msgId) => {
+      tg.post(formatCompact(buy, info, { spentUsd, nth, scout })).then((msgId) => {
         if (msgId) calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: scout ? 'SCOUT' : 'QUIET', hasSocials: false, onCurve: info.onCurve });
       });
     }
@@ -529,8 +529,7 @@ async function onBuy(buy) {
   }
   // Not awaited: the send queue paces posts, and detection must never wait on it.
   tg.post(
-    formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, scout, copycat, top: TOP_PEOPLE, weak: WEAK_PEOPLE, personKey }),
-    { replyMarkup: alertButtons(buy, info) }
+    formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, scout, copycat, top: TOP_PEOPLE, weak: WEAK_PEOPLE, personKey })
   ).then((msgId) => {
     // Agent feed: the alert as posted, with everything the filters need (see README "Agent webhook").
     if (buy.side === 'buy' && webhook.enabled) {

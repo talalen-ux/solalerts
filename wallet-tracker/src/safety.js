@@ -81,8 +81,10 @@ const worst = (levels) => (levels.includes('danger') ? 'danger' : levels.include
 /** Alert lines, e.g. "🛡 No flags" plus "⚠️ Dev sold 80% of his 4% · Top 10 hold 31%". */
 export function safetyLine(s) {
   if (!s) return null;
-  const main = riskLine(s);
-  return s.dump ? [main, s.dump.line].filter(Boolean).join('\n') : main;
+  // Only problems are shown: a clean token gets no "No flags" / "Clean spread" line.
+  const main = s.level === 'ok' ? null : riskLine(s);
+  const dump = s.dump && !s.dump.clean ? s.dump.line : null;
+  return [main, dump].filter(Boolean).join('\n') || null;
 }
 
 function riskLine(s) {

@@ -15,7 +15,7 @@ test('curve tier header and X marker', () => {
 
 test('compact line for solo buys with no socials', () => {
   const t = formatCompact(buy, { symbol: 'NOPE', mcap: 9000 }, { spentUsd: 120, nth: 1 });
-  assert.equal(t.split('\n').length, 2);
+  assert.equal(t.split('\n').length, 3); // line, links, CA
   assert.match(t, /▫️ alice bought \$120 of <b>\$NOPE<\/b> · MC \$9\.0K · no socials/);
   assert.match(t, /<code>Tpump<\/code>/);
 });
