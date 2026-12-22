@@ -5,6 +5,7 @@
 export function hoursArg(arg, def = 24) {
   const s = String(arg || '').trim().toLowerCase();
   if (!s) return def;
+  if (/^(all|all ?time|max)$/.test(s)) return 30 * 24;
   const w = /^(\d+(?:\.\d+)?)?\s*(h|hr|hrs|hour|hours|d|day|days|w|wk|wks|week|weeks)?$/.exec(s);
   if (!w || (!w[1] && !w[2])) return def;
   const n = w[1] ? Number(w[1]) : 1;

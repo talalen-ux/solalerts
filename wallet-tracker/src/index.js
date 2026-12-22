@@ -169,6 +169,7 @@ const HELP = [
   '/top: wallets ranked by PnL (realized + open positions)',
   '/menu: tap-button menu (pin it in the channel)',
   '/calls [24h|7d]: our calls ranked by peak x since the alert, with hit rate per alert type',
+  '/topperformers [1d|7d|all]: every wallet ranked by how its calls did (default 1d)',
   '/scouts: who is first into tokens that run',
   '/mooners [24h|7d|30d]: every call that ran 5x+ since the call (default 7d)',
   '/stats: hit-rate leaderboard (buys reaching 2x in 24h)',
@@ -233,7 +234,8 @@ function deliver(res, send) {
   }
 }
 async function commandText(cmd, arg) {
-  if (cmd === 'top' || cmd === 'top_performers' || cmd === 'topperformers') return stats.topPerformers();
+  if (cmd === 'topperformers' || cmd === 'top_performers' || cmd === 'performers' || cmd === 'wallets') return calls.performers(hoursArg(arg));
+  if (cmd === 'top') return stats.topPerformers();
   if (cmd === 'mooners' || cmd === 'moon') {
     const h = arg ? hoursArg(arg) : 7 * 24;
     const rest = calls.moonersCount(h) - MOONERS_PAGE;
@@ -327,6 +329,7 @@ const MENU_TEXT = '<b>📋 Menu</b>: tap a button';
 const MENU = {
   inline_keyboard: [
     [{ text: '📊 Calls 24h', callback_data: 'calls' }, { text: '📊 Calls 7d', callback_data: 'calls 7d' }],
+    [{ text: '🏆 Top 1d', callback_data: 'topperformers 1d' }, { text: '🏆 Top 7d', callback_data: 'topperformers 7d' }, { text: '🏆 Top all', callback_data: 'topperformers all' }],
     [{ text: '🏆 Top wallets', callback_data: 'top' }, { text: '🔭 Scouts', callback_data: 'scouts' }],
     [{ text: '🌕 Mooners 5x+', callback_data: 'mooners' }, { text: '🎯 Hit rates', callback_data: 'stats' }],
     [{ text: '🔗 Linked wallets', callback_data: 'links' }, { text: '🤖 Features', callback_data: 'features' }],
