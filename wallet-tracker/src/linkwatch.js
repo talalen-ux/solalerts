@@ -32,7 +32,11 @@ export function createLinkWatch({
   maxWatch = 150,
   rateMs = HOUR,
   now = () => Date.now(),
+  dropParents = [], // parent names whose existing linked wallets are dropped (new ones are still found)
+  dropBefore = 0, // ...only links first funded before this time, so later links of the same person still count
 }) {
+  const dropped = new Set(dropParents.map((n) => String(n).trim().toLowerCase()).filter(Boolean));
+  const isDropped = (name) => dropped.has(String(name || '').replace(LINKED, '').trim().toLowerCase());
   const file = join(dataDir, 'links.json');
   let links = [];
   try {
@@ -123,10 +127,14 @@ export function createLinkWatch({
   return {
     /** Re-add saved candidates/links to the live watch set (call once the stream is up). */
     start({ intervalMs = HOUR } = {}) {
+      let n = 0;
+      for (const l of links) if (l.status !== 'dropped' && isDropped(l.parentName) && (l.firstFunded || 0) < dropBefore) (l.status = 'dropped'), n++;
+      if (n) (save(), log(`[links] dropped ${n} linked wallets (LINK_DROP)`));
       expire();
-      for (const l of links) addWallet(l.addr, l.status === 'confirmed' ? linkedName(l) : watchName(l));
+      for (const l of links) if (l.status !== 'dropped') addWallet(l.addr, l.status === 'confirmed' ? linkedName(l) : watchName(l));
       const c = links.filter((l) => l.status === 'confirmed').length;
-      log(`[links] watching ${links.length - c} candidate wallets, ${c} confirmed links`);
+      const w = links.filter((l) => l.status === 'watching').length;
+      log(`[links] watching ${w} candidate wallets, ${c} confirmed links`);
       if (intervalMs) setInterval(expire, intervalMs).unref();
     },
 
@@ -228,7 +236,7 @@ export function createLinkWatch({
     /** HTML for the /links command. */
     summary() {
       const confirmed = links.filter((l) => l.status === 'confirmed').sort((a, b) => b.confirmedAt - a.confirmedAt);
-      const watching = links.length - confirmed.length;
+      const watching = links.filter((l) => l.status === 'watching').length;
       const head = `🔗 <b>Linked wallets</b>: ${confirmed.length} confirmed, ${watching} being watched`;
       if (!confirmed.length) return `${head}\nNo confirmed links yet (a funded wallet must buy a token to confirm).`;
       const rows = confirmed.slice(0, 30).map(
