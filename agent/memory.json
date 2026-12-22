@@ -606,7 +606,8 @@
   "[2026-12-21] d1221 (late): 152 24h n=73 lcb -0.139; 155 n=16. Plain misses MERTIMUS/PEPEMAS (ratio-5) and SATOSHI 0x9b5a all drained; UFO/AGI caught. Cap45 forward day 1 mixed: removed band n=38 scalp ev +0.019 vs kept n=35 -0.064, ladder worse (-0.410 vs -0.215).",
   "[2026-12-21] c189 baseline+self-improve: 152 OK (n=172 lcb -0.052, alarms reset); 155 alarm 7 (n=88 -0.140, improving). Baselines 152 -0.038 / 155 -0.069 FAIL 13. 154 candidates n=1 FAIL. Recorded 4 long-only arm tests in memory. Columns 96 unchanged; tests OK; calibration blocked.",
   "[2026-12-22] c190 health: 152 OK (n=188 lcb -0.048); 155 alarm 8 but improving (n=88 -0.112). Candidate 155 mc<30k FAIL (n=95 -0.156). PUMPC caught 8.7x/6.9x, FI caught 5.8x. Slip: 2 parallel backtests.",
-  "[2026-12-22] d1222: 152 24h n=43 scalp lcb +0.015 (2x+ 67%); 155 n=13 lcb +0.109 - burst over. Cap45 fwd day2: kept n=26 2x+ 85% scalp lcb +0.199 vs removed n=17 2x+ 41%; 2-day combined kept scalp ev +0.126 vs removed -0.035. SHAREHOLDER 0xdb10 plain 19x missed at ratio-5, drained to 0.44x in ~2h."
+  "[2026-12-22] d1222: 152 24h n=43 scalp lcb +0.015 (2x+ 67%); 155 n=13 lcb +0.109 - burst over. Cap45 fwd day2: kept n=26 2x+ 85% scalp lcb +0.199 vs removed n=17 2x+ 41%; 2-day combined kept scalp ev +0.126 vs removed -0.035. SHAREHOLDER 0xdb10 plain 19x missed at ratio-5, drained to 0.44x in ~2h.",
+  "[2026-12-22] c191 health: 152 OK (n=185 lcb -0.038); 155 OK (n=55 lcb +0.054) - alarm streak 8 -> 0, burst out of window. candidates []."
  ],
  "held": [
   "f442cb1e1265",
@@ -655,7 +656,7 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 8,
+   "alarms": 0,
    "baseline": {
     "ev_lcb": -0.0688,
     "hours": 168.0,
@@ -1035,6 +1036,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-22T07:07:00Z",
+ "updated": "2026-12-22T10:48:45Z",
  "version": 1
 }

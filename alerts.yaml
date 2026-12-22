@@ -8995,3 +8995,15 @@ alert2:
 #   the 7d (n=119) and 30d (n=179) results. Still the user's decision (no DEPLOY ADVICE: the 7-day
 #   verdict needs lcb > 0). Tracking continues.
 #   RH backtests: 5 this run; 12-22 total 12.
+
+# STRATEGY AGENT CYCLE 191 (2026-12-22 10:48 UTC): HEALTH (191 % 3 = 2), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 43, 154 0, 155 13 (normal again).
+#   152 72h n=185, 2x+ 56.8%, 10x+ 1, median 2.20x, scalp_2 ev +0.037 / ev_lcb -0.038 -> OK (alarm 0).
+#   155 72h n=55, 2x+ 69.1%, 3x+ 52.7%, median 3.10x, scalp_2 ev +0.190 / ev_lcb +0.054 -> OK - the
+#     ALARM STREAK ENDS (8 -> 0) as the burst days leave the 72h window. No rollback was ever possible
+#     (rev 3864 fails lint) and none was needed: keeping 155 running was right.
+#   candidates.py --k 4: [] (all neighbours tested recently or in cooldown) -> nothing to test.
+#   LEARN (mooners 6h, buyers >= 100): CLANKER 0x95f3 32x (15x now); PIGUN 11x -> 0.27x, RIVAL 7.6x
+#     -> 0.25x, SHAREHOLDER 0xe051 (launched at $38.8k) 6.9x -> 0.04x - fast drains; TA / DOGGO ~5x
+#     -> 1.0x. Nothing new for the plain slots (attribution at the next daily ops).
+#   RH backtests: 2 this run; 12-22 total 14.
