@@ -176,6 +176,7 @@ const HELP = [
   '/stats &lt;wallet&gt;: one wallet in detail',
   '/first &lt;address or $SYMBOL&gt;: first alert of a token',
   '/links: wallets our wallets funded that started trading',
+  '/linksweep: linked wallets that are hitting (also posted daily), to add to the tracked list',
   '/sells on|off: show or hide sell alerts (admins)',
   '/scout: latest daily wallet scout (/scout now runs it, admins)',
   '/watching: scout picks on the 7-day read-only watch and how they do',
@@ -253,6 +254,7 @@ async function commandText(cmd, arg) {
   if (cmd === 'scouts') return scoutsCard();
   if (cmd === 'stats') return arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.';
   if (cmd === 'links') return links ? links.summary() : 'Linked-wallet tracking is off (LINK_WATCH=0).';
+  if (cmd === 'linksweep') return links ? links.sweep({ peakFor: stats.peakFor }) || '🔗 No linked wallet is hitting yet (last 7d): needs 3+ buys with half hitting 2x, or one 10x.' : 'Linked-wallet tracking is off (LINK_WATCH=0).';
   if (cmd === 'watching' || cmd === 'watch') return watchingText();
   if (cmd === 'features' || cmd === 'functions') return featuresText();
   if (cmd === 'help' || cmd === 'start') return HELP;
@@ -613,6 +615,7 @@ async function onSolanaTrade(trade) {
     links.onTrade(trade, { symbol: info?.symbol });
     return;
   }
+  links?.noteBuy(trade);
   return onBuy(trade);
 }
 
@@ -639,6 +642,17 @@ if (wallets.solana.size && solanaHttpUrl) {
   if (links) {
     links.start();
     started.push(`Linked-wallet watch (${links.size})`);
+    // Daily sweep: post linked wallets that are hitting, to move onto the tracked list.
+    const SWEEP_HOUR = Number(env.LINK_SWEEP_HOUR ?? 14);
+    let lastSweepDay = null;
+    setInterval(() => {
+      const d = new Date();
+      if (d.getUTCHours() !== SWEEP_HOUR || lastSweepDay === d.toISOString().slice(0, 10)) return;
+      lastSweepDay = d.toISOString().slice(0, 10);
+      const text = links.sweep({ peakFor: stats.peakFor });
+      tg.post(text || '🔗 Linked-wallet sweep: no linked wallet is hitting yet (last 7d).');
+    }, 5 * 60_000).unref();
+    started.push(`Linked-wallet sweep (${SWEEP_HOUR}:00 UTC)`);
   }
 } else if (wallets.solana.size) {
   log('[solana] skipped: set HELIUS_API_KEY or SOLANA_RPC_URL + SOLANA_WS_URL');
