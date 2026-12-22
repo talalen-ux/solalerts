@@ -105,11 +105,34 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
   }
   if (record) lines.push(`🎯 ${esc(record)}`);
 
+  lines.push(alertLinks(buy, info));
   lines.push(`<code>${buy.token}</code>`);
   return lines.join('\n');
 }
 
-/** Tap-to-trade buttons under an alert (Telegram inline keyboard). */
+/**
+ * Links line in the alert text (alerts carry no buttons): Dawn, GMGN, chart, X, Tx.
+ * X is the project's account when DexScreener knows it, otherwise a live X search for the contract.
+ */
+export function alertLinks(buy, info = {}) {
+  const t = buy.token;
+  const a = (url, label) => `<a href="${esc(url)}">${label}</a>`;
+  const hasX = /^https:\/\//.test(info.twitter || '');
+  return (
+    '🔗 ' +
+    [
+      buy.chain === 'solana' && a(`https://t.me/DawnTradeBot?start=${t}`, 'Dawn'),
+      a(`https://gmgn.ai/${GMGN[buy.chain]}/token/${t}`, 'GMGN'),
+      a(`https://dexscreener.com/${buy.chain}/${t}`, 'Chart'),
+      a(hasX ? info.twitter : `https://x.com/search?q=${t}&f=live`, hasX ? '𝕏' : '𝕏 search'),
+      buy.sig && a(EXPLORER[buy.chain](buy.sig), 'Tx'),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  );
+}
+
+/** Tap-to-trade buttons (no longer sent with alerts; kept for reference and tests). */
 export function alertButtons(buy, info = {}) {
   const t = buy.token;
   const row1 = [
@@ -127,10 +150,10 @@ export function alertButtons(buy, info = {}) {
   return { inline_keyboard: [row1, row2] };
 }
 
-/** One quiet line for low-signal buys (solo buy, token with no socials); posted with the usual buttons. */
+/** One quiet line for low-signal buys (solo buy, token with no socials), plus the links line. */
 export function formatCompact(buy, info, { spentUsd, nth, scout }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const money = spentUsd ? usd(spentUsd) : `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}`;
   const mc = info.mcap ? ` · MC ${info.mcapEstimated ? '~' : ''}${usd(info.mcap)}` : '';
-  return `${scout ? '🔭' : '▫️'} ${esc(buy.name)} ${nth > 1 ? 'added' : 'bought'} ${money} of <b>${sym}</b>${mc} · no socials\n<code>${buy.token}</code>`;
+  return `${scout ? '🔭' : '▫️'} ${esc(buy.name)} ${nth > 1 ? 'added' : 'bought'} ${money} of <b>${sym}</b>${mc} · no socials\n${alertLinks(buy, info)}\n<code>${buy.token}</code>`;
 }
