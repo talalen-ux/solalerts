@@ -54,7 +54,8 @@ const SAFETY = env.SAFETY_CHECK !== '0';
 // 'compact' posts them as one short line, 'mute' drops them, 'full' alerts as normal.
 const SOLO_NO_SOCIALS = ['compact', 'mute', 'full'].includes(env.SOLO_NO_SOCIALS) ? env.SOLO_NO_SOCIALS : 'compact';
 const CURVE_TIER = env.CURVE_TIER !== '0';
-const COPYCAT_CHECK = env.COPYCAT_CHECK !== '0';
+// Off by default (2026-12-22): DexScreener fake pools made it flag real tokens, e.g. the real $Pilly. COPYCAT_CHECK=1 turns it back on.
+const COPYCAT_CHECK = env.COPYCAT_CHECK === '1';
 const RUNNER_SCORE = env.RUNNER_SCORE !== '0';
 // Earliest known launch time (ms) from DexScreener's pair and rugcheck's first sighting.
 const earliest = (...ts) => {
