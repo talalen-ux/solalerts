@@ -5,18 +5,17 @@ import { distinctPeople } from '../src/tier.js';
 
 const buy = { side: 'buy', chain: 'solana', wallet: 'W', name: 'alice', token: 'Tpump', amount: 1000, spent: { amount: 1, symbol: 'SOL' }, sig: 's' };
 
-test('curve tier header and X marker', () => {
+test('curve tier header', () => {
   const tier = { level: 'S', curve: true, count: 2, fastMs: 50 * 60_000, firstName: 'bob', top: [] };
   const head = formatBuy(buy, { symbol: 'DMR', mcap: 11_700, twitter: 'https://x.com/dmr' }, { spentUsd: 200, buyers: ['bob', 'alice'], nth: 1, tier }).split('\n')[1];
   assert.match(head, /🎓 <b>CURVE · 2 IN<\/b>/);
   assert.match(head, /SUB \$20K/);
-  assert.match(head, /📣 X/);
 });
 
 test('compact line for solo buys with no socials', () => {
   const t = formatCompact(buy, { symbol: 'NOPE', mcap: 9000 }, { spentUsd: 120, nth: 1 });
   assert.equal(t.split('\n').length, 3); // line, links, CA
-  assert.match(t, /▫️ alice bought \$120 of <b>\$NOPE<\/b> · MC \$9\.0K · no socials/);
+  assert.match(t, /alice bought \$120 of <b>\$NOPE<\/b> · MC \$9\.0K · no socials/);
   assert.match(t, /<code>Tpump<\/code>/);
 });
 

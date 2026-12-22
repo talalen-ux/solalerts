@@ -28,17 +28,17 @@ test('hit rate: peaks, 24h close, first-buy-only, persistence', async () => {
     now += 60_000;
     await s.sample(); // a peak counts once two samples in a row reach it
     // A and C already hit 2x; B undecided until 24h.
-    assert.equal(s.lineFor('kenzo pf', 2), '2/2 buys hit 2x (100%) · median peak 3.0x');
+    assert.equal(s.lineFor('kenzo pf', 2), '2/2 hit 2x (100%)');
 
     now += 24 * 3600_000;
     prices = new Map([['A', 2], ['C', 0.8]]); // B no longer priced = dead
     await s.sample();
-    assert.equal(s.lineFor('kenzo pf'), '2/3 buys hit 2x (67%) · median peak 2.5x');
+    assert.equal(s.lineFor('kenzo pf'), '2/3 hit 2x (67%)');
     assert.equal(s.lineFor('nobody'), null);
     assert.match(s.leaderboard(), /kenzo pf<\/b>: 2\/3 hit 2x \(67%\)/);
 
     // Reload from disk.
-    assert.equal(mk().lineFor('kenzo pf'), '2/3 buys hit 2x (67%) · median peak 2.5x');
+    assert.equal(mk().lineFor('kenzo pf'), '2/3 hit 2x (67%)');
   } finally {
     Date.now = realNow;
   }
@@ -59,7 +59,7 @@ test('realized PnL from buy and sell, leaderboard ranking, wallet card', async (
     s.recordBuy(t('wins', tok, 10), 1, 100);
     s.recordSell(t('wins', tok, 10), 150);
   }
-  assert.match(s.lineFor('wins'), /3\/3 trades in profit, \+\$150/);
+  assert.match(s.lineFor('wins'), /\+\$150 realized/);
   assert.match(s.walletCard('miss'), /Closed trades: 1\/1 in profit, realized \+\$488/);
 });
 

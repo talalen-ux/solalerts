@@ -24,9 +24,9 @@ function age(ms) {
 
 // Market-cap titles on buy alerts (lowest band that fits wins).
 const MC_BANDS = [
-  { max: 20_000, label: '💎 <b>SUB $20K</b>' },
-  { max: 50_000, label: '🔥 <b>SUB $50K</b>' },
-  { max: 100_000, label: '⚡ <b>SUB $100K</b>' },
+  { max: 20_000, label: 'SUB $20K' },
+  { max: 50_000, label: 'SUB $50K' },
+  { max: 100_000, label: 'SUB $100K' },
 ];
 
 const CHAIN_LABEL = { solana: 'SOL', ethereum: 'ETH', base: 'BASE', bsc: 'BSC' };
@@ -45,7 +45,7 @@ const WALLET = {
 };
 
 /** Build the Telegram (HTML) message for one buy or sell. */
-export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, tier, safety, scout, copycat, top = new Set(), weak = new Set(), personKey = (n) => n.trim().toLowerCase() }) {
+export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, tier, safety, runner, scout, copycat, top = new Set(), weak = new Set(), personKey = (n) => n.trim().toLowerCase() }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const sell = buy.side === 'sell';
   const mins = (ms) => (ms < 60_000 ? `${Math.max(1, Math.round(ms / 1000))}s` : `${Math.round(ms / 60_000)}m`);
@@ -69,7 +69,7 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
   }
   const lines = [action];
 
-  // Line 2: kind of alert, market-cap title, chain, X.
+  // Line 2: kind of alert, market-cap title, chain and market, all on one line (one emoji per alert).
   const kind = sell
     ? '🔴 <b>SELL</b>'
     : tier?.curve
@@ -77,33 +77,35 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
       : tier
       ? `${tier.level === 'S' ? '🚨' : '⚡'} <b>${tier.level}-TIER · ${tier.count} IN</b>`
       : buyers.length >= 2
-        ? `🔥 <b>${buyers.length} IN</b>`
+        ? `<b>${buyers.length} IN</b>`
         : scout
-          ? '🔭 <b>SCOUT</b>'
-          : '🟢 <b>BUY</b>';
+          ? '<b>SCOUT</b>'
+          : '<b>BUY</b>';
   const band = !sell && info.mcap > 0 ? MC_BANDS.find((b) => info.mcap < b.max) : null;
-  const chain = buy.chain === 'solana' ? '' : ` · ${CHAIN_LABEL[buy.chain]}`;
-  const x = !sell && info.twitter ? ' · 📣 X' : '';
-  lines.push(`${kind}${band ? ` · ${band.label}` : ''}${chain}${x}`);
-
-  // Line 3: market.
-  const mkt = [
+  const head = [
+    kind,
+    band?.label,
+    buy.chain !== 'solana' && CHAIN_LABEL[buy.chain],
     info.mcap && `MC ${info.mcapEstimated ? '~' : ''}${usd(info.mcap)}`,
     info.liquidity && `Liq ${usd(info.liquidity)}`,
-    info.pairCreatedAt && `${age(Date.now() - info.pairCreatedAt)} old`,
-    info.change1h != null && `1h ${info.change1h > 0 ? '+' : ''}${info.change1h}%`,
+    info.pairCreatedAt && age(Date.now() - info.pairCreatedAt),
+    info.change1h != null && `1h ${info.change1h > 0 ? '+' : ''}${Math.round(info.change1h)}%`,
   ].filter(Boolean);
-  if (mkt.length) lines.push(mkt.join(' · '));
+  lines.push(head.join(' · '));
   if (safety && !sell) lines.push(esc(safety));
   if (copycat && !sell) lines.push(`⚠️ Copycat? A bigger $${esc(copycat.symbol)} exists${copycat.mcap ? ` (MC ${usd(copycat.mcap)})` : ''}`);
 
-  // Cluster and track record, only when there is something to say.
-  if (!sell && buyers.length >= 2) {
-    lines.push(`👥 ${buyers.map(tag).join(', ')}`);
-    // How long ago the first trader in bought (this alert is the latest buy).
-    if (tier && tier.firstName && personKey(tier.firstName) !== personKey(buy.name)) lines.push(`⏱ First in: ${esc(tier.firstName)}, ${mins(tier.fastMs)} before this buy`);
+  // Who else is in (and how long before this buy the first one bought), plus the runner score, on one line.
+  const others = sell ? [] : buyers.filter((n) => key(n) !== key(buy.name));
+  const ctx = [];
+  if (others.length) {
+    const firstIn = tier && tier.firstName && key(tier.firstName) !== key(buy.name);
+    const first = !firstIn ? '' : others.length === 1 ? `, in ${mins(tier.fastMs)} before` : ` (${esc(tier.firstName)} first, ${mins(tier.fastMs)} before)`;
+    ctx.push(`With ${others.map(tag).join(', ')}${first}`);
   }
-  if (record) lines.push(`🎯 ${esc(record)}`);
+  if (runner && !sell) ctx.push(`Runner ${runner.score}/4`);
+  if (ctx.length) lines.push(ctx.join(' · '));
+  if (record) lines.push(esc(record));
 
   lines.push(alertLinks(buy, info));
   lines.push(`<code>${buy.token}</code>`);
@@ -119,12 +121,11 @@ export function alertLinks(buy, info = {}) {
   const a = (url, label) => `<a href="${esc(url)}">${label}</a>`;
   const hasX = /^https:\/\//.test(info.twitter || '');
   return (
-    '🔗 ' +
     [
       buy.chain === 'solana' && a(`https://t.me/DawnTradeBot?start=${t}`, 'Dawn'),
       a(`https://gmgn.ai/${GMGN[buy.chain]}/token/${t}`, 'GMGN'),
       a(`https://dexscreener.com/${buy.chain}/${t}`, 'Chart'),
-      a(hasX ? info.twitter : `https://x.com/search?q=${t}&f=live`, hasX ? '𝕏' : '𝕏 search'),
+      a(hasX ? info.twitter : `https://x.com/search?q=${t}&f=live`, hasX ? 'X' : 'X search'),
       buy.sig && a(EXPLORER[buy.chain](buy.sig), 'Tx'),
     ]
       .filter(Boolean)
@@ -155,5 +156,5 @@ export function formatCompact(buy, info, { spentUsd, nth, scout }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const money = spentUsd ? usd(spentUsd) : `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}`;
   const mc = info.mcap ? ` · MC ${info.mcapEstimated ? '~' : ''}${usd(info.mcap)}` : '';
-  return `${scout ? '🔭' : '▫️'} ${esc(buy.name)} ${nth > 1 ? 'added' : 'bought'} ${money} of <b>${sym}</b>${mc} · no socials\n${alertLinks(buy, info)}\n<code>${buy.token}</code>`;
+  return `${esc(buy.name)} ${nth > 1 ? 'added' : 'bought'} ${money} of <b>${sym}</b>${mc} · no socials\n${alertLinks(buy, info)}\n<code>${buy.token}</code>`;
 }
