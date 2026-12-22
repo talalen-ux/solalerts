@@ -85,7 +85,8 @@ startPriceFeed();
 const stats = createStats({
   dataDir: resolve(root, env.DATA_DIR || 'data'),
   getPrices: pricesFor,
-  post: (t) => tg.post(t),
+  // Daily leaderboard post is off unless DAILY_REPORT=1 (2026-12-22: the channel carries buy alerts only).
+  post: (t) => (env.DAILY_REPORT === '1' ? tg.post(t) : null),
   hitMultiple: Number(env.HIT_MULTIPLE || 2),
   reportHourUtc: Number(env.REPORT_HOUR_UTC || 0),
 });
@@ -116,7 +117,8 @@ const watch = createWatch({
   days: Number(env.WATCH_DAYS || 7),
   max: Number(env.WATCH_MAX || 30),
 });
-const walletScout = env.SCOUT !== '0'
+// Off unless SCOUT=1 (2026-12-22: the channel carries buy alerts only).
+const walletScout = env.SCOUT === '1'
   ? createScout({
       dataDir: resolve(root, env.DATA_DIR || 'data'),
       rpcUrl: env.FREE_RPC_URL || 'https://solana-rpc.publicnode.com',
@@ -124,7 +126,7 @@ const walletScout = env.SCOUT !== '0'
       tracked: () => new Set(wallets.solana.keys()),
       solUsd: () => nativeUsd.SOL,
       onPicks: (top) => {
-        if (env.WATCH === '0') return [];
+        if (env.WATCH !== '1') return [];
         const added = [];
         for (const c of top) {
           const note = c.hits.map((h) => `$${h.sym}`).join(', ');
@@ -202,7 +204,7 @@ function featuresText() {
     '✅ 🔭 SCOUT: first buy by a wallet that often finds runners first (/scouts)',
     '✅ 🟢 BUY: single tracked buy',
     `${SOLO_NO_SOCIALS === 'full' ? '✅' : SOLO_NO_SOCIALS === 'compact' ? '▫️' : '⛔'} Solo buys of tokens with no X or website: ${SOLO_NO_SOCIALS === 'full' ? 'full alert' : SOLO_NO_SOCIALS === 'compact' ? 'one quiet line' : 'muted'}`,
-    `${on(!!walletScout && env.WATCH !== '0')} 👀 Scout picks watched read-only for ${env.WATCH_DAYS || 7} days, then reported (/watching)`,
+    `${on(!!walletScout && env.WATCH === '1')} 👀 Scout picks watched read-only for ${env.WATCH_DAYS || 7} days, then reported (/watching)`,
     `${on(!!walletScout)} 🔎 Daily wallet scout at ${SCOUT_HOUR}:00 UTC: early buyers of the day's runners, vetted (/scout)`,
     `${on(focusOn())} 🎯 Focus: solo buys only for tokens launched 18-23 UTC with a description (/focus on|off)`,
     `${on(sellsOn())} 🔴 Sell alerts and 🚪 "wallets sold" replies (/sells on|off)`,
@@ -583,7 +585,8 @@ let sol = null;
 const links = LINK_WATCH
   ? createLinkWatch({
       dataDir: resolve(root, env.DATA_DIR || 'data'),
-      post: (t) => tg.post(t),
+      // "New linked wallet" posts are off unless LINK_POSTS=1; linked wallets still alert on their buys.
+      post: (t) => (env.LINK_POSTS === '1' ? tg.post(t) : null),
       addWallet: (a, name) => sol?.addWallet(a, name),
       removeWallet: (a) => sol?.removeWallet(a),
       isTracked: (a) => wallets.solana.has(a) || wallets.evm.has(a.toLowerCase()),
@@ -646,14 +649,14 @@ if (wallets.solana.size && solanaHttpUrl) {
     // Daily sweep: post linked wallets that are hitting, to move onto the tracked list.
     const SWEEP_HOUR = Number(env.LINK_SWEEP_HOUR ?? 14);
     let lastSweepDay = null;
-    setInterval(() => {
+    if (env.LINK_SWEEP === '1') setInterval(() => {
       const d = new Date();
       if (d.getUTCHours() !== SWEEP_HOUR || lastSweepDay === d.toISOString().slice(0, 10)) return;
       lastSweepDay = d.toISOString().slice(0, 10);
       const text = links.sweep({ peakFor: stats.peakFor });
       tg.post(text || '🔗 Linked-wallet sweep: no linked wallet is hitting yet (last 7d).');
     }, 5 * 60_000).unref();
-    started.push(`Linked-wallet sweep (${SWEEP_HOUR}:00 UTC)`);
+    if (env.LINK_SWEEP === '1') started.push(`Linked-wallet sweep (${SWEEP_HOUR}:00 UTC)`);
   }
 } else if (wallets.solana.size) {
   log('[solana] skipped: set HELIUS_API_KEY or SOLANA_RPC_URL + SOLANA_WS_URL');
@@ -677,10 +680,10 @@ if (!started.length) {
 }
 log(`tracking: ${started.join(', ')}`);
 if (!DRY) await tg.check(); // logs exactly what's wrong with the token / chat / admin rights
-if (env.STARTUP_MESSAGE !== '0') tg.post(`✅ Wallet tracker online\n${started.join('\n')}`);
+if (env.STARTUP_MESSAGE === '1') tg.post(`✅ Wallet tracker online\n${started.join('\n')}`);
 
 // Read-only watch: polled every 6h on the free RPC; when a wallet's week is over its record is posted.
-if (env.WATCH !== '0') {
+if (env.WATCH === '1') {
   watch.start((done) => {
     const lines = ['<b>👀 Watch week over</b>: how the scout picks traded (read-only, no alerts were sent)', ''];
     for (const [a, w] of done) lines.push(`<code>${a}</code>${w.note ? ` (found on ${w.note})` : ''}`, `   ${watchLine(a, w)}`, '');
