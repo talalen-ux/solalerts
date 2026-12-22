@@ -97,7 +97,9 @@ const calls = createCalls({
   getPrices: pricesFor,
   getMarket: marketFor,
   showExits: () => sellsOn(),
-  reply: (text, msgId) => tg.post(text, { replyTo: msgId }),
+  // Follow-up replies under alerts (2x/5x since the call, socials added, graduated, heating up, exits)
+  // are off by default (2026-12-22, too noisy). The call record still updates for /calls and /mooners. CALL_REPLIES=1 turns them on.
+  reply: (text, msgId) => (env.CALL_REPLIES === '1' ? tg.post(text, { replyTo: msgId }) : null),
   // Agent feed: 🚪 exits (2 tracked buyers sold a called token).
   notify: (e) => webhook.enabled && webhook.send({ ...e, at: Date.now() }),
   milestones: String(env.MILESTONES || '2,5,10,25,50,100').split(',').map(Number).filter((x) => x > 1),
@@ -215,7 +217,7 @@ function featuresText() {
     '✅ Links in each alert: Dawn (buy), GMGN, Chart, 𝕏 (account or search), Tx',
     '',
     '<b>Replies under a call</b>',
-    `${on(env.MILESTONES !== '0')} 🚀 Milestones (${ms}x since the call)`,
+    `${on(env.MILESTONES !== '0' && env.CALL_REPLIES === '1')} 🚀 Follow-up replies under alerts (${ms}x since the call, socials, graduated, heating up)`,
     '✅ 📣 Socials added · 🎓 Graduated off the curve · 🔥 Heating up',
     '',
     '<b>Other</b>',
