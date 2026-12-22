@@ -60,8 +60,8 @@
   },
   "plain_v4:mc_max:down": {
    "note": "c145 win reverted: 720h rule rejected",
-   "sum_delta": 0.0337,
-   "tests": 3,
+   "sum_delta": -0.0534,
+   "tests": 4,
    "wins": 0
   },
   "plain_v4:mc_max:up": {
@@ -485,6 +485,12 @@
    "passed": 0,
    "run": "runs/c187_eval.json",
    "tested": 1
+  },
+  {
+   "at": "2026-12-22T02:48:52Z",
+   "passed": 0,
+   "run": "runs/c190_eval.json",
+   "tested": 1
   }
  ],
  "facts": [
@@ -598,7 +604,8 @@
   "[2026-12-20] c186 baseline: 152 alarm 3 (n=131 lcb -0.194), rb 4144 worse (n=142 -0.207) -> kept; 155 alarm 5 (n=72 -0.197), no target. Baselines FAIL 12/12/40. Candidates c1 held_low (n=119 lcb -0.134) and c2 unique_symbol (n=33 -0.234) both FAIL -> no deployment. RENTR 0x4082 caught 13.4x/10.8x.",
   "[2026-12-21] c187-188 catch-up (late triggers): 152 alarm 4 (n=167 lcb -0.121), rb 4144 worse (n=177 -0.133) -> kept; 155 alarm 6 (n=83 -0.178). Candidates no_sweep (n=124 -0.088), buyers35 (n=76 -0.239), 154 rtb0.85 (n=1) all FAIL. No deployment.",
   "[2026-12-21] d1221 (late): 152 24h n=73 lcb -0.139; 155 n=16. Plain misses MERTIMUS/PEPEMAS (ratio-5) and SATOSHI 0x9b5a all drained; UFO/AGI caught. Cap45 forward day 1 mixed: removed band n=38 scalp ev +0.019 vs kept n=35 -0.064, ladder worse (-0.410 vs -0.215).",
-  "[2026-12-21] c189 baseline+self-improve: 152 OK (n=172 lcb -0.052, alarms reset); 155 alarm 7 (n=88 -0.140, improving). Baselines 152 -0.038 / 155 -0.069 FAIL 13. 154 candidates n=1 FAIL. Recorded 4 long-only arm tests in memory. Columns 96 unchanged; tests OK; calibration blocked."
+  "[2026-12-21] c189 baseline+self-improve: 152 OK (n=172 lcb -0.052, alarms reset); 155 alarm 7 (n=88 -0.140, improving). Baselines 152 -0.038 / 155 -0.069 FAIL 13. 154 candidates n=1 FAIL. Recorded 4 long-only arm tests in memory. Columns 96 unchanged; tests OK; calibration blocked.",
+  "[2026-12-22] c190 health: 152 OK (n=188 lcb -0.048); 155 alarm 8 but improving (n=88 -0.112). Candidate 155 mc<30k FAIL (n=95 -0.156). PUMPC caught 8.7x/6.9x, FI caught 5.8x. Slip: 2 parallel backtests."
  ],
  "held": [
   "f442cb1e1265",
@@ -647,7 +654,7 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 7,
+   "alarms": 8,
    "baseline": {
     "ev_lcb": -0.0688,
     "hours": 168.0,
@@ -784,10 +791,9 @@
   "58cec9b88e6e": {
    "arm": "plain_v4:mc_max:down",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 30000",
-   "date": "2026-12-07T02:48:51Z",
-   "ev_lcb": 0.333,
-   "n": 60,
-   "note": "DEPLOY ADVICE on 168h (+0.333 vs +0.232) but REJECTED by the 720h rule: ladder lcb -0.166 vs live -0.080 (-0.086)",
+   "date": "2026-12-22T02:48:52Z",
+   "ev_lcb": -0.1559,
+   "n": 95,
    "pass": false,
    "slot": "155"
   },
@@ -1028,6 +1034,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-21T18:49:50Z",
+ "updated": "2026-12-22T02:49:16Z",
  "version": 1
 }
