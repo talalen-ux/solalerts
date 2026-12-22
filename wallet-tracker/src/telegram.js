@@ -282,6 +282,24 @@ export function createTelegram({ token, chatId: initialChatId, minGapMs = 1000, 
         pump();
       });
     },
+    /** Upload a file to the tracker chat only (never another chat). Resolves to true when sent. */
+    async sendFile(filename, content, caption = '') {
+      if (dryRun) return console.log(`\n[file] ${filename} (${content.length} bytes) ${caption}\n`), true;
+      if (disabled) return false;
+      const form = new FormData();
+      form.append('chat_id', chatId);
+      if (caption) form.append('caption', caption);
+      form.append('document', new Blob([content], { type: 'application/json' }), filename);
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: 'POST', body: form, signal: AbortSignal.timeout(60_000) });
+        const j = await res.json();
+        if (!j.ok) log(`[telegram] sendDocument ${filename}: ${j.error_code} ${j.description}`);
+        return !!j.ok;
+      } catch (e) {
+        log(`[telegram] sendDocument ${filename}: ${e.message}`);
+        return false;
+      }
+    },
     /** Send to any chat (e.g. the alerts channel), optionally as a reply with buttons. */
     sendReply(toChatId, text, { replyTo, replyMarkup } = {}) {
       queue.push({ chatId: toChatId, text, replyTo, replyMarkup });
