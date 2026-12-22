@@ -218,7 +218,6 @@ function featuresText() {
     '',
     '<b>Replies under a call</b>',
     `${on(env.MILESTONES !== '0' && env.CALL_REPLIES === '1')} 🚀 Follow-up replies under alerts (${ms}x since the call, socials, graduated, heating up)`,
-    '✅ 📣 Socials added · 🎓 Graduated off the curve · 🔥 Heating up',
     '',
     '<b>Other</b>',
     `${on(!!links)} 🔗 New wallets our wallets fund that start trading (/links)`,
