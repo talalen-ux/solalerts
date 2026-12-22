@@ -592,6 +592,9 @@ const links = LINK_WATCH
       isTracked: (a) => wallets.solana.has(a) || wallets.evm.has(a.toLowerCase()),
       watchDays: Number(env.LINK_WATCH_DAYS || 7),
       maxWatch: Number(env.LINK_MAX_WATCH || 150),
+      // Linked wallets dropped for weak results (2026-12-22, user's call): under 20% hit 2x, no runners.
+      dropParents: String(env.LINK_DROP ?? 'Top30 #14,Top30 #16,Hero FOMO SOL').split(','),
+      dropBefore: Date.parse(env.LINK_DROP_BEFORE || '2026-12-22T20:00:00Z'),
     })
   : null;
 

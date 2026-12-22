@@ -217,3 +217,26 @@ test('daily sweep flags linked wallets that are hitting, using their own buys', 
   t += 8 * 86400_000; // buys older than 7 days drop out
   assert.equal(lw.sweep({ peakFor: (n, k) => peaks[k] }), null);
 });
+
+test('LINK_DROP drops existing linked wallets of a parent, but new links of that parent are still found', () => {
+  let t = Date.parse('2026-12-20T00:00:00Z');
+  const dir = mkdtempSync(join(tmpdir(), 'lw-'));
+  const C = 'CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC';
+  const D = 'DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD';
+  const mk = (added) => createLinkWatch({ dataDir: dir, post: () => {}, addWallet: (a, n) => added.push([a, n]), removeWallet: () => {}, now: () => t, dropParents: ['Weak One'], dropBefore: Date.parse('2026-12-22T20:00:00Z') });
+  const a = mk([]);
+  a.onLink({ from: A, name: 'Weak One', to: B, amount: 1, symbol: 'SOL', at: t });
+  a.onLink({ from: A, name: 'Good One', to: C, amount: 1, symbol: 'SOL', at: t });
+  a.onTrade({ wallet: B, side: 'buy', token: 'X' });
+  a.onTrade({ wallet: C, side: 'buy', token: 'Y' });
+  // Restart after the cutoff: B (Weak One's old link) is dropped, C stays.
+  t = Date.parse('2026-12-23T00:00:00Z');
+  const added = [];
+  const b = mk(added);
+  b.start({ intervalMs: 0 });
+  assert.deepEqual(added.map((x) => x[0]), [C]);
+  assert.equal(b.status(B), 'dropped');
+  assert.equal(b.onLink({ from: A, name: 'Weak One', to: B, amount: 1, symbol: 'SOL', at: t }), false); // same wallet never comes back
+  assert.equal(b.onLink({ from: A, name: 'Weak One', to: D, amount: 1, symbol: 'SOL', at: t }), true); // a new wallet of that person is found
+  assert.match(b.summary(), /1 confirmed, 1 being watched/);
+});
