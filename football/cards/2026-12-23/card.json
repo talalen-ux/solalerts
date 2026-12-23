@@ -1135,7 +1135,7 @@
    },
    "away_style": {
     "press": 100,
-    "pace": 74,
+    "pace": 84,
     "ppda": 8.8,
     "shots": 29.6,
     "quadrant": "High pace · high press"
@@ -2814,7 +2814,7 @@
    },
    "home_style": {
     "press": 11,
-    "pace": 84,
+    "pace": 74,
     "ppda": 14.5,
     "shots": 29.6,
     "quadrant": "High pace · low press"
@@ -8764,7 +8764,7 @@
    },
    "away_style": {
     "press": 74,
-    "pace": 5,
+    "pace": 11,
     "ppda": 12.4,
     "shots": 26.1,
     "quadrant": "Low pace · high press"
@@ -10494,7 +10494,7 @@
    },
    "home_style": {
     "press": 68,
-    "pace": 11,
+    "pace": 5,
     "ppda": 12.4,
     "shots": 26.1,
     "quadrant": "Low pace · high press"
@@ -11268,7 +11268,7 @@
    },
    "home_style": {
     "press": 88,
-    "pace": 76,
+    "pace": 82,
     "ppda": 11.1,
     "shots": 32.9,
     "quadrant": "High pace · high press"
@@ -13003,7 +13003,7 @@
    },
    "home_style": {
     "press": 24,
-    "pace": 82,
+    "pace": 76,
     "ppda": 13.5,
     "shots": 32.9,
     "quadrant": "High pace · low press"
@@ -14056,7 +14056,7 @@
    },
    "home_style": {
     "press": 47,
-    "pace": 29,
+    "pace": 41,
     "ppda": 13.0,
     "shots": 26.3,
     "quadrant": "Low pace · low press"
@@ -14461,14 +14461,14 @@
    },
    "home_style": {
     "press": 29,
-    "pace": 53,
+    "pace": 59,
     "ppda": 14.1,
     "shots": 26.6,
     "quadrant": "High pace · low press"
    },
    "away_style": {
     "press": 35,
-    "pace": 59,
+    "pace": 53,
     "ppda": 14.0,
     "shots": 26.6,
     "quadrant": "High pace · low press"
@@ -14825,7 +14825,7 @@
    },
    "away_style": {
     "press": 65,
-    "pace": 41,
+    "pace": 47,
     "ppda": 12.4,
     "shots": 26.3,
     "quadrant": "Low pace · high press"
@@ -15158,7 +15158,7 @@
    },
    "away_style": {
     "press": 6,
-    "pace": 47,
+    "pace": 29,
     "ppda": 16.3,
     "shots": 26.3,
     "quadrant": "Low pace · low press"
@@ -20488,7 +20488,7 @@
    },
    "away_style": {
     "press": 46,
-    "pace": 31,
+    "pace": 23,
     "ppda": 11.4,
     "shots": 25.0,
     "quadrant": "Low pace · low press"
@@ -20858,7 +20858,7 @@
    },
    "home_style": {
     "press": 69,
-    "pace": 23,
+    "pace": 31,
     "ppda": 10.9,
     "shots": 25.0,
     "quadrant": "Low pace · high press"
@@ -24583,14 +24583,14 @@
    },
    "home_style": {
     "press": 56,
-    "pace": 19,
+    "pace": 25,
     "ppda": 16.3,
     "shots": 27.0,
     "quadrant": "Low pace · high press"
    },
    "away_style": {
     "press": 81,
-    "pace": 25,
+    "pace": 19,
     "ppda": 14.6,
     "shots": 27.0,
     "quadrant": "Low pace · high press"
@@ -28536,7 +28536,7 @@
    },
    "away_style": {
     "press": 26,
-    "pace": 74,
+    "pace": 83,
     "ppda": 12.8,
     "shots": 29.1,
     "quadrant": "High pace · low press"
@@ -29642,7 +29642,7 @@
    },
    "away_style": {
     "press": 52,
-    "pace": 78,
+    "pace": 74,
     "ppda": 12.3,
     "shots": 29.1,
     "quadrant": "High pace · high press"
@@ -30317,7 +30317,7 @@
    },
    "home_style": {
     "press": 30,
-    "pace": 83,
+    "pace": 78,
     "ppda": 12.8,
     "shots": 29.1,
     "quadrant": "High pace · low press"
@@ -31294,7 +31294,7 @@
    },
    "away_style": {
     "press": 0,
-    "pace": 26,
+    "pace": 22,
     "ppda": 16.7,
     "shots": 25.9,
     "quadrant": "Low pace · low press"
@@ -31582,7 +31582,7 @@
    },
    "home_style": {
     "press": 22,
-    "pace": 22,
+    "pace": 26,
     "ppda": 12.8,
     "shots": 25.9,
     "quadrant": "Low pace · low press"
@@ -36730,7 +36730,7 @@
    },
    "home_style": {
     "press": 84,
-    "pace": 26,
+    "pace": 21,
     "ppda": 13.9,
     "shots": 26.3,
     "quadrant": "Low pace · high press"
@@ -37031,7 +37031,7 @@
    },
    "home_style": {
     "press": 37,
-    "pace": 21,
+    "pace": 26,
     "ppda": 17.2,
     "shots": 26.3,
     "quadrant": "Low pace · low press"
@@ -37691,7 +37691,7 @@
    },
    "away_style": {
     "press": 100,
-    "pace": 89,
+    "pace": 84,
     "ppda": 12.6,
     "shots": 30.3,
     "quadrant": "High pace · high press"
@@ -38387,7 +38387,7 @@
    },
    "home_style": {
     "press": 79,
-    "pace": 53,
+    "pace": 58,
     "ppda": 14.4,
     "shots": 28.7,
     "quadrant": "High pace · high press"
@@ -38724,7 +38724,7 @@
    },
    "away_style": {
     "press": 95,
-    "pace": 58,
+    "pace": 53,
     "ppda": 12.7,
     "shots": 28.7,
     "quadrant": "High pace · high press"
@@ -39018,7 +39018,7 @@
    },
    "home_style": {
     "press": 74,
-    "pace": 84,
+    "pace": 89,
     "ppda": 14.4,
     "shots": 30.3,
     "quadrant": "High pace · high press"
@@ -42643,7 +42643,7 @@
    },
    "home_style": {
     "press": 25,
-    "pace": 50,
+    "pace": 56,
     "ppda": 17.2,
     "shots": 27.3,
     "quadrant": "High pace · low press"
@@ -42990,7 +42990,7 @@
    },
    "home_style": {
     "press": 62,
-    "pace": 56,
+    "pace": 50,
     "ppda": 15.6,
     "shots": 27.3,
     "quadrant": "High pace · high press"
@@ -47217,7 +47217,7 @@
    },
    "home_style": {
     "press": 100,
-    "pace": 62,
+    "pace": 69,
     "ppda": 8.7,
     "shots": 30.0,
     "quadrant": "High pace · high press"
@@ -47599,7 +47599,7 @@
    },
    "home_style": {
     "press": 62,
-    "pace": 69,
+    "pace": 62,
     "ppda": 11.1,
     "shots": 30.0,
     "quadrant": "High pace · high press"
@@ -50384,7 +50384,7 @@
    },
    "home_style": {
     "press": 91,
-    "pace": 13,
+    "pace": 17,
     "ppda": 12.1,
     "shots": 25.0,
     "quadrant": "Low pace · high press"
@@ -52544,7 +52544,7 @@
    },
    "home_style": {
     "press": 35,
-    "pace": 17,
+    "pace": 13,
     "ppda": 16.5,
     "shots": 25.0,
     "quadrant": "Low pace · low press"
@@ -54524,7 +54524,7 @@
    },
    "away_style": {
     "press": 48,
-    "pace": 35,
+    "pace": 30,
     "ppda": 15.2,
     "shots": 24.8,
     "quadrant": "Low pace · low press"
@@ -56201,7 +56201,7 @@
    },
    "home_style": {
     "press": 0,
-    "pace": 30,
+    "pace": 35,
     "ppda": 22.0,
     "shots": 24.8,
     "quadrant": "Low pace · low press"
@@ -74181,59 +74181,14 @@
    "#0b1f4d",
    "#22c4ff"
   ],
-  "SERIEB": [
-   "SB",
-   "#1a8b3c",
-   "#ffffff"
-  ],
-  "SOUTHAFRICA": [
-   "ZA",
-   "#007a4d",
-   "#ffb612"
-  ],
-  "LIGUE1": [
+  "LEAGUEONE": [
    "L1",
-   "#091c3e",
-   "#dae025"
-  ],
-  "LIGUE2": [
-   "L2",
-   "#0b2a5b",
-   "#f5a623"
-  ],
-  "BELGIUM": [
-   "BE",
-   "#000000",
-   "#fdda24"
-  ],
-  "LALIGA": [
-   "LL",
-   "#ff4b44",
-   "#ffffff"
-  ],
-  "SAUDI": [
-   "SPL",
-   "#006c35",
-   "#ffffff"
+   "#1b1f4b",
+   "#e6007e"
   ],
   "LALIGA2": [
    "L2",
    "#ff8b00",
-   "#ffffff"
-  ],
-  "EREDIVISIE": [
-   "ED",
-   "#e4002b",
-   "#ffffff"
-  ],
-  "CHAMPIONSHIP": [
-   "EFL",
-   "#1b1f4b",
-   "#ffd100"
-  ],
-  "SCOTLAND": [
-   "SC",
-   "#5b2c83",
    "#ffffff"
   ],
   "GREECE": [
@@ -74241,40 +74196,85 @@
    "#0d5eaf",
    "#ffffff"
   ],
-  "ACLE": [
-   "ACL",
-   "#00205b",
-   "#c8a046"
-  ],
-  "LEAGUETWO": [
-   "L2",
-   "#1b1f4b",
-   "#00a3e0"
+  "PRIMEIRA": [
+   "PT",
+   "#001e50",
+   "#d4e600"
   ],
   "BUNDESLIGA": [
    "BL",
    "#d20515",
    "#ffffff"
   ],
-  "PRIMEIRA": [
-   "PT",
-   "#001e50",
-   "#d4e600"
+  "LEAGUETWO": [
+   "L2",
+   "#1b1f4b",
+   "#00a3e0"
+  ],
+  "LALIGA": [
+   "LL",
+   "#ff4b44",
+   "#ffffff"
+  ],
+  "EPL": [
+   "PL",
+   "#3d195b",
+   "#00ff85"
+  ],
+  "ACLE": [
+   "ACL",
+   "#00205b",
+   "#c8a046"
+  ],
+  "BELGIUM": [
+   "BE",
+   "#000000",
+   "#fdda24"
   ],
   "LIGAMX": [
    "MX",
    "#006847",
    "#ffffff"
   ],
-  "LEAGUEONE": [
-   "L1",
-   "#1b1f4b",
-   "#e6007e"
+  "EREDIVISIE": [
+   "ED",
+   "#e4002b",
+   "#ffffff"
   ],
-  "EPL": [
-   "PL",
-   "#3d195b",
-   "#00ff85"
+  "LIGUE2": [
+   "L2",
+   "#0b2a5b",
+   "#f5a623"
+  ],
+  "LIGUE1": [
+   "L1",
+   "#091c3e",
+   "#dae025"
+  ],
+  "SCOTLAND": [
+   "SC",
+   "#5b2c83",
+   "#ffffff"
+  ],
+  "SAUDI": [
+   "SPL",
+   "#006c35",
+   "#ffffff"
+  ],
+  "SOUTHAFRICA": [
+   "ZA",
+   "#007a4d",
+   "#ffb612"
+  ],
+  "SERIEB": [
+   "SB",
+   "#1a8b3c",
+   "#ffffff"
+  ],
+  "CHAMPIONSHIP": [
+   "EFL",
+   "#1b1f4b",
+   "#ffd100"
   ]
  },
  "league_names": {
@@ -74283,59 +74283,14 @@
    "Serie A",
    "Europe"
   ],
-  "SERIEB": [
-   "Serie B",
-   "Serie B",
+  "LEAGUEONE": [
+   "League One",
+   "L1 Eng",
    "Europe"
-  ],
-  "SOUTHAFRICA": [
-   "SA Premiership",
-   "S. Africa",
-   "Africa"
-  ],
-  "LIGUE1": [
-   "Ligue 1",
-   "Ligue 1",
-   "Europe"
-  ],
-  "LIGUE2": [
-   "Ligue 2",
-   "Ligue 2",
-   "Europe"
-  ],
-  "BELGIUM": [
-   "Belgian Pro League",
-   "Belgium",
-   "Europe"
-  ],
-  "LALIGA": [
-   "La Liga",
-   "LaLiga",
-   "Europe"
-  ],
-  "SAUDI": [
-   "Saudi Pro League",
-   "Saudi",
-   "Asia"
   ],
   "LALIGA2": [
    "LaLiga 2",
    "LaLiga 2",
-   "Europe"
-  ],
-  "EREDIVISIE": [
-   "Eredivisie",
-   "Eredivisie",
-   "Europe"
-  ],
-  "CHAMPIONSHIP": [
-   "Championship",
-   "Champ",
-   "Europe"
-  ],
-  "SCOTLAND": [
-   "Scottish Premiership",
-   "Scotland",
    "Europe"
   ],
   "GREECE": [
@@ -74343,14 +74298,9 @@
    "Greece",
    "Europe"
   ],
-  "ACLE": [
-   "AFC Champions League Elite",
-   "ACL Elite",
-   "Cups"
-  ],
-  "LEAGUETWO": [
-   "League Two",
-   "L2 Eng",
+  "PRIMEIRA": [
+   "Primeira Liga",
+   "Portugal",
    "Europe"
   ],
   "BUNDESLIGA": [
@@ -74358,9 +74308,29 @@
    "BuLi",
    "Europe"
   ],
-  "PRIMEIRA": [
-   "Primeira Liga",
-   "Portugal",
+  "LEAGUETWO": [
+   "League Two",
+   "L2 Eng",
+   "Europe"
+  ],
+  "LALIGA": [
+   "La Liga",
+   "LaLiga",
+   "Europe"
+  ],
+  "EPL": [
+   "Premier League",
+   "EPL",
+   "Europe"
+  ],
+  "ACLE": [
+   "AFC Champions League Elite",
+   "ACL Elite",
+   "Cups"
+  ],
+  "BELGIUM": [
+   "Belgian Pro League",
+   "Belgium",
    "Europe"
   ],
   "LIGAMX": [
@@ -74368,39 +74338,69 @@
    "Liga MX",
    "Americas"
   ],
-  "LEAGUEONE": [
-   "League One",
-   "L1 Eng",
+  "EREDIVISIE": [
+   "Eredivisie",
+   "Eredivisie",
    "Europe"
   ],
-  "EPL": [
-   "Premier League",
-   "EPL",
+  "LIGUE2": [
+   "Ligue 2",
+   "Ligue 2",
+   "Europe"
+  ],
+  "LIGUE1": [
+   "Ligue 1",
+   "Ligue 1",
+   "Europe"
+  ],
+  "SCOTLAND": [
+   "Scottish Premiership",
+   "Scotland",
+   "Europe"
+  ],
+  "SAUDI": [
+   "Saudi Pro League",
+   "Saudi",
+   "Asia"
+  ],
+  "SOUTHAFRICA": [
+   "SA Premiership",
+   "S. Africa",
+   "Africa"
+  ],
+  "SERIEB": [
+   "Serie B",
+   "Serie B",
+   "Europe"
+  ],
+  "CHAMPIONSHIP": [
+   "Championship",
+   "Champ",
    "Europe"
   ]
  },
  "countries": {
   "by_league": {
    "SERIEA": "Italy",
-   "SERIEB": "Italy",
-   "SOUTHAFRICA": "South Africa",
-   "LIGUE1": "France",
-   "LIGUE2": "France",
-   "BELGIUM": "Belgium",
-   "LALIGA": "Spain",
-   "SAUDI": "Saudi Arabia",
-   "LALIGA2": "Spain",
-   "EREDIVISIE": "Netherlands",
-   "CHAMPIONSHIP": "England",
-   "SCOTLAND": "Scotland",
-   "GREECE": "Greece",
-   "ACLE": "Asia cups",
-   "LEAGUETWO": "England",
-   "BUNDESLIGA": "Germany",
-   "PRIMEIRA": "Portugal",
-   "LIGAMX": "Mexico",
    "LEAGUEONE": "England",
-   "EPL": "England"
+   "LALIGA2": "Spain",
+   "GREECE": "Greece",
+   "PRIMEIRA": "Portugal",
+   "BUNDESLIGA": "Germany",
+   "LEAGUETWO": "England",
+   "LALIGA": "Spain",
+   "EPL": "England",
+   "ACLE": "Asia cups",
+   "BELGIUM": "Belgium",
+   "LIGAMX": "Mexico",
+   "EREDIVISIE": "Netherlands",
+   "LIGUE2": "France",
+   "LIGUE1": "France",
+   "SCOTLAND": "Scotland",
+   "SAUDI": "Saudi Arabia",
+   "SOUTHAFRICA": "South Africa",
+   "SERIEB": "Italy",
+   "CHAMPIONSHIP": "England"
   },
   "order": [
    "England",

@@ -227,19 +227,19 @@ a.appicon{text-decoration:none}
     <div class="hero" id="whero"></div>
     <div class="section-h"><span>Best win in each league</span><span id="lbcount"></span></div>
     <div class="group" id="lblist"></div>
-    <div class="section-f">The single most likely winner in every competition this week, ranked. Slips below take one pick per league, so no league appears twice.</div>
+    <div class="section-f">The single most likely winner in every competition, in date order. Slips below take one pick per league, so no league appears twice.</div>
     <div class="section-h"><span>One per league</span></div>
     <div class="rail" id="worldrail"></div>
     <div class="section-h"><span>Biggest mismatches</span></div>
     <div class="group" id="mmlist"></div>
-    <div class="section-f">The matches where one side is most likely to win and the other least likely, in any league. "Even league" picks above 80% are listed but kept off the slips, because such calls ran about 3 points short in backtests.</div>
+    <div class="section-f">The ten matches where one side is most likely to win and the other least likely, in any league, in date order. "Even league" picks above 80% are listed but kept off the slips, because such calls ran about 3 points short in backtests.</div>
   </div>
 
   <div class="screen" id="v-form" hidden>
     <div class="hero" id="hero"></div>
     <div class="section-h"><span>In-form favourites</span><span id="fwcount"></span></div>
     <div class="group" id="fwlist"></div>
-    <div class="section-f">Won 3+ of their last 5 and favourites again, ranked by the model's win chance. In 2023-26 backtests, in-form favourites won as often as predicted or slightly more.</div>
+    <div class="section-f">Won 3+ of their last 5 and favourites again, in date order. In 2023-26 backtests, in-form favourites won as often as predicted or slightly more.</div>
     <div class="section-h"><span>Form accumulators</span></div>
     <div class="rail" id="formrail"></div>
   </div>
@@ -412,7 +412,8 @@ async function copySlip(i,btn){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copySlip(+b.dataset.copy,b)});
 
 // FORM screen
-const FW=DATA.form_teams||[];
+const byDate=(a,b)=>(a.ko||a.date).localeCompare(b.ko||b.date)||b.prob-a.prob;
+const FW=(DATA.form_teams||[]).slice().sort(byDate);
 const best=FT.find(t=>t.legs_n===3)||FT[0];
 if(best){const o=best.options[0];
   $('hero').innerHTML=`<div class="k">This week's form treble</div><div class="v">${o.fair.toFixed(2)}</div><div class="d">Fair odds · wins ${pct(o.prob)} of the time</div>
@@ -421,7 +422,7 @@ if(best){const o=best.options[0];
 } else $('hero').hidden=true;
 let fwAll=false;
 function drawFW(){
-  const rows=(fwAll?FW:FW.slice(0,6)).map((f,i)=>`<div class="row indent crestrow"><div class="rank">${i+1}</div>${crest(f.team,36)}<div class="grow"><div class="t1">${esc(SHORT(f.team))}</div>
+  const rows=(fwAll?FW:FW.slice(0,6)).map((f,i)=>`<div class="row indent">${crest(f.team,36)}<div class="grow"><div class="t1">${esc(SHORT(f.team))}</div>
     <div class="t2">${dots(f.form)}<span>${f.home?'vs':'at'} ${esc(SHORT(f.opponent))}</span><span>·</span><span>${day(f.date)}</span></div></div>
     <div class="pill">${pct(f.prob)}<small>@${f.fair.toFixed(2)}</small></div></div>`).join('');
   const more=FW.length>6?`<div class="row"><button class="morebtn" id="fwmore" type="button">${fwAll?'Show Fewer':`Show All ${FW.length}`}</button></div>`:'';
@@ -588,7 +589,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
 
 // WINNERS screen
 (function(){
-  const LB=DATA.league_best||[], MM=DATA.mismatches||[], base=FT.length+MT.length+WT.length+DH.length;
+  const LB=(DATA.league_best||[]).slice().sort(byDate), MM=(DATA.mismatches||[]).slice(0,10).sort(byDate), base=FT.length+MT.length+WT.length+DH.length;
   const hero=WD.find(t=>t.name==='World five-fold')||WD[0];
   if(hero){const o=hero.options[0];
     $('whero').innerHTML=`<div class="k">${esc(hero.name)} · one per league</div><div class="v">${o.fair.toFixed(2)}</div><div class="d">Fair odds · wins ${pct(o.prob)} of the time</div>
@@ -605,7 +606,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
   }
   $('lbcount').textContent=`${LB.length} leagues`; drawLB();
   $('worldrail').innerHTML=WD.map(t=>card(t,ALL.indexOf(t),'Winners')).join('')||'<div class="section-f">Every ready-made slip here has a leg that has already kicked off. Build your own from the matches still to come on the Build tab.</div>';
-  $('mmlist').innerHTML=MM.slice(0,10).map((r,i)=>`<div class="row indent crestrow"><div class="rank">${i+1}</div>${crest(r.team,36)}<div class="grow"><div class="t1">${esc(SHORT(r.team))} <span style="color:var(--label2)">over</span> ${esc(SHORT(r.opponent))}</div>
+  $('mmlist').innerHTML=MM.map((r,i)=>`<div class="row indent">${crest(r.team,36)}<div class="grow"><div class="t1">${esc(SHORT(r.team))} <span style="color:var(--label2)">over</span> ${esc(SHORT(r.opponent))}</div>
     <div class="t2">${lmark(r.league)}<span>${esc(LGS[r.league])}</span><span>·</span><span>${day(r.date)}</span><span>·</span><span>${esc(SHORT(r.opponent))} win ${pct(r.loser_prob)}</span>${r.capped?'<span class="lg">even league</span>':''}</div>${wplayers(r)}</div>
     <div class="pill">${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></div></div>`).join('');
 })();
