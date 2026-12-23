@@ -9058,3 +9058,46 @@ alert2:
 
 # 6H REVIEW 2026-12-23 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (226th review in a row). No changes.
+
+# DAILY OPS 2026-12-23 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot refused the stored sign-in (06:32, the 226th review
+#   in a row). No Solana changes.
+#   RH scorecard (24h):
+#   152 n=36, 2x+ 61.1%, 10x+ 2, median 2.34x; scalp_2 ev +0.091 / ev_lcb -0.079. Best CURL 0x5c5c
+#     12.8x, JOE 0x09dc 10.6x, JUNIPER 0x0c94 7.9x, 1SHARE 0x8896 6.5x, WETO 0x1b13 6.2x, WETO 0x1dfd 5.8x.
+#   155 n=14, 2x+ 85.7%, median 3.44x; scalp_2 ev +0.396 / ev_lcb +0.136. Best CURL 10.8x, JOE 7.5x.
+# 2) Top mooners (24h, buyers >= 100, top 12):
+#   Hooked / other venues: VANISH 761x (611x now, 101 buyers), OLWEN 0xcc63 80x (33x, pons),
+#     WETO 0x52eb 73x (11x), CLANKER 0x95f3 65x (33x), CURL 0x4609 57x (11x), FATCAT 67x -> 0 (rugged
+#     to zero).
+#   PLAIN, missed at the ratio-5 wall (both would rank #1 on 152's 24h list; neither is on it):
+#     MONZA 0xd665 ($19.3k, 14.9x available, 58x -> 0.31x within 13 minutes of launch) and
+#     CURL 0x7cc1 ($15.1k, 15.0x, 45x -> 0.31x). Both end at the ~$1.5k floor -> the template is now
+#     13 tokens in 3 days. Q4GEN1 / MIRAI / OLWEN 0x765a / VOID as in c192-c193.
+#   Copies of runners were caught instead: CURL 0x5c5c (12.8x), WETO 0x1b13 / 0x1dfd (6.2x / 5.8x),
+#     1SHARE 0x8896 (6.5x) - the copies > unique tickers law again.
+#   NOT PROVEN: whether a 2x exit was reachable on the template tokens (MONZA lived 13 minutes, alerts
+#     arrive 15 s late on the free tier). Needs token_history, which still needs the user's OK.
+#   RH backtests for attribution: 1.
+# 3) Watchlist (repeat names): SHAREHOLDER x6, CURL x3 (one caught 12.8x, one hooked 57x, one
+#   template drain), WETO x3 (two caught, one hooked 73x), OLWEN x2, 1SHARE x2. New: JOE, JUNIPER.
+# 4) EXPERIMENT - 152 cap-45k proposal, forward day 3 + a fresh gate run (5 backtests):
+#     152 24h               n=36, 2x+ 61.1%; scalp_2 ev +0.091 / lcb -0.079
+#     cap45 (kept)          n=20, 2x+ 85.0%; scalp_2 ev +0.387 / lcb +0.174; ladder_3_10 ev +0.319
+#     removed $45-100k      n=16, 2x+ 31.3%, 5x+ 0; scalp_2 ev -0.279; ladder_3_10 ev -0.590
+#   Three forward days combined (12-21..12-23; the 12-21 window ran late, ~5h overlap with 12-22):
+#     kept    n=81, 2x+ 69.1%; scalp_2 ev +0.190 / lcb +0.080; ladder_3_10 ev +0.057
+#     removed n=71, 2x+ 46.5%; scalp_2 ev -0.090 / lcb -0.207; ladder_3_10 ev -0.443
+#   GATE RUN (ledger.py eval, 168h long / 72h recent): cap45 168h n=168, 2x+ 66.7%, 10x+ 5, median
+#     2.96x; 72h n=84, 2x+ 70.2%. Result: pass, ev_lcb +0.083 (+0.115 vs champion -0.032).
+#     ledger.py printed: "DEPLOY ADVICE (max 1 per cycle): slot 152 <- d1223-cap45 ev_lcb 0.0829".
+#   NOT DEPLOYED: daily ops makes no live changes. Under the strategy-agent rules, the next RH cycle
+#     (c194, 10:48) re-runs the gate on fresh windows plus the 720h check (candidate and live;
+#     ladder_3_10 lcb must be >= -0.01; at d1220 it was +0.130 vs live +0.056). If both still pass,
+#     it requests update_filter_condition on 152, and that approval prompt is the user's gate.
+#     Rollback = the live 152 condition, verbatim:
+#     launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)
+#     Prediction if deployed: ~45% fewer 152 alerts (36/day -> ~20), 2x+ rate ~65-70% (from ~60%),
+#     scalp_2 ev about +0.19 vs +0.09 on the forward days; loses ~1 in 15 of 152's 5x+ calls (30d: 1
+#     of 154 10x+ came from the removed band).
+#   RH backtests: 6 this run; 12-23 total 13.
