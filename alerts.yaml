@@ -9055,3 +9055,6 @@ alert2:
 #     template whose launch runs at high sell pressure, which is exactly what ratio-5 rejects. This
 #     strengthens the ratio-5 law; loosening it (proposed in the past) would have bought 11 drains.
 #   RH backtests: 7 this run (2 health + 154 24h + 4 attribution); 12-23 total 7.
+
+# 6H REVIEW 2026-12-23 06:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (226th review in a row). No changes.
