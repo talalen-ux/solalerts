@@ -557,7 +557,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
     const cnt=k=>(TP[k]||[]).filter(r=>inCty(r.league)).length;
     let rows=(TP[mode]||[]).filter(r=>inCty(r.league));
     const TOP=['EPL','LALIGA','SERIEA','BUNDESLIGA','LIGUE1','UCL','UEL','UECL'],tr=l=>{const i=TOP.indexOf(l);return i<0?99:i};
-    if(mode==='all') rows=rows.slice().sort((a,b)=>a.date.localeCompare(b.date)||tr(a.league)-tr(b.league)||(a.ko||'').localeCompare(b.ko||'')||b.prob-a.prob);
+    rows=rows.slice().sort((a,b)=>a.date.localeCompare(b.date)||tr(a.league)-tr(b.league)||(a.ko||'').localeCompare(b.ko||'')||b.prob-a.prob);
     $('pickseg').innerHTML=[['wins',`Wins · ${cnt('wins')}`],['safe',`Win or draw · ${cnt('safe')}`],['all',`All games · ${cnt('all')}`],...((TP.value||[]).length?[['value',`Value · ${cnt('value')}`]]:[])].map(([k,t])=>`<button type="button" id="pm-${k}" data-m="${k}" aria-pressed="${k===mode}">${t}</button>`).join('');
     $('pickhead').textContent=mode==='all'?`Every match · favourite to win${country?' · '+country:''}`:mode==='wins'?'Top matches to bet · 70%+ to win':mode==='safe'?'Safer picks · 70%+ win or draw':'Bookmaker pays above fair · next 3 days';
     $('pickcount').textContent=`${rows.length} picks`;
@@ -572,8 +572,8 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
         <span class="t2">${lmark(r.league)}<span>${r.is_home?'vs':'at'} ${esc(SHORT(r.opponent))}</span><span>·</span><span>${day(r.date)}</span></span>${bookLine}${l10}${extra?`<span class="t2">${extra}</span>`:''}</span>
         <span class="pill"${r.prob<.5?' style="color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)"':r.prob<.7?' style="color:var(--label);background:var(--fill)"':''}>${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></span></button>`}).join('')||`<div class="row"><div class="t2">${mode==='all'?'No matches':'No picks at 70% or better'}${country?' in '+esc(country):''} among the matches still to come.${mode!=='all'?' Try All games.':''}</div></div>`;
     if(mode==='value'){$('pickfoot').textContent='Selections where the bookmaker price beats our fair price by 3 to 15 points of return, one per match, for matches in the next three days. Bigger gaps are left out because they usually mean the model is missing something. The probability is half model, half market.';return}
-    if(mode==='all'){$('pickfoot').textContent='Every match on the card in kick-off order, with the side more likely to win. Many are close: a pick under 50% loses more often than it wins, so check the percentage before adding it.';return}
-    $('pickfoot').textContent=mode==='wins'?`Every match this week where the model gives one side at least 70% to win, strongest first (up to 30). Percentages are the model's; prices shown are fair odds.`:`The 30 strongest "win or draw" picks, between 70% and 92%. Safer legs, shorter prices.`;
+    if(mode==='all'){$('pickfoot').textContent='Every match on the card in date order, with the side more likely to win. Many are close: a pick under 50% loses more often than it wins, so check the percentage before adding it.';return}
+    $('pickfoot').textContent=mode==='wins'?`Every match this week where the model gives one side at least 70% to win, in date order (up to 30). Percentages are the model's; prices shown are fair odds.`:`The 30 strongest "win or draw" picks, between 70% and 92%, in date order. Safer legs, shorter prices.`;
   }
   function draw(){drawList();drawSlip()}
   $('pickseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;drawList()}});
