@@ -608,7 +608,8 @@
   "[2026-12-22] c190 health: 152 OK (n=188 lcb -0.048); 155 alarm 8 but improving (n=88 -0.112). Candidate 155 mc<30k FAIL (n=95 -0.156). PUMPC caught 8.7x/6.9x, FI caught 5.8x. Slip: 2 parallel backtests.",
   "[2026-12-22] d1222: 152 24h n=43 scalp lcb +0.015 (2x+ 67%); 155 n=13 lcb +0.109 - burst over. Cap45 fwd day2: kept n=26 2x+ 85% scalp lcb +0.199 vs removed n=17 2x+ 41%; 2-day combined kept scalp ev +0.126 vs removed -0.035. SHAREHOLDER 0xdb10 plain 19x missed at ratio-5, drained to 0.44x in ~2h.",
   "[2026-12-22] c191 health: 152 OK (n=185 lcb -0.038); 155 OK (n=55 lcb +0.054) - alarm streak 8 -> 0, burst out of window. candidates [].",
-  "[2026-12-22] c192 baseline: 152 OK (n=177 lcb -0.043), 155 OK (n=50 lcb +0.085). Baselines 152 -0.032 FAIL 14, 155 -0.024 FAIL 14 (both improving), 154 FAIL 42. candidates []. OLWEN 0x765a / GROKODIL 0x3271 plain flash drains missed at ratio-5."
+  "[2026-12-22] c192 baseline: 152 OK (n=177 lcb -0.043), 155 OK (n=50 lcb +0.085). Baselines 152 -0.032 FAIL 14, 155 -0.024 FAIL 14 (both improving), 154 FAIL 42. candidates []. OLWEN 0x765a / GROKODIL 0x3271 plain flash drains missed at ratio-5.",
+  "[2026-12-23] c193 health: 152 OK (n=161 lcb -0.008), 155 OK (n=42 lcb +0.095). 154 BotBook 1.02x. candidates []. Ratio-5 blocked 5 plain flash rugs (Q4GEN1/MIRAI/VOID/TENEV/MONA), all drained to ~$1.5k floor - 11 such drains in 3 days share the floor; strengthens ratio-5 law."
  ],
  "held": [
   "f442cb1e1265",
@@ -1037,6 +1038,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-22T18:49:25Z",
+ "updated": "2026-12-23T02:49:29Z",
  "version": 1
 }

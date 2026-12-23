@@ -9036,3 +9036,22 @@ alert2:
 
 # 6H REVIEW 2026-12-23 00:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
 #   again (225th review in a row). No changes.
+
+# STRATEGY AGENT CYCLE 193 (2026-12-23 02:48 UTC): HEALTH (193 % 3 = 1), no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 30, 154 1, 155 11.
+#   152 72h n=161, 2x+ 59.6%, 10x+ 1, median 2.34x, scalp_2 ev +0.073 / ev_lcb -0.008 -> OK (alarm 0;
+#     best 72h reading since the burst: -0.052 -> -0.048 -> -0.038 -> -0.043 -> -0.008).
+#   155 72h n=42, 2x+ 73.8%, median 2.99x, scalp_2 ev +0.248 / ev_lcb +0.095 -> OK (alarm 0).
+#   154: first alert in days - BotBook 0x2b59 at $30.4k, 1.02x so far (n=1, nothing to learn yet).
+#   candidates.py --k 4: [] -> nothing to test.
+#   LEARN (mooners 8h, buyers >= 100) - the ratio-5 wall blocked a whole template of flash rugs:
+#     Q4GEN1 0x356d 43x, MIRAI 0x4319 37x, VOID 0x1fef 36x, TENEV 0xb6f1 25x, MONA 0x884d 22x - all
+#     PLAIN, all passed buyers / top_maker / band ($15.3-19.8k entries, 5.8-14.6x available), all
+#     failed ONLY buy > 5x sell (confirmed: 0 matched with the ratio, 5 without), and all drained
+#     to 0.29-0.42x. VANISH 761x (619x now, 101 buyers) is hooked / another venue.
+#   PATTERN (observation, not a rule change): every plain flash drain of the last 3 days ends at
+#     the same floor, mc $1,450-1,550 - Pilly, OLWEN 0x765a, GROKODIL, SHAREHOLDER 0xdb10/0xe051 and
+#     the five above (11 tokens), with 100-122 buyers and ATH $100-220k. Looks like one repeat rug
+#     template whose launch runs at high sell pressure, which is exactly what ratio-5 rejects. This
+#     strengthens the ratio-5 law; loosening it (proposed in the past) would have bought 11 drains.
+#   RH backtests: 7 this run (2 health + 154 24h + 4 attribution); 12-23 total 7.
