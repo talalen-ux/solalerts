@@ -413,10 +413,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if
 
 // FORM screen
 const byDate=(a,b)=>(a.ko||a.date).localeCompare(b.ko||b.date)||b.prob-a.prob;
+const bk=o=>o.odds||(o.legs&&o.legs.length&&o.legs.every(l=>l.odds)?o.legs.reduce((a,l)=>a*l.odds,1):null);
+const priced=o=>o.legs.filter(l=>l.odds).length;
+const pill=r=>r.odds?`<div class="pill">${r.odds.toFixed(2)}<small>${pct(r.prob)} to win</small></div>`:`<div class="pill" style="color:var(--label);background:var(--fill)">${pct(r.prob)}<small>no price</small></div>`;
 const FW=(DATA.form_teams||[]).slice().sort(byDate);
 const best=FT.find(t=>t.legs_n===3)||FT[0];
 if(best){const o=best.options[0];
-  $('hero').innerHTML=`<div class="k">This week's form treble</div><div class="v">${o.fair.toFixed(2)}</div><div class="d">Fair odds · wins ${pct(o.prob)} of the time</div>
+  $('hero').innerHTML=`<div class="k">This week's form treble</div><div class="v">${(bk(o)||o.fair).toFixed(2)}</div><div class="d">${bk(o)?'Bookmaker odds':'Fair odds'} · wins ${pct(o.prob)} of the time</div>
   <div class="legs">${o.legs.map(l=>`<div><span class="lt">${legCrest(l).replace(/--s:\d+px/g,'--s:24px')}<span>${esc(pick(l))}</span></span><span class="num">${pct(l.prob)}</span></div>`).join('')}</div>
   <button type="button" data-copy="${ALL.indexOf(best)}">Copy Picks</button>`;
 } else $('hero').hidden=true;
@@ -424,7 +427,7 @@ let fwAll=false;
 function drawFW(){
   const rows=(fwAll?FW:FW.slice(0,6)).map((f,i)=>`<div class="row indent">${crest(f.team,36)}<div class="grow"><div class="t1">${esc(SHORT(f.team))}</div>
     <div class="t2">${dots(f.form)}<span>${f.home?'vs':'at'} ${esc(SHORT(f.opponent))}</span><span>·</span><span>${day(f.date)}</span></div></div>
-    <div class="pill">${pct(f.prob)}<small>@${f.fair.toFixed(2)}</small></div></div>`).join('');
+    ${pill(f)}</div>`).join('');
   const more=FW.length>6?`<div class="row"><button class="morebtn" id="fwmore" type="button">${fwAll?'Show Fewer':`Show All ${FW.length}`}</button></div>`:'';
   $('fwlist').innerHTML=(rows||'<div class="row"><div class="t2">No team with 3+ wins in its last 5 is favourite this week.</div></div>')+more;
   const b=$('fwmore'); if(b) b.onclick=()=>{fwAll=!fwAll;drawFW()};
@@ -441,7 +444,7 @@ function card(t,i,eb){
   const o=t.options[0];
   const legs=o.legs.map(l=>`<div class="row">${legCrest(l)}<div class="grow"><div class="t1">${esc(pick(l))}</div><div class="t2"><span>${esc(vs(l))}</span><span>·</span><span>${day(l.date)}</span></div></div><div class="num" style="font:600 15px/1 var(--font);text-align:right">${pct(l.prob)}<div style="font:400 12px/1.4 var(--font);color:var(--label2)">${l.odds?`book ${l.odds.toFixed(2)}`:`@${l.fair.toFixed(2)}`}</div></div></div>`).join('');
   const alts=t.options.slice(1).map(a=>`<div class="alt"><b>${a.fair.toFixed(2)}</b> · ${a.legs.map(l=>esc(pick(l))).join(' · ')}</div>`).join('');
-  return `<article class="card"><div class="card-h"><div><div class="eb">${eb} · ${o.legs.length} legs</div><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p></div><div class="odds"><b>${(o.odds||o.fair).toFixed(2)}</b><span>${o.odds?`book · fair ${o.fair.toFixed(2)}`:`wins ${pct(o.prob)}`}</span></div></div>
+  return `<article class="card"><div class="card-h"><div><div class="eb">${eb} · ${o.legs.length} legs</div><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p></div><div class="odds"><b>${(bk(o)||o.fair).toFixed(2)}</b><span>${bk(o)?`bookmaker · wins ${pct(o.prob)}`:`fair odds · ${priced(o)}/${o.legs.length} legs priced`}</span></div></div>
   ${o.odds?`<div class="reality" style="margin:0 16px 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--green) 12%,transparent);font:400 13px/1.35 var(--font)">Bookmaker pays <b>${o.odds.toFixed(2)}</b> against a fair ${o.fair.toFixed(2)}: expected return <b>${o.ev>=0?'+':''}${(o.ev*100).toFixed(0)}%</b>. Wins ${pct(o.prob)} of the time.</div>`:''}
   ${legs}${rcheck(o)}<div class="card-f"><button class="btn" type="button" data-copy="${i}">Copy Picks</button>${alts?`<details class="alts"><summary>${t.options.length-1} more like this</summary>${alts}</details>`:''}</div></article>`;
 }
@@ -451,7 +454,7 @@ function legRow(l){return `<div class="row">${legCrest(l)}<div class="grow"><div
 function wildCard(t,i){
   const o=t.options[0], first=o.legs.slice(0,6), rest=o.legs.slice(6);
   const alts=t.options.slice(1).map((a,k)=>`<div class="alt"><b>${a.fair.toFixed(2)}</b> · swaps the ${k+1} weakest leg${k?'s':''} for the next-best match${k?'es':''} (wins ${(a.prob*100).toFixed(1)}%)</div>`).join('');
-  return `<article class="card wild"><div class="card-h"><div><div class="eb">Wildcard · ${o.legs.length} legs</div><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p></div><div class="odds"><b>${o.fair.toFixed(2)}</b><span>wins ${(o.prob*100).toFixed(1)}%</span></div></div>
+  return `<article class="card wild"><div class="card-h"><div><div class="eb">Wildcard · ${o.legs.length} legs</div><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p></div><div class="odds"><b>${(bk(o)||o.fair).toFixed(2)}</b><span>${bk(o)?'bookmaker':`fair odds · ${priced(o)}/${o.legs.length} priced`} · wins ${(o.prob*100).toFixed(1)}%</span></div></div>
   <div class="reality">A typical book pays about <b>${t.typical_book_odds.toFixed(1)}</b>, not ${o.fair.toFixed(2)}. Average return: <b>${Math.round((1+t.expected_return)*100)}p per £1</b>.</div>
   ${first.map(legRow).join('')}${rest.length?`<details class="more-legs"><summary>Show ${rest.length} more legs</summary>${rest.map(legRow).join('')}</details>`:''}
   ${rcheck(o)}<div class="card-f"><button class="btn" type="button" data-copy="${i}">Copy All ${o.legs.length} Picks</button>${alts?`<details class="alts"><summary>${t.options.length-1} alternative${t.options.length>2?'s':''}</summary>${alts}</details>`:''}</div></article>`;
@@ -521,7 +524,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
   const TP=DATA.top_picks||{wins:[],safe:[],value:[]}, TH=DATA.leg_thresholds||[];
   const byId={}; for(const k of ['wins','safe','value','all']) for(const r of TP[k]||[]) byId[r.id]=r;
   const KEY='myslip:'+DATA.window[0];
-  let mode=(TP.all||[]).length?'all':(TP.wins||[]).length?'wins':'safe', sel=[];
+  let shown=40, mode=(TP.all||[]).length?'all':(TP.wins||[]).length?'wins':'safe', sel=[];
   try{sel=(JSON.parse(localStorage.getItem(KEY)||'[]')).filter(id=>byId[id])}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sel))}catch(e){}};
   const maxLegs=g=>{let n=1;while(n+1<TH.length&&g>=TH[n+1])n++;return n};
@@ -530,7 +533,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
     const book=L.every(l=>l.odds)?L.reduce((a,l)=>a*l.odds,1):null;
     return {L,p,fair:1/p,geo:g,max:maxLegs(g),book,ev:book?p*book-1:null,miss:L.reduce((a,l)=>a+p/l.prob*(1-l.prob),0)}}
   function text(){const st=stats(); if(!st) return '';
-    return `My parlay · ${st.L.length} legs · fair ${st.fair.toFixed(2)}\n`+st.L.map(l=>`• ${l.pick} (${vs(l)}, ${day(l.date)})`).join('\n')}
+    return `My parlay · ${st.L.length} legs · ${st.book?'bookmaker odds '+st.book.toFixed(2):'fair '+st.fair.toFixed(2)}\n`+st.L.map(l=>`• ${l.pick}${l.odds?' @ '+l.odds.toFixed(2):''} (${vs(l)}, ${day(l.date)})`).join('\n')}
   async function copy(btn,label){try{await navigator.clipboard.writeText(text());btn.textContent='Copied';setTimeout(()=>btn.textContent=label,1500)}catch(e){btn.textContent='Copy not allowed here'}}
   function toggle(id){
     const r=byId[id]; if(!r) return;
@@ -544,11 +547,11 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
     bar.hidden=!st;
     if(!st){box.innerHTML=`<div class="top"><div><h3>Your parlay</h3><p>Tap any pick below to add it. One pick per match; the same team can appear twice if it plays twice.</p></div></div>`;bar.hidden=true;return}
     const n=st.L.length, ok=n<=st.max;
-    $('sb-main').textContent=`${n} pick${n>1?'s':''} · fair ${st.fair.toFixed(2)}`;
+    $('sb-main').textContent=`${n} pick${n>1?'s':''} · ${st.book?'odds '+st.book.toFixed(2):'fair '+st.fair.toFixed(2)}`;
     $('sb-sub').textContent=`wins ${(st.p*100).toFixed(st.p<.1?1:0)}% of the time`;
-    box.innerHTML=`<div class="top"><div><div class="eb" style="font:600 12px/1.2 var(--font);color:var(--tint);text-transform:uppercase;letter-spacing:.03em">Your parlay · ${n} leg${n>1?'s':''}</div><h3>Fair odds ${st.fair.toFixed(2)}</h3><p>Wins ${(st.p*100).toFixed(st.p<.1?1:0)}% of the time${n>=3?` · one leg short ${(st.miss*100).toFixed(0)}%`:''}</p></div></div>
-      ${st.L.map(l=>`<div class="row">${legCrest(l)}<div class="grow"><div class="t1">${esc(pick(l))}</div><div class="t2"><span>${esc(vs(l))}</span><span>·</span><span>${day(l.date)}</span></div></div><span class="num" style="font:600 15px/1 var(--font)">${pct(l.prob)}</span><button type="button" class="x" data-rm="${esc(l.id)}" aria-label="Remove ${esc(l.pick)}">×</button></div>`).join('')}
-      <div class="rcheck${ok?'':' over'}" style="padding-bottom:8px"><b>${ok?'Leg count OK.':'Longer than research supports.'}</b> Legs average ${Math.round(st.geo*100)}%, which supports ${ok?'up to ':''}${st.max} leg${st.max>1?'s':''}${ok?'':' at most'} if you have an edge. Only bet it if your bookmaker pays more than ${st.fair.toFixed(2)}.${st.book?` <b style="color:${st.ev>=0?'var(--green)':'var(--red)'}">Bookmaker price ${st.book.toFixed(2)}: expected return ${st.ev>=0?'+':''}${(st.ev*100).toFixed(0)}%.</b>`:''}</div>
+    box.innerHTML=`<div class="top"><div><div class="eb" style="font:600 12px/1.2 var(--font);color:var(--tint);text-transform:uppercase;letter-spacing:.03em">Your parlay · ${n} leg${n>1?'s':''}</div><h3>${st.book?`Bookmaker odds ${st.book.toFixed(2)}`:`Fair odds ${st.fair.toFixed(2)}`}</h3><p>Wins ${(st.p*100).toFixed(st.p<.1?1:0)}% of the time${n>=3?` · one leg short ${(st.miss*100).toFixed(0)}%`:''}</p></div></div>
+      ${st.L.map(l=>`<div class="row">${legCrest(l)}<div class="grow"><div class="t1">${esc(pick(l))}</div><div class="t2"><span>${esc(vs(l))}</span><span>·</span><span>${day(l.date)}</span></div></div><span class="num" style="font:600 15px/1 var(--font);text-align:right">${l.odds?l.odds.toFixed(2):'–'}<span style="display:block;font:400 12px/1.4 var(--font);color:var(--label2)">${pct(l.prob)}</span></span><button type="button" class="x" data-rm="${esc(l.id)}" aria-label="Remove ${esc(l.pick)}">×</button></div>`).join('')}
+      <div class="rcheck${ok?'':' over'}" style="padding-bottom:8px"><b>${ok?'Leg count OK.':'Longer than research supports.'}</b> Legs average ${Math.round(st.geo*100)}%, which supports ${ok?'up to ':''}${st.max} leg${st.max>1?'s':''}${ok?'':' at most'} if you have an edge. Our fair price is ${st.fair.toFixed(2)}.${st.book?` <b style="color:${st.ev>=0?'var(--green)':'var(--red)'}">At the bookmaker's ${st.book.toFixed(2)} the expected return is ${st.ev>=0?'+':''}${(st.ev*100).toFixed(0)}%.</b>`:` ${st.L.filter(l=>!l.odds).length} leg${st.L.filter(l=>!l.odds).length>1?'s have':' has'} no bookmaker price, so the total shown is fair odds.`}</div>
       <div class="acts"><button type="button" class="btn" id="ms-copy">Copy Picks</button><button type="button" class="btn ghost" id="ms-clear">Clear</button></div>`;
     $('ms-copy').onclick=e=>copy(e.target,'Copy Picks');
     $('ms-clear').onclick=()=>{sel=[];save();draw()};
@@ -561,7 +564,8 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
     rows=rows.slice().sort((a,b)=>a.date.localeCompare(b.date)||tr(a.league)-tr(b.league)||(a.ko||'').localeCompare(b.ko||'')||b.prob-a.prob);
     $('pickseg').innerHTML=[...((TP.all||[]).length?[['all',`All games · ${cnt('all')}`]]:[]),['wins',`70%+ wins · ${cnt('wins')}`],['safe',`Win or draw · ${cnt('safe')}`],...((TP.value||[]).length?[['value',`Value · ${cnt('value')}`]]:[])].map(([k,t])=>`<button type="button" id="pm-${k}" data-m="${k}" aria-pressed="${k===mode}">${t}</button>`).join('');
     $('pickhead').textContent=mode==='all'?`Every match · favourite to win${country?' · '+country:''}`:mode==='wins'?'Top matches to bet · 70%+ to win':mode==='safe'?'Safer picks · 70%+ win or draw':'Bookmaker pays above fair';
-    $('pickcount').textContent=`${rows.length} picks`;
+    $('pickcount').textContent=`${(TP[mode]||[]).filter(r=>inCty(r.league)).length} picks`;
+    const total=rows.length; if(shown<total) rows=rows.slice(0,shown);
     $('picklist').innerHTML=rows.map(r=>{const on=sel.includes(r.id);
       const extra=[(r.stars||[]).length?`<span class="chip c-star">★</span><span>${pstat(r.stars[0])}</span>`:'',(r.missed_last||[]).length?`<span class="chip c-miss">Missed last</span><span>${r.missed_last.map(x=>esc(x.name)).join(', ')}</span>`:'',r.even?'<span class="lg">even league</span>':''].filter(Boolean).join('');
       const l10=r.last10?`<span class="t2">${shapeChip(r)}${pressChip(r)}<span>${r.pos?ord(r.pos)+' · ':''}last 10: ${r.last10.w}-${r.last10.d}-${r.last10.l}, ${r.last10.gf}–${r.last10.ga} goals, ${r.last10.cs} clean sheet${r.last10.cs===1?'':'s'}</span></span>`:'';
@@ -571,17 +575,18 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
         <span class="pill">+${(r.edge*100).toFixed(0)}%<small>@${r.odds.toFixed(2)}</small></span></button>`;
       return `<button type="button" class="pick" id="pk-${esc(r.id).replace(/[^A-Za-z0-9]/g,'-')}" data-pick="${esc(r.id)}" aria-pressed="${on}"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${crest(r.team,36)}<span class="grow"><span class="t1" style="display:block">${esc(SHORT(r.team))}${mode==='safe'?' <span style="color:var(--label2)">or draw</span>':''}</span>
         <span class="t2">${lmark(r.league)}<span>${r.is_home?'vs':'at'} ${esc(SHORT(r.opponent))}</span><span>·</span><span>${day(r.date)}</span></span>${bookLine}${l10}${extra?`<span class="t2">${extra}</span>`:''}</span>
-        <span class="pill"${r.prob<.5?' style="color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)"':r.prob<.7?' style="color:var(--label);background:var(--fill)"':''}>${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></span></button>`}).join('')||`<div class="row"><div class="t2">${mode==='all'?'No matches':'No picks at 70% or better'}${country?' in '+esc(country):''} among the matches still to come.${mode!=='all'?' Try All games.':''}</div></div>`;
+        <span class="pill"${!r.odds||r.prob<.7&&r.prob>=.5?' style="color:var(--label);background:var(--fill)"':r.prob<.5?' style="color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)"':''}>${r.odds?r.odds.toFixed(2):pct(r.prob)}<small>${r.odds?pct(r.prob)+' to win':'no price'}</small></span></button>`}).join('')||`<div class="row"><div class="t2">${mode==='all'?'No matches':'No picks at 70% or better'}${country?' in '+esc(country):''} among the matches still to come.${mode!=='all'?' Try All games.':''}</div></div>`;
     if(mode==='value'){$('pickfoot').textContent='Selections where the bookmaker price beats our fair price by 3 to 15 points of return, one per match. Bigger gaps are left out because they usually mean the model is missing something. The probability is half model, half market.';return}
-    if(mode!=='all'&&mode!=='value'&&cnt('all')>rows.length) $('picklist').insertAdjacentHTML('beforeend',`<div class="row"><button class="morebtn" type="button" id="seeall">Show all ${cnt('all')} ${country?esc(country)+' ':''}games</button></div>`);
+    if(shown<total){$('picklist').insertAdjacentHTML('beforeend',`<div class="row"><button class="morebtn" type="button" id="showmore">Show ${Math.min(40,total-shown)} more of ${total}</button></div>`);$('showmore').onclick=()=>{shown+=40;drawList()}}
+    if(mode!=='all'&&mode!=='value'&&cnt('all')>total) $('picklist').insertAdjacentHTML('beforeend',`<div class="row"><button class="morebtn" type="button" id="seeall">Show all ${cnt('all')} ${country?esc(country)+' ':''}games</button></div>`);
     {const b=$('seeall'); if(b) b.onclick=()=>{mode='all';drawList()};}
     if(mode==='all'){$('pickfoot').textContent='Every match on the card in date order, with the side more likely to win. Many are close: a pick under 50% loses more often than it wins, so check the percentage before adding it.';return}
     $('pickfoot').textContent=mode==='wins'?`Every match this week where the model gives one side at least 70% to win, in date order (up to 30). Percentages are the model's; prices shown are fair odds.`:`The 30 strongest "win or draw" picks, between 70% and 92%, in date order. Safer legs, shorter prices.`;
   }
   function draw(){drawList();drawSlip()}
-  $('pickseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;drawList()}});
+  $('pickseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;shown=40;drawList()}});
   $('picklist').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)toggle(b.dataset.pick)});
-  ctyBind('pickcty');ctyHooks.push(drawList);
+  ctyBind('pickcty');ctyHooks.push(()=>{shown=40;drawList()});
   $('myslip').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)toggle(b.dataset.rm)});
   $('sb-copy').onclick=e=>copy(e.target,'Copy');
   $('sb-view').onclick=()=>{location.hash='build';window.scrollTo({top:0,behavior:'smooth'})};
@@ -594,7 +599,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
   const LB=(DATA.league_best||[]).slice().sort(byDate), MM=(DATA.mismatches||[]).slice(0,10).sort(byDate), base=FT.length+MT.length+WT.length+DH.length;
   const hero=WD.find(t=>t.name==='World five-fold')||WD[0];
   if(hero){const o=hero.options[0];
-    $('whero').innerHTML=`<div class="k">${esc(hero.name)} · one per league</div><div class="v">${o.fair.toFixed(2)}</div><div class="d">Fair odds · wins ${pct(o.prob)} of the time</div>
+    $('whero').innerHTML=`<div class="k">${esc(hero.name)} · one per league</div><div class="v">${(bk(o)||o.fair).toFixed(2)}</div><div class="d">${bk(o)?'Bookmaker odds':'Fair odds'} · wins ${pct(o.prob)} of the time</div>
     <div class="legs">${o.legs.map(l=>`<div><span class="lt">${legCrest(l).replace(/--s:\d+px/g,'--s:24px')}<span>${esc(pick(l))} <span style="opacity:.75">· ${esc(LGS[l.league])}</span></span></span><span class="num">${pct(l.prob)}</span></div>`).join('')}</div>
     <button type="button" data-copy="${ALL.indexOf(hero)}">Copy Picks</button>`;
   } else $('whero').hidden=true;
@@ -602,7 +607,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
   function drawLB(){
     const rows=(all?LB:LB.slice(0,10)).map(r=>`<div class="row indent crestrow">${lmark(r.league)}${crest(r.team,36)}<div class="grow"><div class="t1">${esc(SHORT(r.team))}</div>
       <div class="t2"><span>${esc(LG[r.league])}</span><span>·</span><span>${r.home?'vs':'at'} ${esc(SHORT(r.opponent))}</span><span>·</span><span>${day(r.date)}</span></div>${wplayers(r)}</div>
-      <div class="pill">${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></div></div>`).join('');
+      ${pill(r)}</div>`).join('');
     const more=LB.length>10?`<div class="row"><button class="morebtn" id="lbmore" type="button">${all?'Show Fewer':`Show All ${LB.length} Leagues`}</button></div>`:'';
     $('lblist').innerHTML=rows+more; const b=$('lbmore'); if(b) b.onclick=()=>{all=!all;drawLB()};
   }
@@ -610,7 +615,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
   $('worldrail').innerHTML=WD.map(t=>card(t,ALL.indexOf(t),'Winners')).join('')||'<div class="section-f">Every ready-made slip here has a leg that has already kicked off. Build your own from the matches still to come on the Build tab.</div>';
   $('mmlist').innerHTML=MM.map((r,i)=>`<div class="row indent">${crest(r.team,36)}<div class="grow"><div class="t1">${esc(SHORT(r.team))} <span style="color:var(--label2)">over</span> ${esc(SHORT(r.opponent))}</div>
     <div class="t2">${lmark(r.league)}<span>${esc(LGS[r.league])}</span><span>·</span><span>${day(r.date)}</span><span>·</span><span>${esc(SHORT(r.opponent))} win ${pct(r.loser_prob)}</span>${r.capped?'<span class="lg">even league</span>':''}</div>${wplayers(r)}</div>
-    <div class="pill">${pct(r.prob)}<small>@${r.fair.toFixed(2)}</small></div></div>`).join('');
+    ${pill(r)}</div>`).join('');
 })();
 
 // navigation: one screen per tab, routed on the hash

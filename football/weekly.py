@@ -95,7 +95,28 @@ def ingest(src: Path) -> dict[str, int]:
 
 
 def render(card: dict, out: Path) -> None:
-    out.write_text(TEMPLATE.read_text().replace("__DATA__", json.dumps(card, ensure_ascii=False)))
+    out.write_text(TEMPLATE.read_text().replace("__DATA__", json.dumps(slim(card), ensure_ascii=False,
+                                                                       separators=(",", ":"))))
+
+
+PAGE_PROBS = ("H", "D", "A", "O2.5")     # the only match probabilities the page shows
+
+
+def slim(card: dict) -> dict:
+    """The card as the page needs it: card.json keeps everything, the page drops what it never
+    reads (most market probabilities, long decimals) so it loads quickly on a phone."""
+    def clean(o):
+        if isinstance(o, dict):
+            return {k: clean(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [clean(v) for v in o]
+        return round(o, 3) if isinstance(o, float) else o
+    out = dict(card)
+    out["matches"] = [{**m, "probs": {k: m["probs"][k] for k in PAGE_PROBS if k in m["probs"]}}
+                      for m in card["matches"]]
+    for m in out["matches"]:
+        m.pop("base_xg", None)
+    return clean(out)
 
 
 LOOKAHEAD_DAYS = 21     # how far ahead to look for a league's next round (covers winter breaks)

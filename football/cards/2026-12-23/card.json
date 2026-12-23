@@ -777,7 +777,7 @@
    },
    "home_style": {
     "press": 0,
-    "pace": 79,
+    "pace": 74,
     "ppda": 15.8,
     "shots": 29.6,
     "quadrant": "High pace · low press"
@@ -1149,7 +1149,7 @@
    },
    "away_style": {
     "press": 100,
-    "pace": 74,
+    "pace": 84,
     "ppda": 8.8,
     "shots": 29.6,
     "quadrant": "High pace · high press"
@@ -2861,7 +2861,7 @@
    },
    "home_style": {
     "press": 11,
-    "pace": 84,
+    "pace": 79,
     "ppda": 14.5,
     "shots": 29.6,
     "quadrant": "High pace · low press"
@@ -4311,7 +4311,7 @@
    },
    "home_style": {
     "press": 16,
-    "pace": 42,
+    "pace": 47,
     "ppda": 13.5,
     "shots": 28.3,
     "quadrant": "Low pace · low press"
@@ -4649,7 +4649,7 @@
    },
    "away_style": {
     "press": 5,
-    "pace": 47,
+    "pace": 42,
     "ppda": 13.7,
     "shots": 28.3,
     "quadrant": "Low pace · low press"
@@ -8210,7 +8210,7 @@
    },
    "home_style": {
     "press": 84,
-    "pace": 53,
+    "pace": 63,
     "ppda": 12.0,
     "shots": 28.8,
     "quadrant": "High pace · high press"
@@ -8918,7 +8918,7 @@
    },
    "away_style": {
     "press": 74,
-    "pace": 11,
+    "pace": 5,
     "ppda": 12.4,
     "shots": 26.1,
     "quadrant": "Low pace · high press"
@@ -9275,7 +9275,7 @@
    },
    "home_style": {
     "press": 42,
-    "pace": 63,
+    "pace": 53,
     "ppda": 12.8,
     "shots": 28.8,
     "quadrant": "High pace · low press"
@@ -10679,7 +10679,7 @@
    },
    "home_style": {
     "press": 68,
-    "pace": 5,
+    "pace": 11,
     "ppda": 12.4,
     "shots": 26.1,
     "quadrant": "Low pace · high press"
@@ -11465,7 +11465,7 @@
    },
    "home_style": {
     "press": 88,
-    "pace": 76,
+    "pace": 82,
     "ppda": 11.1,
     "shots": 32.9,
     "quadrant": "High pace · high press"
@@ -13227,7 +13227,7 @@
    },
    "home_style": {
     "press": 24,
-    "pace": 82,
+    "pace": 76,
     "ppda": 13.5,
     "shots": 32.9,
     "quadrant": "High pace · low press"
@@ -14295,7 +14295,7 @@
    },
    "home_style": {
     "press": 47,
-    "pace": 41,
+    "pace": 47,
     "ppda": 13.0,
     "shots": 26.3,
     "quadrant": "Low pace · low press"
@@ -14707,14 +14707,14 @@
    },
    "home_style": {
     "press": 29,
-    "pace": 59,
+    "pace": 53,
     "ppda": 14.1,
     "shots": 26.6,
     "quadrant": "High pace · low press"
    },
    "away_style": {
     "press": 35,
-    "pace": 53,
+    "pace": 59,
     "ppda": 14.0,
     "shots": 26.6,
     "quadrant": "High pace · low press"
@@ -15078,7 +15078,7 @@
    },
    "away_style": {
     "press": 65,
-    "pace": 47,
+    "pace": 29,
     "ppda": 12.4,
     "shots": 26.3,
     "quadrant": "Low pace · high press"
@@ -15418,7 +15418,7 @@
    },
    "away_style": {
     "press": 6,
-    "pace": 35,
+    "pace": 41,
     "ppda": 16.3,
     "shots": 26.3,
     "quadrant": "Low pace · low press"
@@ -16394,7 +16394,7 @@
    },
    "away_style": {
     "press": 100,
-    "pace": 29,
+    "pace": 35,
     "ppda": 11.0,
     "shots": 26.3,
     "quadrant": "Low pace · high press"
@@ -18281,7 +18281,7 @@
    },
    "away_style": {
     "press": 82,
-    "pace": 76,
+    "pace": 82,
     "ppda": 10.6,
     "shots": 30.1,
     "quadrant": "High pace · high press"
@@ -18598,7 +18598,7 @@
    },
    "home_style": {
     "press": 18,
-    "pace": 82,
+    "pace": 76,
     "ppda": 14.8,
     "shots": 30.1,
     "quadrant": "High pace · low press"
@@ -31872,7 +31872,7 @@
    },
    "away_style": {
     "press": 57,
-    "pace": 78,
+    "pace": 83,
     "ppda": 12.1,
     "shots": 29.1,
     "quadrant": "High pace · high press"
@@ -32247,7 +32247,7 @@
    },
    "away_style": {
     "press": 52,
-    "pace": 83,
+    "pace": 70,
     "ppda": 12.3,
     "shots": 29.1,
     "quadrant": "High pace · high press"
@@ -32934,7 +32934,7 @@
    },
    "home_style": {
     "press": 30,
-    "pace": 70,
+    "pace": 78,
     "ppda": 12.8,
     "shots": 29.1,
     "quadrant": "High pace · low press"
@@ -33932,7 +33932,7 @@
    },
    "away_style": {
     "press": 0,
-    "pace": 22,
+    "pace": 26,
     "ppda": 16.7,
     "shots": 25.9,
     "quadrant": "Low pace · low press"
@@ -34227,7 +34227,7 @@
    },
    "home_style": {
     "press": 22,
-    "pace": 26,
+    "pace": 22,
     "ppda": 12.8,
     "shots": 25.9,
     "quadrant": "Low pace · low press"
@@ -39472,7 +39472,7 @@
    },
    "home_style": {
     "press": 84,
-    "pace": 21,
+    "pace": 26,
     "ppda": 13.9,
     "shots": 26.3,
     "quadrant": "Low pace · high press"
@@ -39780,7 +39780,7 @@
    },
    "home_style": {
     "press": 37,
-    "pace": 26,
+    "pace": 21,
     "ppda": 17.2,
     "shots": 26.3,
     "quadrant": "Low pace · low press"
@@ -45511,7 +45511,7 @@
    },
    "home_style": {
     "press": 25,
-    "pace": 56,
+    "pace": 50,
     "ppda": 17.2,
     "shots": 27.3,
     "quadrant": "High pace · low press"
@@ -45859,7 +45859,7 @@
    },
    "home_style": {
     "press": 62,
-    "pace": 50,
+    "pace": 56,
     "ppda": 15.6,
     "shots": 27.3,
     "quadrant": "High pace · high press"
@@ -47645,14 +47645,14 @@
    },
    "home_style": {
     "press": 56,
-    "pace": 62,
+    "pace": 69,
     "ppda": 16.3,
     "shots": 27.7,
     "quadrant": "High pace · high press"
    },
    "away_style": {
     "press": 6,
-    "pace": 69,
+    "pace": 62,
     "ppda": 19.3,
     "shots": 27.7,
     "quadrant": "High pace · low press"
@@ -50098,7 +50098,7 @@
    },
    "home_style": {
     "press": 100,
-    "pace": 62,
+    "pace": 69,
     "ppda": 8.7,
     "shots": 30.0,
     "quadrant": "High pace · high press"
@@ -50481,7 +50481,7 @@
    },
    "home_style": {
     "press": 62,
-    "pace": 69,
+    "pace": 62,
     "ppda": 11.1,
     "shots": 30.0,
     "quadrant": "High pace · high press"
@@ -56539,10 +56539,10 @@
    },
    "home_style": {
     "press": 26,
-    "pace": 52,
+    "pace": 48,
     "ppda": 16.3,
     "shots": 25.8,
-    "quadrant": "High pace · low press"
+    "quadrant": "Low pace · low press"
    },
    "away_style": {
     "press": 43,
@@ -57215,10 +57215,10 @@
    },
    "away_style": {
     "press": 91,
-    "pace": 48,
+    "pace": 52,
     "ppda": 12.3,
     "shots": 25.8,
-    "quadrant": "Low pace · high press"
+    "quadrant": "High pace · high press"
    },
    "odds": {
     "H": 3.0,
@@ -61256,7 +61256,8 @@
    "wins": 4,
    "form": "WWLWW",
    "prob": 0.7721,
-   "fair": 1.3
+   "fair": 1.3,
+   "odds": null
   },
   {
    "team": "FC Porto",
@@ -61268,7 +61269,8 @@
    "wins": 4,
    "form": "WWDWW",
    "prob": 0.7567,
-   "fair": 1.32
+   "fair": 1.32,
+   "odds": 1.091
   },
   {
    "team": "Real Madrid",
@@ -61280,7 +61282,8 @@
    "wins": 3,
    "form": "LWDWW",
    "prob": 0.7521,
-   "fair": 1.33
+   "fair": 1.33,
+   "odds": 1.091
   },
   {
    "team": "AEK Athens",
@@ -61292,7 +61295,8 @@
    "wins": 3,
    "form": "WWWDD",
    "prob": 0.7442,
-   "fair": 1.34
+   "fair": 1.34,
+   "odds": null
   },
   {
    "team": "Ajax Amsterdam",
@@ -61304,7 +61308,8 @@
    "wins": 3,
    "form": "WDWWD",
    "prob": 0.7409,
-   "fair": 1.35
+   "fair": 1.35,
+   "odds": 1.256
   },
   {
    "team": "Al Nassr",
@@ -61316,7 +61321,8 @@
    "wins": 5,
    "form": "WWWWW",
    "prob": 0.729,
-   "fair": 1.37
+   "fair": 1.37,
+   "odds": null
   },
   {
    "team": "Celtic",
@@ -61328,7 +61334,8 @@
    "wins": 4,
    "form": "WLWWW",
    "prob": 0.694,
-   "fair": 1.44
+   "fair": 1.44,
+   "odds": 1.19
   },
   {
    "team": "Como",
@@ -61340,7 +61347,8 @@
    "wins": 3,
    "form": "WWLWD",
    "prob": 0.6884,
-   "fair": 1.45
+   "fair": 1.45,
+   "odds": 1.256
   },
   {
    "team": "Barcelona",
@@ -61352,7 +61360,8 @@
    "wins": 5,
    "form": "WWWWW",
    "prob": 0.6657,
-   "fair": 1.5
+   "fair": 1.5,
+   "odds": 1.222
   },
   {
    "team": "FC Twente",
@@ -61364,7 +61373,8 @@
    "wins": 3,
    "form": "DWWLW",
    "prob": 0.6617,
-   "fair": 1.51
+   "fair": 1.51,
+   "odds": 1.182
   },
   {
    "team": "Braga",
@@ -61376,7 +61386,8 @@
    "wins": 3,
    "form": "WDWLW",
    "prob": 0.652,
-   "fair": 1.53
+   "fair": 1.53,
+   "odds": 1.625
   },
   {
    "team": "Olympiacos",
@@ -61388,7 +61399,8 @@
    "wins": 4,
    "form": "WWWWD",
    "prob": 0.6517,
-   "fair": 1.53
+   "fair": 1.53,
+   "odds": null
   },
   {
    "team": "Rangers",
@@ -61400,7 +61412,8 @@
    "wins": 5,
    "form": "WWWWW",
    "prob": 0.6498,
-   "fair": 1.54
+   "fair": 1.54,
+   "odds": 1.294
   },
   {
    "team": "Stade de Reims",
@@ -61412,7 +61425,8 @@
    "wins": 3,
    "form": "WLLWW",
    "prob": 0.6195,
-   "fair": 1.61
+   "fair": 1.61,
+   "odds": 1.606
   },
   {
    "team": "Borussia Dortmund",
@@ -61424,7 +61438,8 @@
    "wins": 3,
    "form": "WLWWL",
    "prob": 0.6175,
-   "fair": 1.62
+   "fair": 1.62,
+   "odds": 1.625
   },
   {
    "team": "AC Milan",
@@ -61436,7 +61451,8 @@
    "wins": 3,
    "form": "WWWDD",
    "prob": 0.6127,
-   "fair": 1.63
+   "fair": 1.63,
+   "odds": 1.69
   },
   {
    "team": "Heart of Midlothian",
@@ -61448,7 +61464,8 @@
    "wins": 4,
    "form": "WWWWL",
    "prob": 0.61,
-   "fair": 1.64
+   "fair": 1.64,
+   "odds": 1.571
   },
   {
    "team": "Union St.-Gilloise",
@@ -61460,7 +61477,8 @@
    "wins": 4,
    "form": "WWWWD",
    "prob": 0.6065,
-   "fair": 1.65
+   "fair": 1.65,
+   "odds": 1.513
   },
   {
    "team": "NEC Nijmegen",
@@ -61472,7 +61490,8 @@
    "wins": 3,
    "form": "LLWWW",
    "prob": 0.6032,
-   "fair": 1.66
+   "fair": 1.66,
+   "odds": 1.588
   },
   {
    "team": "Villarreal",
@@ -61484,7 +61503,8 @@
    "wins": 4,
    "form": "LWWWW",
    "prob": 0.5974,
-   "fair": 1.67
+   "fair": 1.67,
+   "odds": 1.952
   },
   {
    "team": "Panathinaikos",
@@ -61496,7 +61516,8 @@
    "wins": 5,
    "form": "WWWWW",
    "prob": 0.5892,
-   "fair": 1.7
+   "fair": 1.7,
+   "odds": null
   },
   {
    "team": "Chesterfield",
@@ -61508,7 +61529,8 @@
    "wins": 4,
    "form": "WWWWL",
    "prob": 0.5775,
-   "fair": 1.73
+   "fair": 1.73,
+   "odds": 1.556
   },
   {
    "team": "Bayer Leverkusen",
@@ -61520,7 +61542,8 @@
    "wins": 5,
    "form": "WWWWW",
    "prob": 0.5493,
-   "fair": 1.82
+   "fair": 1.82,
+   "odds": 1.444
   },
   {
    "team": "Al Ahli",
@@ -61532,7 +61555,8 @@
    "wins": 4,
    "form": "WWWDW",
    "prob": 0.5488,
-   "fair": 1.82
+   "fair": 1.82,
+   "odds": null
   },
   {
    "team": "Oxford United",
@@ -61544,7 +61568,8 @@
    "wins": 3,
    "form": "WDWLW",
    "prob": 0.5485,
-   "fair": 1.82
+   "fair": 1.82,
+   "odds": 1.909
   },
   {
    "team": "Notts County",
@@ -61556,7 +61581,8 @@
    "wins": 3,
    "form": "DDWWW",
    "prob": 0.5459,
-   "fair": 1.83
+   "fair": 1.83,
+   "odds": 1.87
   },
   {
    "team": "Athletic Club",
@@ -61568,7 +61594,8 @@
    "wins": 3,
    "form": "WDWDW",
    "prob": 0.5439,
-   "fair": 1.84
+   "fair": 1.84,
+   "odds": 1.8
   },
   {
    "team": "Huddersfield Town",
@@ -61580,7 +61607,8 @@
    "wins": 4,
    "form": "LWWWW",
    "prob": 0.5308,
-   "fair": 1.88
+   "fair": 1.88,
+   "odds": 1.345
   },
   {
    "team": "West Ham United",
@@ -61592,7 +61620,8 @@
    "wins": 3,
    "form": "WDLWW",
    "prob": 0.524,
-   "fair": 1.91
+   "fair": 1.91,
+   "odds": 1.741
   },
   {
    "team": "PSV Eindhoven",
@@ -61604,7 +61633,8 @@
    "wins": 5,
    "form": "WWWWW",
    "prob": 0.5201,
-   "fair": 1.92
+   "fair": 1.92,
+   "odds": 2.4
   },
   {
    "team": "Córdoba",
@@ -61616,7 +61646,8 @@
    "wins": 3,
    "form": "WWWLD",
    "prob": 0.5129,
-   "fair": 1.95
+   "fair": 1.95,
+   "odds": 1.741
   }
  ],
  "form_tiers": [
@@ -61644,6 +61675,9 @@
        "fair": 1.3
       },
       {
+       "odds": 1.09,
+       "edge": -0.1744,
+       "model_prob": 0.7567,
        "league": "PRIMEIRA",
        "date": "2026-12-28",
        "ko": "2026-12-28T20:45:00Z",
@@ -61668,6 +61702,9 @@
      "fair": 1.79,
      "legs": [
       {
+       "odds": 1.09,
+       "edge": -0.1794,
+       "model_prob": 0.7521,
        "league": "LALIGA",
        "date": "2027-01-03",
        "ko": "2027-01-03T15:15:00Z",
@@ -61725,6 +61762,9 @@
        "fair": 1.3
       },
       {
+       "odds": 1.09,
+       "edge": -0.1744,
+       "model_prob": 0.7567,
        "league": "PRIMEIRA",
        "date": "2026-12-28",
        "ko": "2026-12-28T20:45:00Z",
@@ -61737,6 +61777,9 @@
        "fair": 1.32
       },
       {
+       "odds": 1.09,
+       "edge": -0.1794,
+       "model_prob": 0.7521,
        "league": "LALIGA",
        "date": "2027-01-03",
        "ko": "2027-01-03T15:15:00Z",
@@ -61785,6 +61828,9 @@
        "fair": 1.34
       },
       {
+       "odds": 1.26,
+       "edge": -0.0694,
+       "model_prob": 0.7409,
        "league": "EREDIVISIE",
        "date": "2027-01-09",
        "ko": "2027-01-09T19:00:00Z",
@@ -61830,6 +61876,9 @@
        "fair": 1.3
       },
       {
+       "odds": 1.09,
+       "edge": -0.1744,
+       "model_prob": 0.7567,
        "league": "PRIMEIRA",
        "date": "2026-12-28",
        "ko": "2026-12-28T20:45:00Z",
@@ -61842,6 +61891,9 @@
        "fair": 1.32
       },
       {
+       "odds": 1.09,
+       "edge": -0.1794,
+       "model_prob": 0.7521,
        "league": "LALIGA",
        "date": "2027-01-03",
        "ko": "2027-01-03T15:15:00Z",
@@ -61890,6 +61942,9 @@
        "fair": 1.3
       },
       {
+       "odds": 1.09,
+       "edge": -0.1744,
+       "model_prob": 0.7567,
        "league": "PRIMEIRA",
        "date": "2026-12-28",
        "ko": "2026-12-28T20:45:00Z",
@@ -61902,6 +61957,9 @@
        "fair": 1.32
       },
       {
+       "odds": 1.26,
+       "edge": -0.0694,
+       "model_prob": 0.7409,
        "league": "EREDIVISIE",
        "date": "2027-01-09",
        "ko": "2027-01-09T19:00:00Z",
@@ -63674,6 +63732,7 @@
    "ko": "2027-01-03T11:30:00Z",
    "prob": 0.779,
    "fair": 1.28,
+   "odds": 1.19,
    "loser_prob": 0.093,
    "draw_prob": 0.128,
    "form": "DWDDW",
@@ -63720,6 +63779,7 @@
    "ko": "2027-01-11T00:00:00Z",
    "prob": 0.7746,
    "fair": 1.29,
+   "odds": null,
    "loser_prob": 0.0769,
    "draw_prob": 0.1485,
    "form": "LWDWL",
@@ -63783,6 +63843,7 @@
    "ko": "2027-01-02T16:30:00Z",
    "prob": 0.7721,
    "fair": 1.3,
+   "odds": null,
    "loser_prob": 0.0823,
    "draw_prob": 0.1456,
    "form": "WWLWW",
@@ -63846,6 +63907,7 @@
    "ko": "2026-12-28T20:45:00Z",
    "prob": 0.7567,
    "fair": 1.32,
+   "odds": 1.091,
    "loser_prob": 0.0845,
    "draw_prob": 0.1588,
    "form": "WWDWW",
@@ -63892,6 +63954,7 @@
    "ko": "2027-01-03T15:15:00Z",
    "prob": 0.7521,
    "fair": 1.33,
+   "odds": 1.091,
    "loser_prob": 0.069,
    "draw_prob": 0.1789,
    "form": "LWDWW",
@@ -63938,6 +64001,7 @@
    "ko": "2027-01-09T17:30:00Z",
    "prob": 0.7517,
    "fair": 1.33,
+   "odds": 1.303,
    "loser_prob": 0.103,
    "draw_prob": 0.1453,
    "form": "DDWLW",
@@ -64001,6 +64065,7 @@
    "ko": "2026-12-26T15:00:00Z",
    "prob": 0.747,
    "fair": 1.34,
+   "odds": 1.235,
    "loser_prob": 0.1009,
    "draw_prob": 0.1521,
    "form": "WDWLD",
@@ -64048,6 +64113,7 @@
    "ko": "2027-01-09T17:00:00Z",
    "prob": 0.7442,
    "fair": 1.34,
+   "odds": null,
    "loser_prob": 0.0691,
    "draw_prob": 0.1867,
    "form": "WWWDD",
@@ -64094,6 +64160,7 @@
    "ko": "2027-01-09T19:00:00Z",
    "prob": 0.7409,
    "fair": 1.35,
+   "odds": 1.256,
    "loser_prob": 0.089,
    "draw_prob": 0.1701,
    "form": "WDWWD",
@@ -64132,6 +64199,7 @@
    "ko": "2026-12-27T16:00:00Z",
    "prob": 0.729,
    "fair": 1.37,
+   "odds": null,
    "loser_prob": 0.1252,
    "draw_prob": 0.1458,
    "form": "WWWWW",
@@ -64186,6 +64254,7 @@
    "ko": "2026-12-26T15:00:00Z",
    "prob": 0.694,
    "fair": 1.44,
+   "odds": 1.19,
    "loser_prob": 0.1276,
    "draw_prob": 0.1784,
    "form": "WLWWW",
@@ -64233,6 +64302,7 @@
    "ko": "2027-01-10T01:00:00Z",
    "prob": 0.6933,
    "fair": 1.44,
+   "odds": null,
    "loser_prob": 0.1215,
    "draw_prob": 0.1851,
    "form": "DDLDL",
@@ -64270,6 +64340,7 @@
    "ko": "2027-01-03T14:00:00Z",
    "prob": 0.6884,
    "fair": 1.45,
+   "odds": 1.256,
    "loser_prob": 0.1062,
    "draw_prob": 0.2054,
    "form": "WWLWD",
@@ -64307,6 +64378,7 @@
    "ko": "2026-12-26T12:30:00Z",
    "prob": 0.677,
    "fair": 1.48,
+   "odds": 1.385,
    "loser_prob": 0.1399,
    "draw_prob": 0.1832,
    "form": "DWLWD",
@@ -64336,6 +64408,7 @@
    "ko": "2027-01-02T17:00:00Z",
    "prob": 0.6714,
    "fair": 1.49,
+   "odds": 1.333,
    "loser_prob": 0.1623,
    "draw_prob": 0.1663,
    "form": "WWLLL",
@@ -64385,6 +64458,7 @@
    "ko": "2027-01-03T11:30:00Z",
    "prob": 0.779,
    "fair": 1.28,
+   "odds": 1.19,
    "loser_prob": 0.093,
    "draw_prob": 0.128,
    "form": "DWDDW",
@@ -64431,6 +64505,7 @@
    "ko": "2027-01-11T00:00:00Z",
    "prob": 0.7746,
    "fair": 1.29,
+   "odds": null,
    "loser_prob": 0.0769,
    "draw_prob": 0.1485,
    "form": "LWDWL",
@@ -64494,6 +64569,7 @@
    "ko": "2027-01-02T16:30:00Z",
    "prob": 0.7721,
    "fair": 1.3,
+   "odds": null,
    "loser_prob": 0.0823,
    "draw_prob": 0.1456,
    "form": "WWLWW",
@@ -64557,6 +64633,7 @@
    "ko": "2026-12-28T20:45:00Z",
    "prob": 0.7567,
    "fair": 1.32,
+   "odds": 1.091,
    "loser_prob": 0.0845,
    "draw_prob": 0.1588,
    "form": "WWDWW",
@@ -64603,6 +64680,7 @@
    "ko": "2027-01-03T15:15:00Z",
    "prob": 0.7521,
    "fair": 1.33,
+   "odds": 1.091,
    "loser_prob": 0.069,
    "draw_prob": 0.1789,
    "form": "LWDWW",
@@ -64649,6 +64727,7 @@
    "ko": "2027-01-09T17:30:00Z",
    "prob": 0.7517,
    "fair": 1.33,
+   "odds": 1.303,
    "loser_prob": 0.103,
    "draw_prob": 0.1453,
    "form": "DDWLW",
@@ -64712,6 +64791,7 @@
    "ko": "2026-12-26T15:00:00Z",
    "prob": 0.747,
    "fair": 1.34,
+   "odds": 1.235,
    "loser_prob": 0.1009,
    "draw_prob": 0.1521,
    "form": "WDWLD",
@@ -64759,6 +64839,7 @@
    "ko": "2027-01-09T17:00:00Z",
    "prob": 0.7442,
    "fair": 1.34,
+   "odds": null,
    "loser_prob": 0.0691,
    "draw_prob": 0.1867,
    "form": "WWWDD",
@@ -64805,6 +64886,7 @@
    "ko": "2027-01-09T19:00:00Z",
    "prob": 0.7409,
    "fair": 1.35,
+   "odds": 1.256,
    "loser_prob": 0.089,
    "draw_prob": 0.1701,
    "form": "WDWWD",
@@ -64843,6 +64925,7 @@
    "ko": "2026-12-27T16:00:00Z",
    "prob": 0.729,
    "fair": 1.37,
+   "odds": null,
    "loser_prob": 0.1252,
    "draw_prob": 0.1458,
    "form": "WWWWW",
@@ -64897,6 +64980,7 @@
    "ko": "2026-12-26T15:00:00Z",
    "prob": 0.694,
    "fair": 1.44,
+   "odds": 1.19,
    "loser_prob": 0.1276,
    "draw_prob": 0.1784,
    "form": "WLWWW",
@@ -64944,6 +65028,7 @@
    "ko": "2026-12-26T12:30:00Z",
    "prob": 0.677,
    "fair": 1.48,
+   "odds": 1.385,
    "loser_prob": 0.1399,
    "draw_prob": 0.1832,
    "form": "DWLWD",
@@ -64973,6 +65058,7 @@
    "ko": "2026-12-26T15:00:00Z",
    "prob": 0.6203,
    "fair": 1.61,
+   "odds": 1.69,
    "loser_prob": 0.1659,
    "draw_prob": 0.2138,
    "form": "WDDWL",
@@ -65019,6 +65105,7 @@
    "ko": "2027-01-04T19:45:00Z",
    "prob": 0.6195,
    "fair": 1.61,
+   "odds": 1.606,
    "loser_prob": 0.1694,
    "draw_prob": 0.2111,
    "form": "WLLWW",
@@ -65074,6 +65161,7 @@
    "ko": "2027-01-02T20:00:00Z",
    "prob": 0.6084,
    "fair": 1.64,
+   "odds": 1.5,
    "loser_prob": 0.1629,
    "draw_prob": 0.2287,
    "form": "WDWLD",
@@ -65112,6 +65200,7 @@
    "ko": "2026-12-27T14:00:00Z",
    "prob": 0.583,
    "fair": 1.72,
+   "odds": 1.8,
    "loser_prob": 0.1904,
    "draw_prob": 0.2266,
    "form": "WDWLD",
@@ -65150,6 +65239,7 @@
    "ko": "2026-12-26T15:00:00Z",
    "prob": 0.5775,
    "fair": 1.73,
+   "odds": 1.556,
    "loser_prob": 0.1665,
    "draw_prob": 0.256,
    "form": "WWWWL",
@@ -65196,6 +65286,7 @@
    "ko": "2027-01-02T13:00:00Z",
    "prob": 0.5767,
    "fair": 1.73,
+   "odds": 1.645,
    "loser_prob": 0.1804,
    "draw_prob": 0.2429,
    "form": "WDLDW",
@@ -65259,6 +65350,7 @@
    "ko": "2026-12-26T15:00:00Z",
    "prob": 0.524,
    "fair": 1.91,
+   "odds": 1.741,
    "loser_prob": 0.2599,
    "draw_prob": 0.216,
    "form": "WDLWW",
@@ -65311,6 +65403,9 @@
      "fair": 2.15,
      "legs": [
       {
+       "odds": 1.19,
+       "edge": -0.073,
+       "model_prob": 0.779,
        "league": "SERIEA",
        "date": "2027-01-03",
        "ko": "2027-01-03T11:30:00Z",
@@ -65368,6 +65463,9 @@
      "fair": 3.77,
      "legs": [
       {
+       "odds": 1.19,
+       "edge": -0.073,
+       "model_prob": 0.779,
        "league": "SERIEA",
        "date": "2027-01-03",
        "ko": "2027-01-03T11:30:00Z",
@@ -65404,6 +65502,9 @@
        "fair": 1.3
       },
       {
+       "odds": 1.09,
+       "edge": -0.1744,
+       "model_prob": 0.7567,
        "league": "PRIMEIRA",
        "date": "2026-12-28",
        "ko": "2026-12-28T20:45:00Z",
@@ -65416,6 +65517,9 @@
        "fair": 1.32
       },
       {
+       "odds": 1.09,
+       "edge": -0.1794,
+       "model_prob": 0.7521,
        "league": "LALIGA",
        "date": "2027-01-03",
        "ko": "2027-01-03T15:15:00Z",
@@ -65449,6 +65553,9 @@
      "fair": 9.03,
      "legs": [
       {
+       "odds": 1.19,
+       "edge": -0.073,
+       "model_prob": 0.779,
        "league": "SERIEA",
        "date": "2027-01-03",
        "ko": "2027-01-03T11:30:00Z",
@@ -65485,6 +65592,9 @@
        "fair": 1.3
       },
       {
+       "odds": 1.09,
+       "edge": -0.1744,
+       "model_prob": 0.7567,
        "league": "PRIMEIRA",
        "date": "2026-12-28",
        "ko": "2026-12-28T20:45:00Z",
@@ -65497,6 +65607,9 @@
        "fair": 1.32
       },
       {
+       "odds": 1.09,
+       "edge": -0.1794,
+       "model_prob": 0.7521,
        "league": "LALIGA",
        "date": "2027-01-03",
        "ko": "2027-01-03T15:15:00Z",
@@ -65509,6 +65622,9 @@
        "fair": 1.33
       },
       {
+       "odds": 1.3,
+       "edge": -0.0206,
+       "model_prob": 0.7517,
        "league": "BUNDESLIGA",
        "date": "2027-01-09",
        "ko": "2027-01-09T17:30:00Z",
@@ -65521,6 +65637,9 @@
        "fair": 1.33
       },
       {
+       "odds": 1.24,
+       "edge": -0.0775,
+       "model_prob": 0.747,
        "league": "LEAGUEONE",
        "date": "2026-12-26",
        "ko": "2026-12-26T15:00:00Z",
@@ -65566,6 +65685,9 @@
      "fair": 6.02,
      "legs": [
       {
+       "odds": 1.69,
+       "edge": 0.0484,
+       "model_prob": 0.6203,
        "league": "EPL",
        "date": "2026-12-26",
        "ko": "2026-12-26T15:00:00Z",
@@ -65578,6 +65700,9 @@
        "fair": 1.61
       },
       {
+       "odds": 1.09,
+       "edge": -0.1794,
+       "model_prob": 0.7521,
        "league": "LALIGA",
        "date": "2027-01-03",
        "ko": "2027-01-03T15:15:00Z",
@@ -65590,6 +65715,9 @@
        "fair": 1.33
       },
       {
+       "odds": 1.19,
+       "edge": -0.073,
+       "model_prob": 0.779,
        "league": "SERIEA",
        "date": "2027-01-03",
        "ko": "2027-01-03T11:30:00Z",
@@ -65602,6 +65730,9 @@
        "fair": 1.28
       },
       {
+       "odds": 1.3,
+       "edge": -0.0206,
+       "model_prob": 0.7517,
        "league": "BUNDESLIGA",
        "date": "2027-01-09",
        "ko": "2027-01-09T17:30:00Z",
@@ -65614,6 +65745,9 @@
        "fair": 1.33
       },
       {
+       "odds": 1.5,
+       "edge": -0.0874,
+       "model_prob": 0.6084,
        "league": "LIGUE1",
        "date": "2027-01-02",
        "ko": "2027-01-02T20:00:00Z",
@@ -65647,6 +65781,9 @@
      "fair": 3.63,
      "legs": [
       {
+       "odds": 1.09,
+       "edge": -0.1794,
+       "model_prob": 0.7521,
        "league": "LALIGA",
        "date": "2027-01-03",
        "ko": "2027-01-03T15:15:00Z",
@@ -65659,6 +65796,9 @@
        "fair": 1.33
       },
       {
+       "odds": 1.19,
+       "edge": -0.073,
+       "model_prob": 0.779,
        "league": "SERIEA",
        "date": "2027-01-03",
        "ko": "2027-01-03T11:30:00Z",
@@ -65671,6 +65811,9 @@
        "fair": 1.28
       },
       {
+       "odds": 1.5,
+       "edge": -0.0874,
+       "model_prob": 0.6084,
        "league": "LIGUE1",
        "date": "2027-01-02",
        "ko": "2027-01-02T20:00:00Z",
@@ -78831,49 +78974,9 @@
   ]
  },
  "league_marks": {
-  "BELGIUM": [
-   "BE",
-   "#000000",
-   "#fdda24"
-  ],
-  "SOUTHAFRICA": [
-   "ZA",
-   "#007a4d",
-   "#ffb612"
-  ],
-  "SCOTLAND": [
-   "SC",
-   "#5b2c83",
-   "#ffffff"
-  ],
-  "EREDIVISIE": [
-   "ED",
-   "#e4002b",
-   "#ffffff"
-  ],
-  "LIGUE1": [
-   "L1",
-   "#091c3e",
-   "#dae025"
-  ],
-  "LIGAMX": [
-   "MX",
-   "#006847",
-   "#ffffff"
-  ],
-  "LEAGUEONE": [
-   "L1",
-   "#1b1f4b",
-   "#e6007e"
-  ],
-  "SERIEB": [
-   "SB",
-   "#1a8b3c",
-   "#ffffff"
-  ],
-  "BUNDESLIGA": [
-   "BL",
-   "#d20515",
+  "SAUDI": [
+   "SPL",
+   "#006c35",
    "#ffffff"
   ],
   "CHAMPIONSHIP": [
@@ -78881,39 +78984,24 @@
    "#1b1f4b",
    "#ffd100"
   ],
-  "EPL": [
-   "PL",
-   "#3d195b",
-   "#00ff85"
-  ],
-  "LALIGA": [
-   "LL",
-   "#ff4b44",
-   "#ffffff"
+  "PRIMEIRA": [
+   "PT",
+   "#001e50",
+   "#d4e600"
   ],
   "LIGUE2": [
    "L2",
    "#0b2a5b",
    "#f5a623"
   ],
-  "PRIMEIRA": [
-   "PT",
-   "#001e50",
-   "#d4e600"
+  "EREDIVISIE": [
+   "ED",
+   "#e4002b",
+   "#ffffff"
   ],
-  "SERIEA": [
-   "SA",
-   "#0b1f4d",
-   "#22c4ff"
-  ],
-  "LEAGUETWO": [
-   "L2",
-   "#1b1f4b",
-   "#00a3e0"
-  ],
-  "GREECE": [
-   "GR",
-   "#0d5eaf",
+  "BUNDESLIGA": [
+   "BL",
+   "#d20515",
    "#ffffff"
   ],
   "ACLE": [
@@ -78921,81 +79009,81 @@
    "#00205b",
    "#c8a046"
   ],
+  "LALIGA": [
+   "LL",
+   "#ff4b44",
+   "#ffffff"
+  ],
+  "SCOTLAND": [
+   "SC",
+   "#5b2c83",
+   "#ffffff"
+  ],
+  "LEAGUETWO": [
+   "L2",
+   "#1b1f4b",
+   "#00a3e0"
+  ],
+  "SERIEB": [
+   "SB",
+   "#1a8b3c",
+   "#ffffff"
+  ],
+  "LEAGUEONE": [
+   "L1",
+   "#1b1f4b",
+   "#e6007e"
+  ],
+  "LIGUE1": [
+   "L1",
+   "#091c3e",
+   "#dae025"
+  ],
+  "SOUTHAFRICA": [
+   "ZA",
+   "#007a4d",
+   "#ffb612"
+  ],
+  "EPL": [
+   "PL",
+   "#3d195b",
+   "#00ff85"
+  ],
   "LALIGA2": [
    "L2",
    "#ff8b00",
    "#ffffff"
   ],
-  "SAUDI": [
-   "SPL",
-   "#006c35",
+  "LIGAMX": [
+   "MX",
+   "#006847",
+   "#ffffff"
+  ],
+  "BELGIUM": [
+   "BE",
+   "#000000",
+   "#fdda24"
+  ],
+  "SERIEA": [
+   "SA",
+   "#0b1f4d",
+   "#22c4ff"
+  ],
+  "GREECE": [
+   "GR",
+   "#0d5eaf",
    "#ffffff"
   ]
  },
  "league_names": {
-  "BELGIUM": [
-   "Belgian Pro League",
-   "Belgium",
-   "Europe"
-  ],
-  "SOUTHAFRICA": [
-   "SA Premiership",
-   "S. Africa",
-   "Africa"
-  ],
-  "SCOTLAND": [
-   "Scottish Premiership",
-   "Scotland",
-   "Europe"
-  ],
-  "EREDIVISIE": [
-   "Eredivisie",
-   "Eredivisie",
-   "Europe"
-  ],
-  "LIGUE1": [
-   "Ligue 1",
-   "Ligue 1",
-   "Europe"
-  ],
-  "LIGAMX": [
-   "Liga MX",
-   "Liga MX",
-   "Americas"
-  ],
-  "LEAGUEONE": [
-   "League One",
-   "L1 Eng",
-   "Europe"
-  ],
-  "SERIEB": [
-   "Serie B",
-   "Serie B",
-   "Europe"
-  ],
-  "BUNDESLIGA": [
-   "Bundesliga",
-   "BuLi",
-   "Europe"
+  "SAUDI": [
+   "Saudi Pro League",
+   "Saudi",
+   "Asia"
   ],
   "CHAMPIONSHIP": [
    "Championship",
    "Champ",
-   "Europe"
-  ],
-  "EPL": [
-   "Premier League",
-   "EPL",
-   "Europe"
-  ],
-  "LALIGA": [
-   "La Liga",
-   "LaLiga",
-   "Europe"
-  ],
-  "LIGUE2": [
-   "Ligue 2",
-   "Ligue 2",
    "Europe"
   ],
   "PRIMEIRA": [
@@ -79003,19 +79091,19 @@
    "Portugal",
    "Europe"
   ],
-  "SERIEA": [
-   "Serie A",
-   "Serie A",
+  "LIGUE2": [
+   "Ligue 2",
+   "Ligue 2",
    "Europe"
   ],
-  "LEAGUETWO": [
-   "League Two",
-   "L2 Eng",
+  "EREDIVISIE": [
+   "Eredivisie",
+   "Eredivisie",
    "Europe"
   ],
-  "GREECE": [
-   "Greek Super League",
-   "Greece",
+  "BUNDESLIGA": [
+   "Bundesliga",
+   "BuLi",
    "Europe"
   ],
   "ACLE": [
@@ -79023,39 +79111,94 @@
    "ACL Elite",
    "Cups"
   ],
+  "LALIGA": [
+   "La Liga",
+   "LaLiga",
+   "Europe"
+  ],
+  "SCOTLAND": [
+   "Scottish Premiership",
+   "Scotland",
+   "Europe"
+  ],
+  "LEAGUETWO": [
+   "League Two",
+   "L2 Eng",
+   "Europe"
+  ],
+  "SERIEB": [
+   "Serie B",
+   "Serie B",
+   "Europe"
+  ],
+  "LEAGUEONE": [
+   "League One",
+   "L1 Eng",
+   "Europe"
+  ],
+  "LIGUE1": [
+   "Ligue 1",
+   "Ligue 1",
+   "Europe"
+  ],
+  "SOUTHAFRICA": [
+   "SA Premiership",
+   "S. Africa",
+   "Africa"
+  ],
+  "EPL": [
+   "Premier League",
+   "EPL",
+   "Europe"
+  ],
   "LALIGA2": [
    "LaLiga 2",
    "LaLiga 2",
    "Europe"
   ],
-  "SAUDI": [
-   "Saudi Pro League",
-   "Saudi",
-   "Asia"
+  "LIGAMX": [
+   "Liga MX",
+   "Liga MX",
+   "Americas"
+  ],
+  "BELGIUM": [
+   "Belgian Pro League",
+   "Belgium",
+   "Europe"
+  ],
+  "SERIEA": [
+   "Serie A",
+   "Serie A",
+   "Europe"
+  ],
+  "GREECE": [
+   "Greek Super League",
+   "Greece",
+   "Europe"
   ]
  },
  "countries": {
   "by_league": {
-   "BELGIUM": "Belgium",
-   "SOUTHAFRICA": "South Africa",
-   "SCOTLAND": "Scotland",
-   "EREDIVISIE": "Netherlands",
-   "LIGUE1": "France",
-   "LIGAMX": "Mexico",
-   "LEAGUEONE": "England",
-   "SERIEB": "Italy",
-   "BUNDESLIGA": "Germany",
+   "SAUDI": "Saudi Arabia",
    "CHAMPIONSHIP": "England",
-   "EPL": "England",
-   "LALIGA": "Spain",
-   "LIGUE2": "France",
    "PRIMEIRA": "Portugal",
-   "SERIEA": "Italy",
-   "LEAGUETWO": "England",
-   "GREECE": "Greece",
+   "LIGUE2": "France",
+   "EREDIVISIE": "Netherlands",
+   "BUNDESLIGA": "Germany",
    "ACLE": "Asia cups",
+   "LALIGA": "Spain",
+   "SCOTLAND": "Scotland",
+   "LEAGUETWO": "England",
+   "SERIEB": "Italy",
+   "LEAGUEONE": "England",
+   "LIGUE1": "France",
+   "SOUTHAFRICA": "South Africa",
+   "EPL": "England",
    "LALIGA2": "Spain",
-   "SAUDI": "Saudi Arabia"
+   "LIGAMX": "Mexico",
+   "BELGIUM": "Belgium",
+   "SERIEA": "Italy",
+   "GREECE": "Greece"
   },
   "order": [
    "England",
