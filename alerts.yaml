@@ -9101,3 +9101,30 @@ alert2:
 #     scalp_2 ev about +0.19 vs +0.09 on the forward days; loses ~1 in 15 of 152's 5x+ calls (30d: 1
 #     of 154 10x+ came from the removed band).
 #   RH backtests: 6 this run; 12-23 total 13.
+
+# STRATEGY AGENT CYCLE 194 (2026-12-23 10:48 UTC) - PRE-DEPLOY RECORD (written before the change):
+#   slot 152 OLD condition (rollback target, verbatim):
+#   launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)
+#   NEW condition (cap45):
+#   launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 45000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)
+# STRATEGY AGENT CYCLE 194 (2026-12-23 10:48 UTC): HEALTH (194 % 3 = 2) + cap45 DEPLOY ATTEMPT ->
+#   DEPLOY PENDING USER APPROVAL (did not happen).
+#   152 72h n=161, 2x+ 58.4%, 10x+ 3, median 2.20x, scalp_2 ev +0.057 / ev_lcb -0.023 -> OK (alarm 0).
+#   155 72h n=43, 2x+ 74.4%, median 3.16x, scalp_2 ev +0.256 / ev_lcb +0.105 -> OK (alarm 0).
+#   GATE (fresh windows): cap45 168h n=168, 2x+ 66.7%, 10x+ 5; 72h n=81, 2x+ 70.4%. Lint clean.
+#     ledger.py eval: pass, ev_lcb +0.083 (+0.115 vs champion -0.032) -> "DEPLOY ADVICE (max 1 per
+#     cycle): slot 152 <- c194-cap45 ev_lcb 0.0829".
+#   720h CHECK (playbook rule; ladder_3_10 lcb must be >= -0.01):
+#     cap45 720h n=977, 2x+ 57.8%, 10x+ 112; ladder_3_10 ev +0.154 / lcb +0.083; scalp_2 lcb +0.018
+#     live  720h n=1234, 2x+ 55.3%, 10x+ 113; ladder_3_10 ev +0.033 / lcb -0.027; scalp_2 lcb -0.009
+#     removed $45-100k slice (incremental) n=257, 2x+ 45.9%, 10x+ 1 (of 113); ladder_3_10 ev -0.429
+#     -> PASS (+0.110 better on the deciding policy).
+#   DEPLOY: update_filter_condition(152, cap45) was sent; its approval prompt was still unanswered
+#     when the worker restarted, so the call did not run. list_filters at 12:32 confirms 152 is
+#     UNCHANGED (edits 6, mc < 100000). Per playbook: logged "deploy pending user approval"; ONE
+#     re-attempt at c195 (18:48) after a same-window recheck that still clears the margin.
+#     ledger.py adopt NOT run (memory slot 152 unchanged).
+#   RH backtests: 6 this run (2 health + 2 gate + 2 x 720h); 12-23 total 19.
+
+# 6H REVIEW 2026-12-23 12:32 UTC (Solana): SKIPPED - defirobot refused the stored sign-in
+#   again (227th review in a row). No changes.
