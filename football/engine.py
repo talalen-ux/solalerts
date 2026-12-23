@@ -75,6 +75,21 @@ def upcoming(state: LeagueState, start: date, days: int) -> list[data.Match]:
                   key=lambda m: (m.date, m.time))
 
 
+def next_round(fixtures: list[data.Match], max_gap_days: int = 2) -> list[data.Match]:
+    """The league's next round only: fixtures in kick-off order until a team would play a second
+    time or there is a gap of more than `max_gap_days` between match days."""
+    out, seen, last = [], set(), None
+    for m in sorted(fixtures, key=lambda m: (m.date, m.time)):
+        if m.home in seen or m.away in seen:
+            break
+        if last is not None and (m.date - last).days > max_gap_days:
+            break
+        out.append(m)
+        seen.update((m.home, m.away))
+        last = m.date
+    return out
+
+
 def predict(state: LeagueState, fixtures: list[data.Match], news: dict | None = None) -> list[MatchPrediction]:
     """Predictions; with `news` (see adjust.py) expected goals are adjusted for team news."""
     from . import adjust

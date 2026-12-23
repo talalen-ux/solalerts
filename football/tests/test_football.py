@@ -378,3 +378,15 @@ def test_datagaffer_survives_missing_feed(monkeypatch):
     monkeypatch.setattr(datagaffer, "_get", lambda name: None)
     assert datagaffer.fixtures() == [] and datagaffer.attach_odds(_preds()) == 0
     assert datagaffer.team_indices({"EPL": {"Team A"}}) == {}
+
+
+def test_next_round_stops_when_a_team_plays_again_or_after_a_gap():
+    from datetime import date
+    from football import engine
+    from football.data import Match
+    def mk(d, h, a):
+        return Match(league="EPL", date=date(2026, 12, d), time="15:00", home=h, away=a, home_goals=None, away_goals=None)
+    fx = [mk(26, "A", "B"), mk(27, "C", "D"), mk(29, "A", "C"), mk(30, "B", "D")]
+    assert [(m.home, m.away) for m in engine.next_round(fx)] == [("A", "B"), ("C", "D")]
+    gap = [mk(20, "A", "B"), mk(26, "C", "D")]
+    assert len(engine.next_round(gap)) == 1

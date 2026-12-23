@@ -403,6 +403,8 @@ def main(argv=None):
     ap.add_argument("--source", choices=["openfootball", "espn"], default="openfootball")
     ap.add_argument("--start", type=lambda s: datetime.strptime(s, "%Y-%m-%d").date(), default=date.today())
     ap.add_argument("--days", type=int, default=4)
+    ap.add_argument("--next-round", action="store_true",
+                    help="keep only each league's next round within the window")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     research = Path(a.research)
@@ -428,7 +430,10 @@ def main(argv=None):
                                  source=a.source)
     preds = []
     for st in states.values():
-        preds += engine.predict(st, engine.upcoming(st, a.start, a.days), news)
+        fx = engine.upcoming(st, a.start, a.days)
+        if a.next_round:
+            fx = engine.next_round(fx)
+        preds += engine.predict(st, fx, news)
 
     n_odds, dg_idx = 0, {}
     if a.source == "espn":
@@ -560,7 +565,9 @@ def main(argv=None):
     singles = sorted(capped(candidate_legs(preds, codes=CARD_CODES, min_leg_prob=0.60, max_leg_prob=0.92,
                                             offsets=TOTALS_OFFSETS)),
                      key=lambda l: -l.prob)
-    card = {"generated": date.today().isoformat(), "window": [a.start.isoformat(), a.days],
+    span = max([(p.match.date - a.start).days + 1 for p in preds] or [a.days]) if a.next_round else a.days
+    card = {"generated": date.today().isoformat(), "window": [a.start.isoformat(), span],
+            "next_round": bool(a.next_round),
             "results_added": n_results, "teams_with_news": len(news),
             "last_result": {lg: str(st.last_result) for lg, st in states.items()},
             "missing_before_window": {lg: sum(1 for m in st.matches if not m.played

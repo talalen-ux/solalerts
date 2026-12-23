@@ -98,8 +98,13 @@ def render(card: dict, out: Path) -> None:
     out.write_text(TEMPLATE.read_text().replace("__DATA__", json.dumps(card, ensure_ascii=False)))
 
 
-def card(start: date, days: int, outdir: Path, news: Path | None, source: str = "espn",
+LOOKAHEAD_DAYS = 21     # how far ahead to look for a league's next round (covers winter breaks)
+
+
+def card(start: date, days: int | None, outdir: Path, news: Path | None, source: str = "espn",
          leagues: list[str] | None = None) -> Path:
+    """`days=None` (the default) puts each league's next round on the card, wherever it falls in
+    the next three weeks; a number gives every match in that many days instead."""
     tmp = Path(tempfile.mkdtemp())
     for lg in LEAGUES:
         if (LEDGER / f"{lg}.csv").exists():
@@ -112,8 +117,9 @@ def card(start: date, days: int, outdir: Path, news: Path | None, source: str = 
         from .espn import LEAGUES as ESPN_LEAGUES
         from .espn import CUPS
         leagues = (list(ESPN_LEAGUES) + list(CUPS)) if source == "espn" else LEAGUES
-    weekend.main(["--research", str(tmp), "--start", start.isoformat(), "--days", str(days), "--out", str(js),
-                  "--source", source, "--leagues", ",".join(leagues)])
+    weekend.main(["--research", str(tmp), "--start", start.isoformat(), "--days", str(days or LOOKAHEAD_DAYS),
+                  "--out", str(js), "--source", source, "--leagues", ",".join(leagues)]
+                 + ([] if days else ["--next-round"]))
     html = outdir / "parlay-card.html"
     render(json.loads(js.read_text()), html)
     return html
@@ -130,7 +136,7 @@ def main(argv=None):
     i.add_argument("src", type=Path)
     c = sub.add_parser("card")
     c.add_argument("--start", type=_d)
-    c.add_argument("--days", type=int, default=7)
+    c.add_argument("--days", type=int, help="every match in this many days (default: each league's next round)")
     c.add_argument("--outdir", type=Path, default=ROOT / "cards")
     c.add_argument("--news", type=Path)
     c.add_argument("--source", choices=["espn", "openfootball"], default="espn")
@@ -141,7 +147,7 @@ def main(argv=None):
     elif a.cmd == "ingest":
         print(json.dumps(ingest(a.src)))
     else:
-        start = a.start or date.today()   # rolling 7 days: weekend rounds plus midweek cups
+        start = a.start or date.today()   # each league's next round unless --days is given
         out = card(start, a.days, a.outdir / start.isoformat(), a.news, a.source,
                    a.leagues.split(",") if a.leagues else None)
         print(f"card -> {out}")
