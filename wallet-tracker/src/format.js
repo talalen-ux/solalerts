@@ -156,5 +156,5 @@ export function formatCompact(buy, info, { spentUsd, nth, scout }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const money = spentUsd ? usd(spentUsd) : `${amt(buy.spent.amount)} ${esc(buy.spent.symbol)}`;
   const mc = info.mcap ? ` · MC ${info.mcapEstimated ? '~' : ''}${usd(info.mcap)}` : '';
-  return `${esc(buy.name)} ${nth > 1 ? 'added' : 'bought'} ${money} of <b>${sym}</b>${mc} · no socials\n${alertLinks(buy, info)}\n<code>${buy.token}</code>`;
+  return `<a href="${WALLET[buy.chain](buy.wallet)}">${esc(buy.name)}</a> ${nth > 1 ? 'added' : 'bought'} ${money} of <b>${sym}</b>${mc} · no socials\n${alertLinks(buy, info)}\n<code>${buy.token}</code>`;
 }
