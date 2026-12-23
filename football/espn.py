@@ -20,7 +20,7 @@ from .data import Match
 
 URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard?dates={ym}"
 CACHE = Path(os.environ.get("FOOTBALL_CACHE", Path(__file__).parent / ".cache")) / "espn"
-TTL = 6 * 3600
+TTL = 3600      # current and future months refetch hourly so bookmaker prices stay fresh
 
 # key: (ESPN code, display name, short label, region)
 LEAGUES = {
@@ -110,6 +110,44 @@ def _hex(c):
     return f"#{c.lower()}" if c and len(c) == 6 else None
 
 
+def _dec(american) -> float | None:
+    """American moneyline ("+120", "-115", "EVEN") to decimal odds."""
+    try:
+        t = str(american).strip().upper()
+        v = 100.0 if t in ("EVEN", "EV") else float(t)
+    except (TypeError, ValueError):
+        return None
+    if v == 0:
+        return None
+    return round(1 + (v / 100 if v > 0 else 100 / -v), 3)
+
+
+def _odds(comp: dict) -> tuple[dict, str | None]:
+    """Bookmaker prices ESPN shows for a fixture: home/draw/away and the goals line it quotes.
+    Uses the current ("close") price and falls back to the opening one."""
+    for o in comp.get("odds") or []:
+        if not isinstance(o, dict):
+            continue
+        def cur(node):
+            node = node or {}
+            return _dec((node.get("close") or {}).get("odds")) or _dec((node.get("open") or {}).get("odds"))
+        ml, out = o.get("moneyline") or {}, {}
+        for side, code in (("home", "H"), ("draw", "D"), ("away", "A")):
+            v = cur(ml.get(side))
+            if v and v > 1:
+                out[code] = v
+        line = o.get("overUnder")
+        if line in (0.5, 1.5, 2.5, 3.5, 4.5):
+            tot = o.get("total") or {}
+            for side, c in (("over", "O"), ("under", "U")):
+                v = cur(tot.get(side))
+                if v and v > 1:
+                    out[f"{c}{line}"] = v
+        if out:
+            return out, (o.get("provider") or {}).get("name")
+    return {}, None
+
+
 def _parse(key: str, payload: dict) -> list[Match]:
     out = []
     for e in payload.get("events", []):
@@ -132,6 +170,10 @@ def _parse(key: str, payload: dict) -> list[Match]:
                          time=when.strftime("%H:%M") + " UTC", extra={"espn_id": e.get("id"),
                                                                      "season": (e.get("season") or {}).get("year"),
                                                                      "neutral": comp.get("neutralSite", False)}))
+        if not done:
+            odds, book = _odds(comp)
+            if odds:
+                out[-1].extra.update(odds=odds, odds_book=book)
     return out
 
 

@@ -212,7 +212,7 @@ VALUE_MIN_EDGE, VALUE_MAX_EDGE = 0.03, 0.15   # bigger "edges" are almost always
 def value_bets(preds, limit=PICK_LIMIT):
     """Selections where the bookmaker pays more than our blended probability says is fair.
 
-    Only matches with bookmaker odds (the next three days). The probability is a 50/50 blend of
+    Only matches with bookmaker odds. The probability is a 50/50 blend of
     the model and the market with its margin removed, so an edge needs the model to disagree
     with the price by twice the amount shown.
     """
@@ -438,7 +438,12 @@ def main(argv=None):
     n_odds, dg_idx = 0, {}
     if a.source == "espn":
         from . import datagaffer
-        n_odds = datagaffer.attach_odds(preds)
+        for p in preds:                      # bookmaker prices ESPN lists for the fixture
+            if p.match.extra.get("odds"):
+                p.odds = dict(p.match.extra["odds"])
+                p.notes["odds_book"] = p.match.extra.get("odds_book") or "bookmaker"
+        datagaffer.attach_odds(preds)        # then DataGaffer's wider set of markets, next 3 days
+        n_odds = sum(1 for p in preds if p.odds)
         by_lg = {}
         for p in preds:
             by_lg.setdefault(p.match.league, set()).update((p.match.home, p.match.away))
@@ -525,6 +530,7 @@ def main(argv=None):
             "home_stats": team_stats.get(m.home), "away_stats": team_stats.get(m.away), "h2h": h2h_for(m),
             "home_style": _style_brief(team_style.get(m.home)), "away_style": _style_brief(team_style.get(m.away)),
             "odds": {k: p.odds[k] for k in ("H", "D", "A", "O2.5", "U2.5", "BTTS_Y") if k in p.odds} or None,
+            "odds_book": p.notes.get("odds_book") if p.odds else None,
             "home_dg": dg_idx.get(m.home), "away_dg": dg_idx.get(m.away),
         })
 

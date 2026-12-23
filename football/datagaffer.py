@@ -98,7 +98,10 @@ def attach_odds(preds) -> int:
         h, a = res.resolve(f["home"]), res.resolve(f["away"])
         for p in cands:
             if p.match.home == h and p.match.away == a:
-                p.odds = dict(f["odds"])
+                # ESPN's book prices (if any) stay for markets this feed lacks; this feed's prices,
+                # which cover more markets, win where both quote one
+                p.odds = {**(p.odds or {}), **f["odds"]}
+                p.notes["odds_book"] = "+".join(x for x in (p.notes.get("odds_book"), "DataGaffer") if x)
                 n += 1
                 break
     return n

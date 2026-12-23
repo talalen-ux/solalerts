@@ -390,3 +390,14 @@ def test_next_round_stops_when_a_team_plays_again_or_after_a_gap():
     assert [(m.home, m.away) for m in engine.next_round(fx)] == [("A", "B"), ("C", "D")]
     gap = [mk(20, "A", "B"), mk(26, "C", "D")]
     assert len(engine.next_round(gap)) == 1
+
+
+def test_espn_odds_are_converted_to_decimal_and_null_entries_skipped():
+    from football import espn
+    comp = {"odds": [None, {"provider": {"name": "DraftKings"}, "overUnder": 2.5,
+            "moneyline": {"home": {"close": {"odds": "+120"}}, "draw": {"open": {"odds": "+250"}}, "away": {"close": {"odds": "-150"}}},
+            "total": {"over": {"close": {"odds": "EVEN"}}, "under": {"close": {"odds": "-110"}}}}]}
+    odds, book = espn._odds(comp)
+    assert book == "DraftKings"
+    assert odds == {"H": 2.2, "D": 3.5, "A": 1.667, "O2.5": 2.0, "U2.5": 1.909}
+    assert espn._odds({}) == ({}, None)
