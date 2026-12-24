@@ -9184,3 +9184,6 @@ alert2:
 #     RUNCORE 0x480a (18x -> 0.16x), LEAR 0xd849 (10x -> 0.16x) - all missed at ratio-5. Count 16.
 #     PLEDGY 0xdadd 31x (holding) is hooked / another venue.
 #   RH backtests: 4 this run; 12-24 total 4.
+
+# 6H REVIEW 2026-12-24 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
+#   attempts). 230th review in a row. No changes.
