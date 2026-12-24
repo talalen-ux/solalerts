@@ -9218,3 +9218,16 @@ alert2:
 #   Matches the 7d / 30d gates (c195: lcb +0.074 vs -0.035; 720h ladder lcb +0.079 vs -0.033).
 #   Still waiting for the user's word - no automatic attempts left.
 #   RH backtests: 4 this run; 12-24 total 8.
+
+# STRATEGY AGENT CYCLE 197 (2026-12-24 10:48 UTC): HEALTH (197 % 3 = 2), no deployment.
+#   Note: c196's report called c197 the next baseline - wrong; 198 % 3 = 0, so c198 is the baseline.
+#   Live conditions match memory (edits 6/8/3; 152 still uncapped - waiting for the user's word).
+#   Sends 24h: 152 26, 154 0, 155 9.
+#   152 72h n=108, 2x+ 60.2%, 10x+ 2, median 2.69x; scalp_2 ev +0.080 / ev_lcb -0.018 -> OK (alarm 0).
+#   155 72h n=36, 2x+ 80.6%, median 3.44x; scalp_2 ev +0.332 / ev_lcb +0.173 -> OK (alarm 0).
+#   New best: KEKIUS 0x5982 caught by both (152 $21.4k 7.2x; 155 $25.9k 6.0x).
+#   candidates.py --k 4: [] -> nothing to test.
+#   LEARN (4h, buyers >= 100): ZECT 0x7afa (8.0x, holding 6.2x) and PAIR 0x3a0e (3.8x) were CAUGHT
+#     through ratio-5 (ZECT $27.5k -> 4.55x, PAIR $20.3k -> 3.0x). ZMM 0xb2d4 is the template drain
+#     again (17x -> 0.16x, $1,559 floor) and never passed the walls. Template count 20.
+#   RH backtests: 5 this run; 12-24 total 13.
