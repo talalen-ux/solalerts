@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { plainTransfers, isPlainTransferLogs } from '../src/links.js';
 import { isPlainTransferLogs as fromSolana } from '../src/solana.js';
-import { createLinkWatch, usedBefore } from '../src/linkwatch.js';
+import { createLinkWatch, usedBefore, isLinkedName, formatRundown } from '../src/linkwatch.js';
 
 const A = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; // tracked
 const B = 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'; // new wallet
@@ -241,6 +241,7 @@ test('LINK_DROP drops existing linked wallets of a parent, but new links of that
   assert.match(b.summary(), /1 confirmed, 1 being watched/);
 });
 
+import { createStats } from '../src/stats.js';
 const C2 = 'C'.repeat(44);
 const pay = (h, to, extra = {}) => h.lw.onLink({ from: A, name: 'Payer', to, amount: 100, symbol: 'USDC', sig: 's' + to, at: h.now, ...extra });
 
@@ -312,4 +313,36 @@ test('usedBefore: a test payment just before is fine, older history or a full pa
   } finally {
     globalThis.fetch = real;
   }
+});
+
+test('linked rundown: only linked wallets, only the window, with totals and top tokens', () => {
+  const st = createStats({ dataDir: mkdtempSync(join(tmpdir(), 'st-')), getPrices: async () => new Map(), post: () => {} });
+  const buy = (name, token, entry = 1e-5) => st.recordBuy({ name, chain: 'solana', token, amount: 1e7 }, entry, 100, token);
+  buy('zinc (linked)', 'AAA');
+  buy('zinc (linked)', 'BBB');
+  buy('zinc (linked)', 'GLITCH', 1e-12);
+  buy('zinc', 'MAIN');
+  st.recordSell({ name: 'zinc (linked)', chain: 'solana', token: 'AAA', amount: 1e7 }, 350);
+  const rows = st.windowStats(isLinkedName, Date.now() - 1000);
+  assert.equal(rows.length, 1);
+  assert.deepEqual([rows[0].n, rows[0].closed, rows[0].wins, rows[0].pnl], [2, 1, 1, 250]);
+  assert.equal(st.windowStats(isLinkedName, Date.now() + 1000).length, 0);
+
+  Object.assign(rows[0], { hits: 1, big: 1, best: { token: 'AAA', symbol: 'A&B', peak: 12.3 } });
+  const text = formatRundown(rows, { counts: { confirmed: 5, added: 1, rejected: 3 } });
+  assert.match(text, /2 buys · 1 hit 2x \(50%\) · 1 hit 10x · \+\$250 realized/);
+  assert.match(text, /<b>zinc<\/b>: 1\/2 hit 2x · best 12x \$A&amp;B · \+\$250 \(1\/1 sold in profit\)/);
+  assert.match(text, /12x \$A&amp;B <code>AAA<\/code>/);
+  assert.match(text, /Following 5 linked wallets · 1 new · 3 rejected/);
+  assert.match(formatRundown([]), /No trades/);
+});
+
+test('rundown timing: due every 2 days, remembered across restarts', () => {
+  const h = harness();
+  assert.equal(h.lw.rundownDue(2), true);
+  h.lw.rundownSent();
+  h.advance(24 * 3600_000);
+  assert.equal(harness({ dir: h.dir, start: h.now }).lw.rundownDue(2), false);
+  h.advance(24 * 3600_000 - 60_000);
+  assert.equal(harness({ dir: h.dir, start: h.now }).lw.rundownDue(2), true);
 });

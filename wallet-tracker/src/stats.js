@@ -345,5 +345,33 @@ export function createStats({ dataDir, getPrices, post, hitMultiple = 2, sampleM
     return best;
   }
 
-  return { recordBuy, recordSell, statsFor, peakFor, topPerformers, mooners, lineFor, walletCard, leaderboard, sample, start, get size() { return state.buys.length; } };
+  /**
+   * What the wallets whose name passes `match` did since `since`: one row per name, most 2x hits first.
+   * Peaks are "so far" for buys under 24h old. Buys with no usable entry price are left out.
+   */
+  function windowStats(match, since) {
+    const by = new Map();
+    const row = (name) => {
+      if (!by.has(name)) by.set(name, { name, n: 0, hits: 0, big: 0, best: null, closed: 0, wins: 0, pnl: 0 });
+      return by.get(name);
+    };
+    for (const b of state.buys) {
+      if (b.at < since || !match(b.name) || !(b.entry >= 1e-6)) continue;
+      const r = row(b.name);
+      r.n++;
+      if (b.peak >= hitMultiple) r.hits++;
+      if (b.peak >= 10) r.big++;
+      if (!r.best || b.peak > r.best.peak) r.best = { token: b.token, symbol: b.symbol, chain: b.chain, peak: b.peak };
+    }
+    for (const c of state.closed) {
+      if (c.at < since || !match(c.name)) continue;
+      const r = row(c.name);
+      r.closed++;
+      if (c.proceeds > c.cost) r.wins++;
+      r.pnl += c.proceeds - c.cost;
+    }
+    return [...by.values()].sort((a, b) => b.hits - a.hits || (b.best?.peak || 0) - (a.best?.peak || 0));
+  }
+
+  return { recordBuy, recordSell, statsFor, windowStats, peakFor, topPerformers, mooners, lineFor, walletCard, leaderboard, sample, start, get size() { return state.buys.length; } };
 }
