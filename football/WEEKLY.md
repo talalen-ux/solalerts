@@ -178,3 +178,23 @@ away and one goals line. `espn._odds` converts them to decimal and the loader st
 fixture (`extra["odds"]`); `weekend.py` attaches them before DataGaffer's feed, which adds more
 markets for the next three days. Current and future months are refetched hourly so prices are
 at most an hour old at build time. They are a snapshot: the card does not update between builds.
+
+## Win chances blended with the bookmaker
+
+Where a match has home/draw/away prices, the card's result chances are 70% the bookmaker's
+(margin removed) and 30% the model (`MARKET_WEIGHT` in `weekend.py`); the score matrix is rescaled
+so every market stays consistent. On the 108 priced matches of the December 2026 cards the 1X2 log
+loss was 1.062 for the model, 1.034 half-and-half and 1.015 for the bookmaker. Value picks compare
+the same blend with the price, using the untouched model numbers.
+
+## Track record (Results tab)
+
+`record.py` snapshots each card's win picks, value picks and slips, scores them against results
+at the next build, and keeps the running record in `football/history.json` and inside the page.
+A build without the repository history can pass `--prev PAGE.html` (the previous card's page) to
+carry the record forward. Profit is counted only for picks that had a real price recorded.
+
+## Sevens
+
+`seven_folds` builds three seven-leg win slips at bookmaker prices: at most two heavy favourites
+(1.35 or shorter) each, and no match in two slips.

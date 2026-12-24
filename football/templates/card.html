@@ -197,8 +197,8 @@ a.appicon{text-decoration:none}
 /* bottom tab bar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   border-top:.5px solid var(--sep);padding:6px var(--gr) calc(6px + env(safe-area-inset-bottom,0px)) var(--gl)}
-.tabbar nav{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--gray);font:500 10px/1 var(--font);padding:4px 0;min-height:48px;justify-content:center}
+.tabbar nav{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--gray);font:500 10px/1 var(--font);padding:4px 0;min-height:48px;justify-content:center;min-width:0}
 .tabbar a svg{width:26px;height:26px}
 .tabbar a[aria-current="page"]{color:var(--tint)}
 .foot{margin:26px 4px 0;font:400 12px/1.4 var(--font);color:var(--label3);text-align:center}
@@ -246,6 +246,11 @@ a.appicon{text-decoration:none}
 
   <!-- SLIPS -->
   <div class="screen" id="v-slips" hidden>
+    <div id="sevenwrap" hidden>
+      <div class="section-h"><span>Sevens · bookmaker odds</span></div>
+      <div class="rail" id="sevenrail"></div>
+      <div class="section-f">Three seven-leg win slips at real bookmaker prices. Each has at most two heavy favourites (priced 1.35 or shorter) and no match appears in two slips. Seven legs lose far more often than they win: stake small.</div>
+    </div>
     <div id="valuewrap" hidden>
       <div class="section-h"><span>Value slips · real bookmaker odds</span></div>
       <div class="rail" id="valuerail"></div>
@@ -271,6 +276,21 @@ a.appicon{text-decoration:none}
     <div class="group" id="fxlist"></div>
   </div>
 
+  <!-- RESULTS -->
+  <div class="screen" id="v-results" hidden>
+    <div class="hero" id="rhero"></div>
+    <div class="section-h"><span>Money at real bookmaker prices</span></div>
+    <div class="group" id="rmoney"></div>
+    <div class="section-f">One unit staked on each pick or slip. Only picks that had a real bookmaker price when the card was built are counted here, so early cards add little.</div>
+    <div class="section-h"><span>Card by card</span><span id="rcount"></span></div>
+    <div class="group" id="rcards"></div>
+    <div class="section-h"><span id="rlasthead">Last card, pick by pick</span><span id="rlastcount"></span></div>
+    <div class="group" id="rpicks"></div>
+    <div class="section-h"><span>Last card's slips</span></div>
+    <div class="group" id="rslips"></div>
+    <div class="section-f">A slip counts as lost as soon as one leg loses. "Predicted" is how many the win chances said should come in; close to the real number means the percentages can be trusted, not that the bets make money.</div>
+  </div>
+
   <!-- ABOUT -->
   <div class="screen about" id="v-about" hidden>
     <div class="section-h"><span>How the numbers are made</span></div>
@@ -279,7 +299,7 @@ a.appicon{text-decoration:none}
       <div class="row indent"><div class="ic" style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 4 4"/></svg></div><div class="grow"><div class="t1">Last 5 games</div><div class="t2">Picks the form list. A separate form term added nothing to predictions, so it never raises a probability.</div></div><span class="badge b-mid">Filter</span></div>
       <div class="row indent"><div class="ic" style="background:var(--gray)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div class="grow"><div class="t1">Travel distance</div><div class="t2">Its effect flipped sign between seasons and never improved held-out predictions.</div></div><span class="badge b-off">Off</span></div>
       <div class="row indent"><div class="ic" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16l5-5 4 4 7-8"/></svg></div><div class="grow"><div class="t1">Last 10, table, head-to-head</div><div class="t2">Shown on every fixture. Tested over two seasons: head-to-head, table position and trend added nothing. Recent shape did for favourites: "solid" ones (4+ clean sheets, goal difference not negative) won 3.7 points more than predicted, "shaky" ones 3.2 less. Shown as a flag; percentages are unchanged.</div></div><span class="badge b-mid">Flag</span></div>
-      <div class="row indent"><div class="ic" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M16.5 7.5c-1-1.2-2.6-1.8-4.5-1.8-2.5 0-4.2 1.2-4.2 3.1 0 4.3 9.2 1.9 9.2 6.3 0 1.9-1.9 3.2-4.8 3.2-2.1 0-3.9-.7-5-2"/></svg></div><div class="grow"><div class="t1">Bookmaker odds</div><div class="t2">Real prices for home, draw, away and the main goals line, taken from the bookmaker ESPN lists for each match (DraftKings) when the card was built, plus more markets from DataGaffer’s feed for matches in the next three days. Where a price beats our fair price it is flagged as value; “fair” there is half model, half market. Prices move, so check yours before betting.</div></div><span class="badge b-on">On</span></div>
+      <div class="row indent"><div class="ic" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M16.5 7.5c-1-1.2-2.6-1.8-4.5-1.8-2.5 0-4.2 1.2-4.2 3.1 0 4.3 9.2 1.9 9.2 6.3 0 1.9-1.9 3.2-4.8 3.2-2.1 0-3.9-.7-5-2"/></svg></div><div class="grow"><div class="t1">Bookmaker odds</div><div class="t2">Real prices for home, draw, away and the main goals line from the bookmaker ESPN lists for each match (DraftKings), read when the card was built. Where a match is priced, the win chances shown are 70% the bookmaker’s own (margin removed) and 30% the model: on 108 priced matches in December the bookmaker predicted results better than the model alone. Prices move, so check yours before betting.</div></div><span class="badge b-on">On</span></div>
       <div class="row indent"><div class="ic" style="background:#5e5ce6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h9M11 7l5 5-5 5M19 5v14"/></svg></div><div class="grow"><div class="t1">Pressing and pace</div><div class="t2">Each team's pressing intensity (opponent passes allowed per tackle, interception or foul) and pace (shots per match) over its last 10, ranked 0-100 within its league. Favourites that press hard won 6.7 points more than predicted over a year, so league matches are tilted slightly toward the harder-pressing side. Pace added nothing. "Under" goal legs ran 3 points too confident, so slips price them 3 points lower.</div></div><span class="badge b-on">On</span></div>
       <div class="row indent"><div class="ic" style="background:var(--tint)"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg></div><div class="grow"><div class="t1">Players</div><div class="t2">Every player is graded from the team's last 8 line-ups: star (a top-three contributor with 3+ goals and assists), regular (starts 60%+), rotation, fringe. Shown per match; "missed last game" is a prompt to check the line-up.</div></div><span class="badge b-mid">Shown</span></div>
       <div class="row indent"><div class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div class="grow"><div class="t1">Injuries &amp; bans</div><div class="t2">Key forward out −6% goals; midfielder −3%/+2% conceded; defender +4%; keeper +6%. Doubts count half, capped at 15%.</div></div><span class="badge b-mid">If sourced</span></div>
@@ -313,6 +333,7 @@ a.appicon{text-decoration:none}
   <a href="#form" data-v="form"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 2.2c.4 3.1 2.2 4.6 3.9 6.3 1.6 1.6 3 3.4 3 6.3A7.5 7.5 0 0 1 12 22.3a7.5 7.5 0 0 1-7.5-7.5c0-2.6 1.2-4.4 2.7-5.9.3 1.9 1.2 3 2.3 3.6-.5-4.3 1.4-7.9 3.1-10.3z"/></svg>Form</a>
   <a href="#slips" data-v="slips"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.2a2.8 2.8 0 0 0 0 5.6V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.2a2.8 2.8 0 0 0 0-5.6V7zm6 1v8h1.6V8H9zm4.4 0v8H15V8h-1.6z"/></svg>Slips</a>
   <a href="#fixtures" data-v="fixtures"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zM5 9v10h14V9H5zm2 2h3v3H7v-3z"/></svg>Fixtures</a>
+  <a href="#results" data-v="results"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm5.2 13.6l7.5-7.5-1.4-1.4-6.1 6.1-2.9-2.9-1.4 1.4 4.3 4.3z"/></svg>Results</a>
 </nav></div>
 
 <script>
@@ -324,7 +345,7 @@ const HIDDEN=(function(){
   DATA.matches=DATA.matches.filter(m=>!gone(m));
   for(const k of ['form_teams','league_best','mismatches']) DATA[k]=(DATA[k]||[]).filter(r=>!gone(r));
   if(DATA.top_picks) for(const k in DATA.top_picks) DATA.top_picks[k]=DATA.top_picks[k].filter(r=>!gone(r));
-  for(const k of ['form_tiers','tiers','wildcards','double_headers','world_tiers','value_tiers'])
+  for(const k of ['form_tiers','tiers','wildcards','double_headers','world_tiers','value_tiers','sevens'])
     DATA[k]=(DATA[k]||[]).map(t=>({...t,options:t.options.filter(o=>!o.legs.some(gone))})).filter(t=>t.options.length);
   return before-DATA.matches.length;
 })();
@@ -402,7 +423,7 @@ function statsBlock(m){
   return `<details class="news"><summary>Stats &amp; head-to-head</summary><div class="cmp">${rows.join('')}</div><div class="h2h">${hh}</div></details>`;
 }
 // slips data + copy
-const FT=(DATA.form_tiers||[]).filter(t=>t.options.length), MT=DATA.tiers.filter(t=>t.options.length), WT=(DATA.wildcards||[]).filter(t=>t.options.length), DH=(DATA.double_headers||[]).filter(t=>t.options.length), WD=(DATA.world_tiers||[]).filter(t=>t.options.length), VT=(DATA.value_tiers||[]).filter(t=>t.options.length), ALL=[...FT,...MT,...WT,...DH,...WD,...VT];
+const FT=(DATA.form_tiers||[]).filter(t=>t.options.length), MT=DATA.tiers.filter(t=>t.options.length), WT=(DATA.wildcards||[]).filter(t=>t.options.length), DH=(DATA.double_headers||[]).filter(t=>t.options.length), WD=(DATA.world_tiers||[]).filter(t=>t.options.length), VT=(DATA.value_tiers||[]).filter(t=>t.options.length), SV=(DATA.sevens||[]).filter(t=>t.options.length), ALL=[...FT,...MT,...WT,...DH,...WD,...VT,...SV];
 async function copySlip(i,btn){
   const t=ALL[i],o=t.options[0];
   const text=`${t.name} · fair ${o.fair.toFixed(2)}\n`+o.legs.map(l=>`• ${l.pick} (${vs(l)}, ${day(l.date)})`).join('\n');
@@ -461,6 +482,7 @@ function wildCard(t,i){
 }
 $('dhrail').innerHTML=DH.map((t,i)=>card(t,i+FT.length+MT.length+WT.length,'Double-header')).join('')||'<div class="section-f">No team is favourite in two games this week.</div>';
 $('wildrail').innerHTML=WT.map((t,i)=>wildCard(t,i+FT.length+MT.length)).join('')||'<div class="section-f">No wildcard is still open: each has a leg already played.</div>';
+if(SV.length){$('sevenwrap').hidden=false;$('sevenrail').innerHTML=SV.map(t=>card(t,ALL.indexOf(t),'Seven')).join('');}
 if(VT.length){$('valuewrap').hidden=false;$('valuerail').innerHTML=VT.map(t=>card(t,ALL.indexOf(t),'Value')).join('');}
 $('slipdots').innerHTML=MT.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
 $('sliprail').addEventListener('scroll',e=>{const r=e.target,c=r.querySelector('.card');if(!c)return;const i=Math.round(r.scrollLeft/(c.offsetWidth+12));[...$('slipdots').children].forEach((d,k)=>d.classList.toggle('on',k===i))},{passive:true});
@@ -482,7 +504,7 @@ function fixture(m){
   <div class="fx-team"><span class="lgline">${crest(m.home,28)}<span class="t1">${esc(SHORT(m.home))}</span></span>${dots(f(m.home_form))}</div>
   <div class="fx-team" style="margin-top:6px"><span class="lgline">${crest(m.away,28)}<span class="t1">${esc(SHORT(m.away))}</span></span>${dots(f(m.away_form))}</div>
   <div class="bar" role="img" aria-label="home ${pct(p.H)}, draw ${pct(p.D)}, away ${pct(p.A)}"><i class="b-h" style="width:${p.H*100}%"></i><i class="b-d" style="width:${p.D*100}%"></i><i class="b-a" style="width:${p.A*100}%"></i></div>
-  <div class="bar-l"><span>Home <b>${pct(p.H)}</b></span><span>Draw <b>${pct(p.D)}</b></span><span>Away <b>${pct(p.A)}</b></span></div>
+  <div class="bar-l"><span>Home <b>${pct(p.H)}</b></span><span>Draw <b>${pct(p.D)}</b></span><span>Away <b>${pct(p.A)}</b></span></div>${m.model_probs?`<div class="bar-l" style="margin-top:4px;font-weight:400"><span>model ${pct(m.model_probs.H)}</span><span>${pct(m.model_probs.D)}</span><span>${pct(m.model_probs.A)}</span></div><div class="bar-l" style="margin-top:2px;font-weight:400"><span>bookmaker ${pct(m.market_probs.H)}</span><span>${pct(m.market_probs.D)}</span><span>${pct(m.market_probs.A)}</span></div>`:''}
   <div class="stats"><div>xG<b class="num">${m.xg[0].toFixed(1)}–${m.xg[1].toFixed(1)}</b></div><div>Over 2.5<b class="num">${pct(p['O2.5'])}</b></div><div>Likely<b class="num">${m.scores[0][0]}-${m.scores[0][1]}</b></div></div>
   ${notes.length?`<details class="news"><summary>Team News (${notes.length})</summary><div class="notes">${notes.join('')}</div></details>`:''}
   ${m.odds&&m.odds.H?`<div class="bar-l" style="margin-top:8px"><span>${esc(m.odds_book||'Book')} <b>${m.odds.H.toFixed(2)}</b></span><span>Draw <b>${m.odds.D?m.odds.D.toFixed(2):'–'}</b></span><span>Away <b>${m.odds.A?m.odds.A.toFixed(2):'–'}</b></span></div>`:''}
@@ -569,12 +591,12 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
     $('picklist').innerHTML=rows.map(r=>{const on=sel.includes(r.id);
       const extra=[(r.stars||[]).length?`<span class="chip c-star">★</span><span>${pstat(r.stars[0])}</span>`:'',(r.missed_last||[]).length?`<span class="chip c-miss">Missed last</span><span>${r.missed_last.map(x=>esc(x.name)).join(', ')}</span>`:'',r.even?'<span class="lg">even league</span>':''].filter(Boolean).join('');
       const l10=r.last10?`<span class="t2">${shapeChip(r)}${pressChip(r)}<span>${r.pos?ord(r.pos)+' · ':''}last 10: ${r.last10.w}-${r.last10.d}-${r.last10.l}, ${r.last10.gf}–${r.last10.ga} goals, ${r.last10.cs} clean sheet${r.last10.cs===1?'':'s'}</span></span>`:'';
-      const bookLine=r.odds?`<span class="t2"><span class="chip ${r.edge>=0.03?'c-solid':r.edge<=-0.03?'c-shaky':'c-cold'}">Book ${r.odds.toFixed(2)}</span><span>fair ${r.fair.toFixed(2)} · ${r.edge>=0?'+':''}${(r.edge*100).toFixed(0)}% ${r.edge>=0.03?'value':r.edge<=-0.03?'poor price':'about fair'}</span></span>`:'';
+      const bookLine=r.odds?`<span class="t2"><span class="chip ${r.edge>=0.03?'c-solid':r.edge<=-0.03?'c-shaky':'c-cold'}">${r.edge>=0.03?'Value':r.edge<=-0.03?'Short price':'Fair price'}</span>${r.model!=null?`<span>model ${pct(r.model)} · bookmaker ${pct(r.market)}</span>`:`<span>fair ${r.fair.toFixed(2)}</span>`}</span>`:'';
       if(mode==='value') return `<button type="button" class="pick" id="pk-${esc(r.id).replace(/[^A-Za-z0-9]/g,'-')}" data-pick="${esc(r.id)}" aria-pressed="${on}"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${legCrest(r)}<span class="grow"><span class="t1" style="display:block">${esc(pick(r))}</span>
         <span class="t2">${lmark(r.league)}<span>${esc(vs(r))}</span><span>·</span><span>${day(r.date)}</span></span>${bookLine}<span class="t2"><span>model ${pct(r.model_prob)} · blended ${pct(r.prob)}</span></span></span>
         <span class="pill">+${(r.edge*100).toFixed(0)}%<small>@${r.odds.toFixed(2)}</small></span></button>`;
       return `<button type="button" class="pick" id="pk-${esc(r.id).replace(/[^A-Za-z0-9]/g,'-')}" data-pick="${esc(r.id)}" aria-pressed="${on}"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${crest(r.team,36)}<span class="grow"><span class="t1" style="display:block">${esc(SHORT(r.team))}${mode==='safe'?' <span style="color:var(--label2)">or draw</span>':''}</span>
-        <span class="t2">${lmark(r.league)}<span>${r.is_home?'vs':'at'} ${esc(SHORT(r.opponent))}</span><span>·</span><span>${day(r.date)}</span></span>${bookLine}${l10}${extra?`<span class="t2">${extra}</span>`:''}</span>
+        <span class="t2">${lmark(r.league)}<span>${r.is_home?'vs':'at'} ${esc(SHORT(r.opponent))}</span><span>·</span><span>${day(r.date)}</span></span>${bookLine}${l10}${r.even?'<span class="t2"><span class="lg">even league</span></span>':''}</span>
         <span class="pill"${!r.odds||r.prob<.7&&r.prob>=.5?' style="color:var(--label);background:var(--fill)"':r.prob<.5?' style="color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)"':''}>${r.odds?r.odds.toFixed(2):pct(r.prob)}<small>${r.odds?pct(r.prob)+' to win':'no price'}</small></span></button>`}).join('')||`<div class="row"><div class="t2">${mode==='all'?'No matches':'No picks at 70% or better'}${country?' in '+esc(country):''} among the matches still to come.${mode!=='all'?' Try All games.':''}</div></div>`;
     if(mode==='value'){$('pickfoot').textContent='Selections where the bookmaker price beats our fair price by 3 to 15 points of return, one per match. Bigger gaps are left out because they usually mean the model is missing something. The probability is half model, half market.';return}
     if(shown<total){$('picklist').insertAdjacentHTML('beforeend',`<div class="row"><button class="morebtn" type="button" id="showmore">Show ${Math.min(40,total-shown)} more of ${total}</button></div>`);$('showmore').onclick=()=>{shown+=40;drawList()}}
@@ -619,7 +641,28 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
 })();
 
 // navigation: one screen per tab, routed on the hash
-const TITLES={build:'Build',winners:'Winners',form:'Form',slips:'Slips',fixtures:'Fixtures',about:'About'};
+(function(){
+  const R=DATA.record, L=(DATA.history||{}).last;
+  if(!R||!R.cards.length){$('rhero').innerHTML='<div class="k">Track record</div><div class="d">No earlier card has finished yet. Results appear here once its matches have been played.</div>';return}
+  const T=R.total, rate=t=>t.n?Math.round(100*t.w/t.n)+'%':'–', pl=v=>(v>=0?'+':'')+v.toFixed(2), rng=c=>{const a=new Date(c.start+'T12:00:00'),b=new Date(a.getTime()+((c.days||7)-1)*864e5),f=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return f(a)+' – '+f(b)};
+  $('rhero').innerHTML=`<div class="k">Win picks so far · ${R.n_cards} cards</div><div class="v">${T.win.w} of ${T.win.n}</div><div class="d">${rate(T.win)} came in · the win chances predicted ${Math.round(T.win.pred)}</div>
+    <div class="legs"><div><span>Ready-made slips won</span><span class="num">${T.slips.w} of ${T.slips.n}</span></div><div><span>Slips predicted to win</span><span class="num">${Math.round(T.slips.pred)}</span></div>${T.value.n?`<div><span>Value picks won</span><span class="num">${T.value.w} of ${T.value.n}</span></div>`:''}</div>`;
+  const money=[['Win picks',T.win],['Value picks',T.value],['Ready-made slips',T.slips]].filter(x=>x[1].priced);
+  $('rmoney').innerHTML=money.map(([n,t])=>`<div class="row"><div class="grow"><div class="t1">${n}</div><div class="t2">${t.priced} bets with a real price</div></div><span class="pill" style="color:${t.pl>=0?'var(--green)':'var(--red)'};background:color-mix(in srgb,${t.pl>=0?'var(--green)':'var(--red)'} 13%,transparent)">${pl(t.pl)}<small>units</small></span></div>`).join('')||'<div class="row"><div class="t2">No settled pick had a recorded bookmaker price yet.</div></div>';
+  $('rcount').textContent=`${R.cards.length} shown`;
+  $('rcards').innerHTML=R.cards.slice().reverse().map(c=>`<div class="row"><div class="grow"><div class="t1">${rng(c)}${c.partial?' <span class="lg">still playing</span>':''}</div><div class="t2"><span>win picks ${c.win.w}/${c.win.n} (predicted ${Math.round(c.win.pred)})</span><span>·</span><span>slips ${c.slips.w}/${c.slips.n}</span>${c.value.n?`<span>·</span><span>value ${c.value.w}/${c.value.n}, ${pl(c.value.pl)}u</span>`:''}</div></div><span class="pill"${c.win.n&&c.win.w>=c.win.pred?'':' style="color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)"'}>${rate(c.win)}<small>wins</small></span></div>`).join('');
+  if(!L){$('rpicks').innerHTML='<div class="row"><div class="t2">No detail kept for the last card.</div></div>';return}
+  const mark=w=>`<span class="tick" style="background:${w?'var(--green)':'var(--red)'};border-color:transparent;color:#fff;font:700 13px/1 var(--font)">${w?'✓':'✕'}</span>`;
+  const won=L.picks.filter(x=>x.w).length;
+  $('rlasthead').textContent=`Card of ${day(L.start)}, pick by pick`; $('rlastcount').textContent=`${won} of ${L.picks.length} won`;
+  let all=false;
+  function drawP(){const rows=all?L.picks:L.picks.slice(0,15);
+    $('rpicks').innerHTML=rows.map(x=>`<div class="row">${mark(x.w)}<div class="grow"><div class="t1">${esc(x.t)}${x.k==='value'?' <span class="lg">value</span>':''}</div><div class="t2">${lmark(x.l)}<span>${esc(x.m)} <b style="color:var(--label)">${x.s}</b></span><span>·</span><span>${day(x.d)}</span></div></div><span class="num" style="font:600 15px/1 var(--font);text-align:right">${x.o?x.o.toFixed(2):pct(x.p)}<span style="display:block;font:400 12px/1.4 var(--font);color:var(--label2)">${x.o?pct(x.p):'no price'}</span></span></div>`).join('')+(L.picks.length>15?`<div class="row"><button class="morebtn" id="rmore" type="button">${all?'Show Fewer':`Show All ${L.picks.length}`}</button></div>`:'');
+    const b=$('rmore'); if(b) b.onclick=()=>{all=!all;drawP()}}
+  drawP();
+  $('rslips').innerHTML=L.slips.map(x=>`<div class="row">${mark(x.w)}<div class="grow"><div class="t1">${esc(x.n)}</div><div class="t2"><span>${x.hit} of ${x.legs} legs came in</span></div></div><span class="num" style="font:600 15px/1 var(--font);text-align:right">${(x.o||x.f).toFixed(2)}<span style="display:block;font:400 12px/1.4 var(--font);color:var(--label2)">${x.o?'bookmaker':'fair odds'}</span></span></div>`).join('')||'<div class="row"><div class="t2">No slip from that card has been decided yet.</div></div>';
+})();
+const TITLES={build:'Build',winners:'Winners',form:'Form',slips:'Slips',fixtures:'Fixtures',results:'Results',about:'About'};
 function route(){
   const v=(location.hash||'#build').slice(1); const view=TITLES[v]?v:'build';
   for(const k in TITLES) $('v-'+k).hidden=k!==view;

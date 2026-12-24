@@ -116,14 +116,44 @@ def slim(card: dict) -> dict:
                       for m in card["matches"]]
     for m in out["matches"]:
         m.pop("base_xg", None)
+    if out.get("record"):                       # the pick-by-pick detail is already in history.last
+        out["record"] = {k: v for k, v in out["record"].items() if k != "last"}
     return clean(out)
 
 
 LOOKAHEAD_DAYS = 21     # how far ahead to look for a league's next round (covers winter breaks)
 
 
+def add_record(card: dict, start: date, prev: Path | None, source: str) -> None:
+    """Score earlier cards' picks and attach the track record (and the history that carries it
+    forward) to this card."""
+    from . import record
+    state = record.load(prev)
+    idx = {}
+    if source == "espn":
+        from . import espn
+        keys = {x["l"] for s in state["open"] for x in s["picks"]} | \
+               {l["l"] for s in state["open"] for sl in s["slips"] for l in sl["legs"]}
+        keys &= set(espn.LEAGUES) | set(espn.CUPS)
+        if keys:
+            idx = record.results_index(espn.load_many(sorted(keys), start + timedelta(days=1), 12))
+    # a newer build replaces an earlier card of the same week none of whose picks has been decided
+    keep = []
+    for s in state["open"]:
+        row, _ = record._score(s, idx)
+        decided = sum(row[k]["n"] for k in ("win", "value", "slips"))
+        if s["start"] == start.isoformat() or (decided == 0 and (start - date.fromisoformat(s["start"])).days < 7):
+            continue
+        keep.append(s)
+    state["open"] = keep
+    state, rec = record.settle(state, idx, start)
+    state["open"].append(record.snapshot(card))
+    card["record"], card["history"] = rec, state
+    record.save(state)
+
+
 def card(start: date, days: int | None, outdir: Path, news: Path | None, source: str = "espn",
-         leagues: list[str] | None = None) -> Path:
+         leagues: list[str] | None = None, prev: Path | None = None) -> Path:
     """`days=None` (the default) puts each league's next round on the card, wherever it falls in
     the next three weeks; a number gives every match in that many days instead."""
     tmp = Path(tempfile.mkdtemp())
@@ -142,7 +172,10 @@ def card(start: date, days: int | None, outdir: Path, news: Path | None, source:
                   "--out", str(js), "--source", source, "--leagues", ",".join(leagues)]
                  + ([] if days else ["--next-round"]))
     html = outdir / "parlay-card.html"
-    render(json.loads(js.read_text()), html)
+    data = json.loads(js.read_text())
+    add_record(data, start, prev, source)
+    js.write_text(json.dumps(data, ensure_ascii=False))
+    render(data, html)
     return html
 
 
@@ -162,6 +195,7 @@ def main(argv=None):
     c.add_argument("--news", type=Path)
     c.add_argument("--source", choices=["espn", "openfootball"], default="espn")
     c.add_argument("--leagues", help="comma list of league keys (default: all for the source)")
+    c.add_argument("--prev", type=Path, help="the previous card's HTML page, to carry its track record forward")
     a = ap.parse_args(argv)
     if a.cmd == "gaps":
         print(json.dumps(gaps(a.outdir, a.until)))
@@ -170,7 +204,7 @@ def main(argv=None):
     else:
         start = a.start or date.today()   # each league's next round unless --days is given
         out = card(start, a.days, a.outdir / start.isoformat(), a.news, a.source,
-                   a.leagues.split(",") if a.leagues else None)
+                   a.leagues.split(",") if a.leagues else None, a.prev)
         print(f"card -> {out}")
 
 

@@ -401,3 +401,46 @@ def test_espn_odds_are_converted_to_decimal_and_null_entries_skipped():
     assert book == "DraftKings"
     assert odds == {"H": 2.2, "D": 3.5, "A": 1.667, "O2.5": 2.0, "U2.5": 1.909}
     assert espn._odds({}) == ({}, None)
+
+
+def test_market_blend_moves_result_chances_toward_the_bookmaker():
+    import numpy as np
+    from football import markets, weekend
+    from football.data import Match
+    from football.parlay import MatchPrediction
+    from datetime import date
+    lam, mu = 1.2, 1.4
+    from math import exp, factorial
+    n = markets.SELECTIONS[0].mask.shape[0]
+    mx = np.array([[exp(-lam) * lam**i / factorial(i) * exp(-mu) * mu**j / factorial(j) for j in range(n)] for i in range(n)])
+    mx /= mx.sum()
+    p = MatchPrediction(Match("EPL", date(2026, 12, 26), "Hull City", "Liverpool"), mx, (lam, mu))
+    before = dict(p.probs)
+    p.odds = {"H": 5.75, "D": 4.6, "A": 1.526}
+    assert weekend.blend_with_market([p]) == 1
+    imp = markets.implied_probs(p.odds)
+    for k in "HDA":
+        want = (1 - weekend.MARKET_WEIGHT) * before[k] + weekend.MARKET_WEIGHT * imp[k]
+        assert abs(p.probs[k] - want) < 1e-9
+    assert abs(p.matrix.sum() - 1) < 1e-9 and p.notes["model_probs"]["A"] == round(before["A"], 4)
+    unpriced = MatchPrediction(Match("EPL", date(2026, 12, 26), "A", "B"), mx.copy(), (lam, mu))
+    assert weekend.blend_with_market([unpriced]) == 0
+
+
+def test_record_scores_picks_and_slips_and_files_finished_cards():
+    from datetime import date
+    from football import record
+    leg = lambda h, a, c, **k: {"l": "EPL", "d": "2026-12-01", "h": h, "a": a, "c": c, "t": f"{h} {c}", "p": 0.7, **k}
+    snap = {"start": "2026-12-01", "days": 7,
+            "picks": [{**leg("A", "B", "H", o=1.5), "k": "win"}, {**leg("C", "D", "A"), "k": "win"},
+                      {**leg("E", "F", "O2.5", o=2.0), "k": "value"}],
+            "slips": [{"n": "Double", "g": "tiers", "p": 0.5, "f": 2.0, "o": 3.0, "legs": [leg("A", "B", "H"), leg("E", "F", "O2.5")]},
+                      {"n": "Lost", "g": "tiers", "p": 0.5, "f": 2.0, "legs": [leg("C", "D", "A"), leg("G", "H", "H")]}]}
+    idx = {("EPL", "A", "B", "2026-12-01"): (2, 0), ("EPL", "C", "D", "2026-12-02"): (1, 0), ("EPL", "E", "F", "2026-12-01"): (2, 1)}
+    state, rec = record.settle({"settled": [], "open": [snap], "last": None}, idx, date(2026, 12, 10))
+    t = rec["total"]
+    assert (t["win"]["n"], t["win"]["w"], t["win"]["priced"], t["win"]["pl"]) == (2, 1, 1, 0.5)
+    assert (t["value"]["w"], t["value"]["pl"]) == (1, 1.0)
+    assert (t["slips"]["n"], t["slips"]["w"], t["slips"]["pl"]) == (2, 1, 2.0)      # second slip lost on C v D
+    assert state["open"] == [] and len(state["settled"]) == 1 and len(rec["last"]["picks"]) == 3
+    assert record.settle({"settled": [], "open": [snap], "last": None}, {}, date(2026, 12, 1))[1]["cards"] == []

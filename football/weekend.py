@@ -170,6 +170,8 @@ def top_picks(preds, team_players, min_prob=PICK_MIN_PROB, limit=PICK_LIMIT):
             team, opp = (m.home, m.away) if code in ("H", "1X") else (m.away, m.home)
             tp = team_players.get(team) or {}
             leg = leg_json(Leg(p, (code,), prob, prob, p.odds.get(code)))
+            if p.notes.get("model_probs") and code in p.notes["model_probs"]:
+                leg["model"], leg["market"] = p.notes["model_probs"][code], p.notes["market_probs"][code]
             out.append({**leg, "id": f"{m.league}|{m.date}|{m.home}|{m.away}|{code}",
                         "match_id": f"{m.league}|{m.date}|{m.home}|{m.away}", "team": team, "opponent": opp,
                         "is_home": code in ("H", "1X"), "time": m.time,
@@ -206,7 +208,35 @@ def countries_json(league_keys):
 
 
 VALUE_CODES = ["H", "A", "D", "1X", "X2", "O1.5", "O2.5", "U2.5", "O3.5", "U3.5", "BTTS_Y", "BTTS_N", "HO1.5", "AO1.5"]
-VALUE_MODEL_WEIGHT = 0.5    # half model, half the bookmaker's own (de-margined) probability
+VALUE_MODEL_WEIGHT = 0.3    # same blend as the card's win chances (see MARKET_WEIGHT)
+MARKET_WEIGHT = 0.7         # share of the bookmaker's de-margined 1X2 probability in the card's
+                            # result chances. On the 108 priced matches of the Dec 2026 cards the
+                            # 1X2 log loss was 1.062 model, 1.034 half-and-half, 1.015 bookmaker.
+
+
+def blend_with_market(preds, weight=MARKET_WEIGHT) -> int:
+    """Pull each priced match's home/draw/away chances toward the bookmaker's.
+
+    The score matrix is rescaled region by region (home wins, draws, away wins), so every market
+    priced off it stays consistent. The untouched model numbers are kept in notes["model_probs"].
+    """
+    masks = {s.code: s.mask for s in markets.SELECTIONS if s.code in ("H", "D", "A")}
+    n = 0
+    for p in preds:
+        if not all(k in p.odds for k in "HDA"):
+            continue
+        imp = markets.implied_probs({k: p.odds[k] for k in "HDA"})
+        model = {k: p.probs[k] for k in "HDA"}
+        mx = p.matrix.copy()
+        for k in "HDA":
+            if model[k] > 0:
+                mx[masks[k]] *= ((1 - weight) * model[k] + weight * imp[k]) / model[k]
+        p.notes["model_probs"] = {k: round(v, 4) for k, v in model.items()}
+        p.notes["market_probs"] = {k: round(imp[k], 4) for k in "HDA"}
+        p.matrix = mx / mx.sum()
+        p.probs = markets.all_probs(p.matrix)
+        n += 1
+    return n
 VALUE_MIN_EDGE, VALUE_MAX_EDGE = 0.03, 0.15   # bigger "edges" are almost always model error
 
 
@@ -305,6 +335,57 @@ def winners_by_league(preds, states, min_prob=0.50):
             "world_tiers": tiers}
 
 
+SEVEN_BANKER_ODDS = 1.35    # a win priced at or below this counts as a heavy favourite
+SEVEN_MAX_BANKERS = 2
+
+
+def seven_folds(preds, n=7):
+    """Three ready-made seven-leg win slips at bookmaker prices, each with at most two heavy
+    favourites and no match shared between slips: the strongest legs, the soonest games, and
+    the legs with the best expected return."""
+    legs = []
+    for p in preds:
+        code = "H" if p.probs["H"] >= p.probs["A"] else "A"
+        if p.odds.get(code) and all(k in p.odds for k in "HDA"):
+            legs.append(Leg(p, (code,), p.probs[code], p.probs[code], p.odds[code]))
+    legs = capped(legs)
+    bankers = sorted((l for l in legs if l.odds <= SEVEN_BANKER_ODDS), key=lambda l: -l.prob)
+    rest = [l for l in legs if l.odds > SEVEN_BANKER_ODDS and l.prob >= 0.40]
+    if not rest:
+        return []
+    first = min(l.pred.match.date for l in legs)
+    soon = lambda l: (l.pred.match.date - first).days <= 3
+    used, out = set(), []
+
+    def take(cands, k):
+        got = []
+        for l in cands:
+            if id(l.pred) not in used and len(got) < k:
+                got.append(l)
+                used.add(id(l.pred))
+        return got
+
+    plans = [("Strongest seven", "two heavy favourites plus the five most likely of the rest", bankers,
+              sorted(rest, key=lambda l: -l.prob)),
+             ("Soonest seven", "all played in the first few days of the round", [l for l in bankers if soon(l)],
+              sorted((l for l in rest if soon(l)), key=lambda l: -l.prob)),
+             ("Bigger-price seven", "two heavy favourites plus the five best-paying legs for their chance",
+              bankers, sorted((l for l in rest if l.odds >= 1.8), key=lambda l: -(l.prob * l.odds)))]
+    for name, note, b, r in plans:
+        picked = take(b, SEVEN_MAX_BANKERS)
+        picked += take(r, n - len(picked))
+        if len(picked) < n:
+            for l in picked:
+                used.discard(id(l.pred))
+            continue
+        picked.sort(key=lambda l: kickoff(l.pred.match))
+        prob, odds = math.prod(l.prob for l in picked), math.prod(l.odds for l in picked)
+        out.append({"name": name, "note": note, "legs_n": n, "target": 1.0, "seven": True,
+                    "options": [{"prob": round(prob, 4), "fair": round(1 / prob, 2), "odds": round(odds, 2),
+                                 "ev": round(prob * odds - 1, 4), "legs": [leg_json(l) for l in picked]}]})
+    return out
+
+
 def double_headers(preds, top=4, min_leg=0.50):
     """Same team to win both of its games in the window (e.g. Champions League, then the league).
 
@@ -353,7 +434,7 @@ def wildcard_accas(preds, sizes=WILDCARD_SIZES, alternatives=2):
     for the next-best matches.
     """
     legs = capped(candidate_legs(preds, codes=CARD_CODES, min_leg_prob=0.60, max_leg_prob=WILDCARD_MAX_LEG,
-                                 offsets=TOTALS_OFFSETS))
+                                 model_weight=1.0, offsets=TOTALS_OFFSETS))
     best = {}
     for l in legs:
         k = id(l.pred)
@@ -509,6 +590,10 @@ def main(argv=None):
             p.xg = (lam, mu)
             p.probs = markets.all_probs(p.matrix)
 
+    import copy
+    raw_preds = [copy.copy(p) for p in preds]      # model-only numbers, for the value comparison
+    n_blended = blend_with_market(preds)
+
     matches = []
     for p in preds:
         m = p.match
@@ -532,6 +617,7 @@ def main(argv=None):
             "home_style": _style_brief(team_style.get(m.home)), "away_style": _style_brief(team_style.get(m.away)),
             "odds": {k: p.odds[k] for k in ("H", "D", "A", "O2.5", "U2.5", "BTTS_Y") if k in p.odds} or None,
             "odds_book": p.notes.get("odds_book") if p.odds else None,
+            "model_probs": p.notes.get("model_probs"), "market_probs": p.notes.get("market_probs"),
             "home_dg": dg_idx.get(m.home), "away_dg": dg_idx.get(m.away),
         })
 
@@ -539,7 +625,7 @@ def main(argv=None):
     tiers = []
     for name, n, odds, sgp, note in TIERS:
         legs = capped(candidate_legs(preds, codes=CARD_CODES, min_leg_prob=0.55, max_leg_prob=0.90, sgp=sgp,
-                                     offsets=TOTALS_OFFSETS))
+                                     model_weight=1.0, offsets=TOTALS_OFFSETS))
         ps = build_parlays(legs, n, mode="safe", top=3, min_fair_odds=odds,
                            max_per_league=league_spread(legs, n))
         tiers.append({"name": name, "note": note, "legs_n": n, "target": odds,
@@ -564,13 +650,14 @@ def main(argv=None):
             r["press"] = (team_style.get(r["team"]) or {}).get("press_pct")
             l10 = ts.get("last10") or {}
             r["last10"] = {k: l10.get(k) for k in ("w", "d", "l", "gf", "ga", "cs")} if l10 else None
-    value_picks, value_tiers = value_bets(preds)
+    value_picks, value_tiers = value_bets(raw_preds)
     picks["value"] = value_picks
     wildcards = wildcard_accas(preds)
     doubles = double_headers(preds)
+    sevens = seven_folds(preds)
 
     singles = sorted(capped(candidate_legs(preds, codes=CARD_CODES, min_leg_prob=0.60, max_leg_prob=0.92,
-                                            offsets=TOTALS_OFFSETS)),
+                                            model_weight=1.0, offsets=TOTALS_OFFSETS)),
                      key=lambda l: -l.prob)
     span = max([(p.match.date - a.start).days + 1 for p in preds] or [a.days]) if a.next_round else a.days
     card = {"generated": date.today().isoformat(), "window": [a.start.isoformat(), span],
@@ -582,7 +669,8 @@ def main(argv=None):
                                       for lg, st in states.items()},
             "matches": matches, "tiers": tiers, "form_teams": form_teams, "form_tiers": form_tiers,
             "wildcards": wildcards, "double_headers": doubles, **winners, "top_picks": picks,
-            "value_tiers": value_tiers, "odds_matches": n_odds,
+            "value_tiers": value_tiers, "odds_matches": n_odds, "sevens": sevens, "blended_matches": n_blended,
+            "market_weight": MARKET_WEIGHT,
             "leg_thresholds": [0, 0] + [round(research_rules.leg_threshold(n), 4) for n in range(2, 31)],
             "badges": badges.for_teams({(t, m["league"]) for m in matches for t in (m["home"], m["away"])}),
             "league_marks": badges.league_marks({m["league"] for m in matches}),
