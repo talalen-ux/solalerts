@@ -35,6 +35,20 @@ def won(code: str, h: int, a: int) -> bool:
     return bool(ok)
 
 
+def describe(code: str, home: str, away: str) -> str:
+    """A leg in words, from its market code."""
+    def one(c):
+        fixed = {"H": f"{home} win", "A": f"{away} win", "D": "Draw", "1X": f"{home} or draw", "X2": f"{away} or draw",
+                 "12": "No draw", "BTTS_Y": "Both teams to score", "BTTS_N": "Both teams not to score",
+                 "H_WTN": f"{home} win to nil", "A_WTN": f"{away} win to nil"}
+        if c in fixed:
+            return fixed[c]
+        if c[0] in "OU" and c[1].isdigit():
+            return f"{'Over' if c[0] == 'O' else 'Under'} {c[1:]} goals"
+        return f"{home if c[0] == 'H' else away} {'over' if c[1] == 'O' else 'under'} {c[2:]} goals"
+    return " + ".join(one(c) for c in code.split("+"))
+
+
 def _leg(r: dict) -> dict:
     if "code" not in r:                      # winners rows name team/opponent instead of home/away
         home, away = (r["team"], r["opponent"]) if r["home"] else (r["opponent"], r["team"])
@@ -76,7 +90,7 @@ def snapshot(card: dict) -> dict:
 
 
 def _empty():
-    return {"settled": [], "open": [], "last": None}
+    return {"settled": [], "open": [], "last": None, "slips": [], "values": []}
 
 
 def load(prev_html: Path | None = None) -> dict:
@@ -102,7 +116,10 @@ def merge(a: dict, b: dict) -> dict:
     settled = {r["start"]: r for r in (a.get("settled") or []) + (b.get("settled") or [])}
     opened = {s["start"]: s for s in (a.get("open") or []) + (b.get("open") or []) if s["start"] not in settled}
     lasts = [x for x in (a.get("last"), b.get("last")) if x]
-    return {"settled": [settled[k] for k in sorted(settled)][-KEEP:], "open": [opened[k] for k in sorted(opened)],
+    sl = {(w["start"], w["n"]): w for w in (a.get("slips") or []) + (b.get("slips") or [])}
+    va = {(v["start"], v["m"], v["t"]): v for v in (a.get("values") or []) + (b.get("values") or [])}
+    return {"slips": _newest(sl.values()), "values": _newest(va.values()),
+            "settled": [settled[k] for k in sorted(settled)][-KEEP:], "open": [opened[k] for k in sorted(opened)],
             "last": max(lasts, key=lambda x: x["start"]) if lasts else None}
 
 
@@ -162,11 +179,21 @@ def _score(snap: dict, idx: dict):
         _add(row["slips"], not lost, sl["p"], sl.get("o"))
         slist.append({"n": sl["n"], "g": sl["g"], "legs": len(sl["legs"]), "f": sl["f"], "o": sl.get("o"), "w": not lost,
                       "hit": sum(1 for l, r in zip(sl["legs"], rs) if r is not None and won(l["c"], *r))})
+        # every decided slip is kept leg by leg: what was picked, the score, and whether it came in
+        slist[-1]["all_legs"] = [{"t": describe(l["c"], l["h"], l["a"]), "m": f"{l['h']} v {l['a']}",
+                                  **({"s": f"{r[0]}-{r[1]}", "w": won(l["c"], *r)} if r is not None else {})}
+                                 for l, r in zip(sl["legs"], rs)]
     for t in (row["win"], row["value"], row["slips"]):
         t["pred"], t["pl"] = round(t["pred"], 2), round(t["pl"], 2)
     detail = {"start": snap["start"], "picks": sorted(plist, key=lambda x: (x["d"], x["l"])), "slips": slist}
     return row, detail
 
+
+MAX_KEPT = 160      # decided slips, and value picks, kept in full (newest first)
+
+
+def _newest(rows):
+    return sorted(rows, key=lambda w: w["start"], reverse=True)[:MAX_KEPT]
 
 STALE_DAYS = 35     # an open card older than this is closed with whatever has settled
 
@@ -178,12 +205,21 @@ def settle(state: dict, idx: dict, today: date) -> tuple[dict, dict]:
     stay open and show as partial rows. A slip with a losing leg is lost even if other legs are
     still to play. Stakes are one unit; profit counts only picks with a recorded bookmaker price."""
     settled, still_open, rows, last = list(state.get("settled") or []), [], [], state.get("last")
+    slips = {(w["start"], w["n"]): w for w in state.get("slips") or []}
+    values = {(v["start"], v["m"], v["t"]): v for v in state.get("values") or []}
     for snap in state.get("open") or []:
         start = date.fromisoformat(snap["start"])
         if start >= today:
             still_open.append(snap)
             continue
         row, detail = _score(snap, idx)
+        for sl in detail["slips"]:
+            slips[(snap["start"], sl["n"])] = {"start": snap["start"], "n": sl["n"], "g": sl["g"], "f": sl["f"],
+                                               "o": sl.get("o"), "w": sl["w"], "p": next((x["p"] for x in snap["slips"] if x["n"] == sl["n"]), None),
+                                               "legs": sl.pop("all_legs")}
+        for pk in detail["picks"]:
+            if pk["k"] == "value":
+                values[(snap["start"], pk["m"], pk["t"])] = {**pk, "start": snap["start"]}
         pending = sum(row[k]["open"] for k in ("win", "value", "slips"))
         if detail["picks"] and (not last or detail["start"] >= last["start"]):
             last = detail
@@ -199,5 +235,6 @@ def settle(state: dict, idx: dict, today: date) -> tuple[dict, dict]:
         for k in total:
             for f in ("n", "w", "pred", "priced", "pl", "open"):
                 total[k][f] = round(total[k][f] + r[k][f], 2)
-    new_state = {"settled": settled, "open": still_open, "last": last}
+    new_state = {"settled": settled, "open": still_open, "last": last,
+                 "slips": _newest(slips.values()), "values": _newest(values.values())}
     return new_state, {"cards": cards[-8:], "total": total, "last": last, "n_cards": len(cards)}

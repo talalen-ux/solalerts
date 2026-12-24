@@ -282,6 +282,14 @@ a.appicon{text-decoration:none}
     <div class="section-h"><span>Money at real bookmaker prices</span></div>
     <div class="group" id="rmoney"></div>
     <div class="section-f">One unit staked on each pick or slip. Only picks that had a real bookmaker price when the card was built are counted here, so early cards add little.</div>
+    <div id="rslipsec"><div class="section-h"><span>Ready-made slips</span><span id="rwoncount"></span></div>
+    <div class="seg" id="rslipseg" role="group" aria-label="Slips" style="margin:0 0 10px"></div>
+    <div class="group" id="rwon"></div>
+    <div class="section-f">Every ready-made slip from earlier cards, newest first. Tap one to see each leg, the score and whether it came in. "Chance" is what the card predicted for the whole slip.</div></div>
+    <div id="rvalsec"><div class="section-h"><span>Value picks</span><span id="rvalcount"></span></div>
+    <div class="seg" id="rvalseg" role="group" aria-label="Value picks" style="margin:0 0 10px"></div>
+    <div class="group" id="rval"></div>
+    <div class="section-f">Picks where the bookmaker's price beat the card's fair price. Profit is at the price recorded when the card was built.</div></div>
     <div class="section-h"><span>Card by card</span><span id="rcount"></span></div>
     <div class="group" id="rcards"></div>
     <div class="section-h"><span id="rlasthead">Last card, pick by pick</span><span id="rlastcount"></span></div>
@@ -646,11 +654,39 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
   if(!R||!R.cards.length){$('rhero').innerHTML='<div class="k">Track record</div><div class="d">No earlier card has finished yet. Results appear here once its matches have been played.</div>';return}
   const T=R.total, rate=t=>t.n?Math.round(100*t.w/t.n)+'%':'–', pl=v=>(v>=0?'+':'')+v.toFixed(2), rng=c=>{const a=new Date(c.start+'T12:00:00'),b=new Date(a.getTime()+((c.days||7)-1)*864e5),f=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return f(a)+' – '+f(b)};
   $('rhero').innerHTML=`<div class="k">Win picks so far · ${R.n_cards} cards</div><div class="v">${T.win.w} of ${T.win.n}</div><div class="d">${rate(T.win)} came in · the win chances predicted ${Math.round(T.win.pred)}</div>
-    <div class="legs"><div><span>Ready-made slips won</span><span class="num">${T.slips.w} of ${T.slips.n}</span></div><div><span>Slips predicted to win</span><span class="num">${Math.round(T.slips.pred)}</span></div>${T.value.n?`<div><span>Value picks won</span><span class="num">${T.value.w} of ${T.value.n}</span></div>`:''}</div>`;
+    <div class="legs"><div role="button" tabindex="0" data-go="slips:won" style="cursor:pointer"><span>Ready-made slips won ›</span><span class="num">${T.slips.w} of ${T.slips.n}</span></div><div role="button" tabindex="0" data-go="slips:all" style="cursor:pointer"><span>Slips predicted to win ›</span><span class="num">${Math.round(T.slips.pred)}</span></div>${T.value.n?`<div role="button" tabindex="0" data-go="value:won" style="cursor:pointer"><span>Value picks won ›</span><span class="num">${T.value.w} of ${T.value.n}</span></div>`:''}</div>`;
   const money=[['Win picks',T.win],['Value picks',T.value],['Ready-made slips',T.slips]].filter(x=>x[1].priced);
   $('rmoney').innerHTML=money.map(([n,t])=>`<div class="row"><div class="grow"><div class="t1">${n}</div><div class="t2">${t.priced} bets with a real price</div></div><span class="pill" style="color:${t.pl>=0?'var(--green)':'var(--red)'};background:color-mix(in srgb,${t.pl>=0?'var(--green)':'var(--red)'} 13%,transparent)">${pl(t.pl)}<small>units</small></span></div>`).join('')||'<div class="row"><div class="t2">No settled pick had a recorded bookmaker price yet.</div></div>';
   $('rcount').textContent=`${R.cards.length} shown`;
   $('rcards').innerHTML=R.cards.slice().reverse().map(c=>`<div class="row"><div class="grow"><div class="t1">${rng(c)}${c.partial?' <span class="lg">still playing</span>':''}</div><div class="t2"><span>win picks ${c.win.w}/${c.win.n} (predicted ${Math.round(c.win.pred)})</span><span>·</span><span>slips ${c.slips.w}/${c.slips.n}</span>${c.value.n?`<span>·</span><span>value ${c.value.w}/${c.value.n}, ${pl(c.value.pl)}u</span>`:''}</div></div><span class="pill"${c.win.n&&c.win.w>=c.win.pred?'':' style="color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)"'}>${rate(c.win)}<small>wins</small></span></div>`).join('');
+  const H=DATA.history||{}, SL=H.slips||[], VA=H.values||[];
+  const tick=w=>`<span class="tick" style="background:${w?'var(--green)':'var(--red)'};border-color:transparent;color:#fff;font:700 13px/1 var(--font)">${w?'✓':'✕'}</span>`;
+  const segs=(id,cur,opts)=>{$(id).innerHTML=opts.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===cur}">${t}</button>`).join('')};
+  let sf='won', sn=10, vf='won', vn=12;
+  function drawW(){
+    const nW=SL.filter(x=>x.w).length, rows0=SL.filter(x=>sf==='all'||(sf==='won')===x.w), rows=rows0.slice(0,sn);
+    segs('rslipseg',sf,[['won',`Won · ${nW}`],['lost',`Lost · ${SL.length-nW}`],['all',`All · ${SL.length}`]]);
+    $('rwoncount').textContent=`${nW} of ${SL.length} won`;
+    $('rwon').innerHTML=rows.map(w=>{const hit=w.legs.filter(l=>l.w).length;return `<details class="row" style="display:block"><summary style="list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer">${tick(w.w)}<span class="grow"><span class="t1" style="display:block">${esc(w.n)}</span><span class="t2"><span>${hit} of ${w.legs.length} legs in</span><span>·</span><span>card of ${day(w.start)}</span>${w.p?`<span>·</span><span>chance ${pct(w.p)}</span>`:''}</span></span><span class="num" style="font:600 15px/1 var(--font);text-align:right">${(w.o||w.f).toFixed(2)}<span style="display:block;font:400 12px/1.4 var(--font);color:var(--label2)">${w.o?'bookmaker':'fair odds'}</span></span></summary>
+      <div class="notes" style="margin:8px 0 2px 36px">${w.legs.map(l=>`<span style="color:${l.w===false?'var(--red)':l.w?'var(--label2)':'var(--label3)'}">${l.w===false?'✕':l.w?'✓':'–'} ${esc(l.t)} · ${esc(l.m)}${l.s?` <b style="color:var(--label)">${l.s}</b>`:' (not played)'}</span>`).join('')}</div></details>`}).join('')
+      +(rows0.length>sn?`<div class="row"><button class="morebtn" id="rwmore" type="button">Show ${Math.min(20,rows0.length-sn)} more of ${rows0.length}</button></div>`:'')||'<div class="row"><div class="t2">Nothing here yet.</div></div>';
+    const b=$('rwmore'); if(b) b.onclick=()=>{sn+=20;drawW()}}
+  function drawV(){
+    $('rvalsec').hidden=!VA.length; if(!VA.length) return;
+    const nW=VA.filter(x=>x.w).length, rows0=VA.filter(x=>vf==='all'||(vf==='won')===x.w), rows=rows0.slice(0,vn);
+    const plv=VA.reduce((a,x)=>a+(x.o?(x.w?x.o-1:-1):0),0);
+    segs('rvalseg',vf,[['won',`Won · ${nW}`],['lost',`Lost · ${VA.length-nW}`],['all',`All · ${VA.length}`]]);
+    $('rvalcount').textContent=`${nW} of ${VA.length} won · ${pl(plv)} units`;
+    $('rval').innerHTML=rows.map(x=>`<div class="row">${tick(x.w)}<div class="grow"><div class="t1">${esc(x.t)}</div><div class="t2">${lmark(x.l)}<span>${esc(x.m)} <b style="color:var(--label)">${x.s}</b></span><span>·</span><span>${day(x.d)}</span></div></div><span class="num" style="font:600 15px/1 var(--font);text-align:right;color:${x.w?'var(--green)':'var(--red)'}">${x.o?(x.w?'+'+(x.o-1).toFixed(2):'-1.00'):'–'}<span style="display:block;font:400 12px/1.4 var(--font);color:var(--label2)">${x.o?'@ '+x.o.toFixed(2):pct(x.p)}</span></span></div>`).join('')
+      +(rows0.length>vn?`<div class="row"><button class="morebtn" id="rvmore" type="button">Show ${Math.min(20,rows0.length-vn)} more of ${rows0.length}</button></div>`:'')||'<div class="row"><div class="t2">Nothing here yet.</div></div>';
+    const b=$('rvmore'); if(b) b.onclick=()=>{vn+=20;drawV()}}
+  $('rslipseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sf=b.dataset.f;sn=10;drawW()}});
+  $('rvalseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){vf=b.dataset.f;vn=12;drawV()}});
+  const go=e=>{const b=e.target.closest('[data-go]'); if(!b||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')) return; const [what,f]=b.dataset.go.split(':');
+    if(what==='slips'){sf=f;sn=10;drawW()}else{vf=f;vn=12;drawV()}
+    const el=$(what==='slips'?'rslipsec':'rvalsec'); window.scrollTo({top:el.getBoundingClientRect().top+scrollY-60,behavior:'smooth'})};
+  $('rhero').addEventListener('click',go); $('rhero').addEventListener('keydown',go);
+  drawW(); drawV();
   if(!L){$('rpicks').innerHTML='<div class="row"><div class="t2">No detail kept for the last card.</div></div>';return}
   const mark=w=>`<span class="tick" style="background:${w?'var(--green)':'var(--red)'};border-color:transparent;color:#fff;font:700 13px/1 var(--font)">${w?'✓':'✕'}</span>`;
   const won=L.picks.filter(x=>x.w).length;
