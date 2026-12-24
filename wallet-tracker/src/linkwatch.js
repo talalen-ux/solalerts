@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { log } from './util.js';
+import { log, rpcHttp, sleep } from './util.js';
 
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
@@ -16,10 +16,27 @@ function ago(ms) {
 const fmtAmount = (n, sym) => (sym === 'SOL' ? `${Number(n).toFixed(n >= 100 ? 0 : 1)} SOL` : `$${Math.round(n).toLocaleString('en-US')} ${sym}`);
 
 /**
+ * Was `addr` already in use before the payment `sig` (made at `paidAt` ms)? Activity in the last
+ * `graceMs` before it is ignored: people often send a small test first. One RPC call.
+ * Throws when the RPC fails.
+ */
+export async function usedBefore(rpcUrl, { addr, sig, paidAt }, { graceMs = DAY } = {}) {
+  const limit = 1000;
+  const list = await rpcHttp(rpcUrl, 'getSignaturesForAddress', [addr, { limit, ...(sig ? { before: sig } : {}) }], 10_000);
+  if (!Array.isArray(list)) throw new Error('no signature list');
+  // A full page means a very busy wallet, not a new one.
+  return list.length >= limit || list.some((s) => s.blockTime && s.blockTime * 1000 < paidAt - graceMs);
+}
+
+/**
  * Follows people who move to a new wallet. A tracked wallet that sends money straight to an
  * untracked wallet makes that wallet a candidate ('watching'): it is watched silently. Its
  * first buy confirms the link ('confirmed'): one Telegram message, and from then on it alerts
  * as "<parent> (linked)". Candidates with no buy within watchDays are dropped.
+ * Two rules keep out other people's wallets (giveaways, payments):
+ *  - `wasUsed(link)` true: the wallet had its own history before the payment, so it isn't new.
+ *  - a parent that paid more than `maxPayees` wallets in 30 days, or is in `skipParents`.
+ * Rejected links are kept as 'dropped' so they never come back.
  * State: DATA_DIR/links.json.
  */
 export function createLinkWatch({
@@ -33,14 +50,25 @@ export function createLinkWatch({
   rateMs = HOUR,
   now = () => Date.now(),
   dropParents = [], // parent names whose existing linked wallets are dropped (new ones are still found)
+  wasUsed = null, // async ({ addr, sig, paidAt }) => boolean; throws when unknown (retried hourly)
+  checkGapMs = 1500, // pause between history checks (free RPC)
+  maxPayees = 0, // 0 = no limit
+  skipParents = [], // parent names that never spawn links
   dropBefore = 0, // ...only links first funded before this time, so later links of the same person still count
 }) {
   const dropped = new Set(dropParents.map((n) => String(n).trim().toLowerCase()).filter(Boolean));
   const isDropped = (name) => dropped.has(String(name || '').replace(LINKED, '').trim().toLowerCase());
   const file = join(dataDir, 'links.json');
+  const skipped = new Set(skipParents.map((n) => String(n).trim().toLowerCase()).filter(Boolean));
+  const isSkipped = (name) => skipped.has(String(name || '').replace(LINKED, '').trim().toLowerCase());
   let links = [];
+  let payees = {}; // parent address -> { paid wallet: time }
   try {
-    if (existsSync(file)) links = JSON.parse(readFileSync(file, 'utf8')).links || [];
+    if (existsSync(file)) {
+      const saved = JSON.parse(readFileSync(file, 'utf8'));
+      links = saved.links || [];
+      payees = saved.payees || {};
+    }
   } catch (e) {
     log(`[links] could not read ${file}: ${e.message} (starting fresh)`);
   }
@@ -49,7 +77,7 @@ export function createLinkWatch({
   const save = () => {
     try {
       mkdirSync(dataDir, { recursive: true });
-      writeFileSync(file + '.tmp', JSON.stringify({ links }, null, 1));
+      writeFileSync(file + '.tmp', JSON.stringify({ links, payees }, null, 1));
       renameSync(file + '.tmp', file);
     } catch (e) {
       log(`[links] save failed: ${e.message}`);
@@ -59,10 +87,59 @@ export function createLinkWatch({
   const watchName = (l) => `${l.parentName} (linked?)`;
   const linkedName = (l) => `${l.parentName} (linked)`;
 
+  // A linked wallet that is also on the tracked list stays watched under its own name.
+  const unwatch = (addr) => {
+    if (!isTracked(addr)) removeWallet(addr);
+  };
+
+  /** Not this person's wallet: stop watching it for good. */
+  const reject = (l, why) => {
+    l.status = 'dropped';
+    l.dropReason = why;
+    unwatch(l.addr);
+    log(`[links] rejected ${l.addr} (${l.parentName}): ${why}`);
+  };
+
+  const recordPayee = (parent, addr, at) => {
+    (payees[parent] ||= {})[addr] ??= at;
+  };
+  const payeeCount = (parent) => {
+    const p = payees[parent] || {};
+    for (const [a, at] of Object.entries(p)) if (at < now() - 30 * DAY) delete p[a];
+    return Object.keys(p).length;
+  };
+  const paysMany = (parent) => maxPayees > 0 && payeeCount(parent) > maxPayees;
+
+  /** Drops every live link of a parent that pays many wallets. */
+  function rejectParent(parent, why) {
+    for (const l of links) if (l.parent === parent && l.status !== 'dropped') reject(l, why);
+  }
+
+  let checking = null;
+  /** Runs the history check on links that haven't had it. Failures stay unchecked and are retried. */
+  function recheck() {
+    if (!wasUsed) return Promise.resolve();
+    checking ||= (async () => {
+      for (const l of [...links]) {
+        if (l.checked || l.status === 'dropped' || !byAddr.has(l.addr)) continue;
+        try {
+          const used = await wasUsed({ addr: l.addr, sig: l.sig, paidAt: l.firstFunded });
+          l.checked = true;
+          if (used && byAddr.has(l.addr)) reject(l, 'already in use before the payment');
+          save();
+        } catch (e) {
+          log(`[links] history check of ${l.addr} failed: ${e.message} (will retry)`);
+        }
+        if (checkGapMs) await sleep(checkGapMs);
+      }
+    })().finally(() => (checking = null));
+    return checking;
+  }
+
   const drop = (l, why) => {
     links = links.filter((x) => x !== l);
     byAddr.delete(l.addr);
-    removeWallet(l.addr);
+    unwatch(l.addr);
     log(`[links] stopped watching ${l.addr} (${l.parentName}): ${why}`);
   };
 
@@ -131,11 +208,16 @@ export function createLinkWatch({
       for (const l of links) if (l.status !== 'dropped' && isDropped(l.parentName) && (l.firstFunded || 0) < dropBefore) (l.status = 'dropped'), n++;
       if (n) (save(), log(`[links] dropped ${n} linked wallets (LINK_DROP)`));
       expire();
-      for (const l of links) if (l.status !== 'dropped') addWallet(l.addr, l.status === 'confirmed' ? linkedName(l) : watchName(l));
+      for (const l of links) recordPayee(l.parent, l.addr, l.firstFunded || now());
+      for (const p of new Set(links.map((l) => l.parent))) if (paysMany(p)) rejectParent(p, 'parent pays many wallets');
+      for (const l of links) if (l.status !== 'dropped' && isSkipped(l.parentName)) reject(l, 'parent pays many wallets');
+      save();
+      for (const l of links) if (l.status !== 'dropped' && !isTracked(l.addr)) addWallet(l.addr, l.status === 'confirmed' ? linkedName(l) : watchName(l));
       const c = links.filter((l) => l.status === 'confirmed').length;
       const w = links.filter((l) => l.status === 'watching').length;
       log(`[links] watching ${w} candidate wallets, ${c} confirmed links`);
-      if (intervalMs) setInterval(expire, intervalMs).unref();
+      recheck();
+      if (intervalMs) setInterval(() => (expire(), recheck()), intervalMs).unref();
     },
 
     /** From startSolana's onLink: a tracked wallet sent money to `to`. */
@@ -146,6 +228,13 @@ export function createLinkWatch({
       // A confirmed linked wallet funding another: attribute to the original person.
       const parentName = parentLink ? parentLink.parentName : String(name || from.slice(0, 6)).replace(LINKED, '');
       const parent = parentLink ? parentLink.parent : from;
+      if (isSkipped(parentName)) return false;
+      recordPayee(parent, to, at || now());
+      if (paysMany(parent)) {
+        rejectParent(parent, 'parent pays many wallets');
+        save();
+        return false;
+      }
       const l = {
         addr: to,
         parent,
@@ -163,6 +252,7 @@ export function createLinkWatch({
       log(`[links] ${parentName} sent ${fmtAmount(amount, symbol)} to ${to}: watching`);
       enforceCap();
       save();
+      recheck();
       return true;
     },
 
@@ -237,7 +327,8 @@ export function createLinkWatch({
     summary() {
       const confirmed = links.filter((l) => l.status === 'confirmed').sort((a, b) => b.confirmedAt - a.confirmedAt);
       const watching = links.filter((l) => l.status === 'watching').length;
-      const head = `🔗 <b>Linked wallets</b>: ${confirmed.length} confirmed, ${watching} being watched`;
+      const rejected = links.filter((l) => l.dropReason).length;
+      const head = `🔗 <b>Linked wallets</b>: ${confirmed.length} confirmed, ${watching} being watched${rejected ? `, ${rejected} rejected as someone else's` : ''}`;
       if (!confirmed.length) return `${head}\nNo confirmed links yet (a funded wallet must buy a token to confirm).`;
       const rows = confirmed.slice(0, 30).map(
         (l) =>
@@ -249,6 +340,7 @@ export function createLinkWatch({
     },
 
     expire,
+    recheck,
     /** Send any batched messages now (tests / shutdown). */
     flush() {
       for (const [p, t] of timers) clearTimeout(t);

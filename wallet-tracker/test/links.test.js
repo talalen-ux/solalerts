@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { plainTransfers, isPlainTransferLogs } from '../src/links.js';
 import { isPlainTransferLogs as fromSolana } from '../src/solana.js';
-import { createLinkWatch } from '../src/linkwatch.js';
+import { createLinkWatch, usedBefore } from '../src/linkwatch.js';
 
 const A = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; // tracked
 const B = 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'; // new wallet
@@ -239,4 +239,77 @@ test('LINK_DROP drops existing linked wallets of a parent, but new links of that
   assert.equal(b.onLink({ from: A, name: 'Weak One', to: B, amount: 1, symbol: 'SOL', at: t }), false); // same wallet never comes back
   assert.equal(b.onLink({ from: A, name: 'Weak One', to: D, amount: 1, symbol: 'SOL', at: t }), true); // a new wallet of that person is found
   assert.match(b.summary(), /1 confirmed, 1 being watched/);
+});
+
+const C2 = 'C'.repeat(44);
+const pay = (h, to, extra = {}) => h.lw.onLink({ from: A, name: 'Payer', to, amount: 100, symbol: 'USDC', sig: 's' + to, at: h.now, ...extra });
+
+test('a wallet already in use before the payment is rejected for good, a new one stays linked', async () => {
+  const seen = [];
+  const h = harness({ extra: { checkGapMs: 0, wasUsed: async (l) => (seen.push(l), l.addr === B) } });
+  pay(h, B);
+  await h.lw.recheck();
+  pay(h, C2);
+  await h.lw.recheck();
+  assert.deepEqual(seen.map((l) => [l.addr, l.sig]), [[B, 's' + B], [C2, 's' + C2]], 'each wallet checked once');
+  assert.equal(h.lw.status(B), 'dropped');
+  assert.equal(h.live.has(B), false);
+  assert.equal(pay(h, B), false, 'never comes back');
+  assert.equal(h.lw.status(C2), 'watching');
+  assert.match(h.lw.summary(), /1 rejected/);
+});
+
+test('recheck covers saved links from before the rule, and retries after an RPC failure', async () => {
+  const old = harness();
+  pay(old, B);
+  old.lw.onTrade({ wallet: B, side: 'buy', token: 'T' });
+  let fail = true;
+  const h = harness({ dir: old.dir, start: old.now, extra: { checkGapMs: 0, wasUsed: async () => { if (fail) throw new Error('429'); return true; } } });
+  h.lw.start({ intervalMs: 0 });
+  await h.lw.recheck();
+  assert.equal(h.lw.status(B), 'confirmed', 'a failed check changes nothing');
+  fail = false;
+  await h.lw.recheck();
+  assert.equal(h.lw.status(B), 'dropped');
+  assert.equal(h.live.has(B), false);
+});
+
+test('a parent that pays many wallets loses its links; a tracked wallet is never unwatched', () => {
+  const addr = (i) => String(i).repeat(44).slice(0, 44);
+  const h = harness({ extra: { maxPayees: 3, isTracked: (a) => a === addr(2) && h.tracked } });
+  for (const i of [1, 2, 3]) assert.equal(pay(h, addr(i)), true);
+  h.tracked = true; // wallet 2 was added to the tracked list meanwhile
+  assert.equal(pay(h, addr(4)), false);
+  assert.deepEqual([1, 2, 3].map((i) => h.lw.status(addr(i))), ['dropped', 'dropped', 'dropped']);
+  assert.deepEqual(h.removed, [addr(1), addr(3)]);
+  assert.equal(h.lw.onLink({ from: C2, name: 'Other', to: addr(5), amount: 1, symbol: 'SOL', at: h.now }), true, 'other people unaffected');
+});
+
+test('LINK_SKIP parents never spawn links and their saved ones are dropped', () => {
+  const old = harness();
+  pay(old, B);
+  const h = harness({ dir: old.dir, start: old.now, extra: { skipParents: ['payer'] } });
+  h.lw.start({ intervalMs: 0 });
+  assert.equal(h.lw.status(B), 'dropped');
+  assert.equal(h.live.size, 0);
+  assert.equal(pay(h, C2), false);
+});
+
+test('usedBefore: a test payment just before is fine, older history or a full page is not', async () => {
+  const real = globalThis.fetch;
+  const paidAt = 1_800_000_000_000;
+  const ask = (result) => {
+    globalThis.fetch = async (u, o) => (assert.equal(JSON.parse(o.body).params[1].before, 'S'), { json: async () => ({ result }) });
+    return usedBefore('http://x', { addr: B, sig: 'S', paidAt });
+  };
+  const at = (h) => ({ blockTime: paidAt / 1000 - h * 3600 });
+  try {
+    assert.equal(await ask([]), false);
+    assert.equal(await ask([at(0.1)]), false);
+    assert.equal(await ask([at(0.1), at(30)]), true);
+    assert.equal(await ask(Array(1000).fill(at(1))), true);
+    await assert.rejects(ask(null));
+  } finally {
+    globalThis.fetch = real;
+  }
 });
