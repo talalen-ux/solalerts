@@ -9,7 +9,7 @@ import { tokenInfo, nativeUsd, startPriceFeed, pricesFor, tokenSupply, marketFor
 import { createStats } from './stats.js';
 import { createWebhook } from './webhook.js';
 import { startFirstAlerts } from './firstalert.js';
-import { createLinkWatch, usedBefore } from './linkwatch.js';
+import { createLinkWatch, usedBefore, isLinkedName, formatRundown } from './linkwatch.js';
 import { formatBuy, formatCompact } from './format.js';
 import { createCalls } from './calls.js';
 import { createSettings } from './settings.js';
@@ -181,6 +181,7 @@ const HELP = [
   '/stats &lt;wallet&gt;: one wallet in detail',
   '/first &lt;address or $SYMBOL&gt;: first alert of a token',
   '/links: wallets our wallets funded that started trading',
+  '/linkrundown: how linked wallets did in the last 2 days (also posted every 2 days)',
   '/linksweep: linked wallets that are hitting (also posted daily), to add to the tracked list',
   '/sells on|off: show or hide sell alerts (admins)',
   '/scout: latest daily wallet scout (/scout now runs it, admins)',
@@ -258,6 +259,7 @@ async function commandText(cmd, arg) {
   if (cmd === 'scouts') return scoutsCard();
   if (cmd === 'stats') return arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.';
   if (cmd === 'links') return links ? links.summary() : 'Linked-wallet tracking is off (LINK_WATCH=0).';
+  if (cmd === 'linkrundown') return links ? linkRundown() : 'Linked-wallet tracking is off (LINK_WATCH=0).';
   if (cmd === 'linksweep') return links ? links.sweep({ peakFor: stats.peakFor }) || '🔗 No linked wallet is hitting yet (last 7d): needs 3+ buys with half hitting 2x, or one 10x.' : 'Linked-wallet tracking is off (LINK_WATCH=0).';
   if (cmd === 'watching' || cmd === 'watch') return watchingText();
   if (cmd === 'features' || cmd === 'functions') return featuresText();
@@ -408,6 +410,15 @@ const solanaHttpUrl =
 
 async function onBuy(buy) {
   const spentUsd = nativeUsd[buy.spent.symbol] ? buy.spent.amount * nativeUsd[buy.spent.symbol] : null;
+
+  // Linked wallets never alert and don't count towards "N IN": their trades are only recorded,
+  // and summed up in the rundown every LINK_RUNDOWN_DAYS.
+  if (isLinkedName(buy.name) && env.LINK_ALERTS !== '1') {
+    if (buy.side === 'sell') stats.recordSell(buy, spentUsd);
+    else if (spentUsd && buy.amount > 0) stats.recordBuy(buy, spentUsd / buy.amount, spentUsd);
+    muted.set('linked', (muted.get('linked') || 0) + 1);
+    return;
+  }
 
   let nth = 0;
   let buyers = [];
@@ -586,13 +597,13 @@ async function onBuy(buy) {
 const started = [];
 
 // Linked wallets (src/linkwatch.js): a tracked Solana wallet that sends SOL/USDC/USDT to a new
-// wallet gets that wallet watched silently; its first buy confirms the link and it alerts from then on.
+// wallet gets that wallet watched silently; its first buy confirms the link. No alerts, only the rundown.
 const LINK_WATCH = env.LINK_WATCH !== '0';
 let sol = null;
 const links = LINK_WATCH
   ? createLinkWatch({
       dataDir: resolve(root, env.DATA_DIR || 'data'),
-      // "New linked wallet" posts are off unless LINK_POSTS=1; linked wallets still alert on their buys.
+      // "New linked wallet" posts are off unless LINK_POSTS=1.
       post: (t) => (env.LINK_POSTS === '1' ? tg.post(t) : null),
       addWallet: (a, name) => sol?.addWallet(a, name),
       removeWallet: (a) => sol?.removeWallet(a),
@@ -610,6 +621,21 @@ const links = LINK_WATCH
       dropBefore: Date.parse(env.LINK_DROP_BEFORE || '2026-12-22T20:00:00Z'),
     })
   : null;
+
+const RUNDOWN_DAYS = Number(env.LINK_RUNDOWN_DAYS ?? 2); // 0 = off
+async function linkRundown() {
+  const days = RUNDOWN_DAYS || 2;
+  const since = Date.now() - days * 86400_000;
+  const rows = stats.windowStats(isLinkedName, since);
+  // Linked buys are recorded without a lookup, so fetch the names of the best tokens here.
+  await Promise.all(
+    rows.slice(0, 12).filter((r) => r.best?.peak >= 1.5 && !r.best.symbol).map(async (r) => {
+      const info = await withTimeout(tokenInfo(r.best.chain, r.best.token, { solanaHttpUrl }), 4000);
+      if (info?.symbol) r.best.symbol = info.symbol;
+    })
+  );
+  return formatRundown(rows, { days, counts: links.counts(since) });
+}
 
 // Trades from candidate (unconfirmed) linked wallets never alert: a buy confirms the link.
 function watchLine(a, w) {
@@ -663,6 +689,23 @@ if (wallets.solana.size && solanaHttpUrl) {
   if (links) {
     links.start();
     started.push(`Linked-wallet watch (${links.size})`);
+    // Rundown every RUNDOWN_DAYS at RUNDOWN_HOUR UTC; retried within the hour if the post fails.
+    const RUNDOWN_HOUR = Number(env.LINK_RUNDOWN_HOUR ?? 14);
+    let sending = false;
+    if (RUNDOWN_DAYS > 0) {
+      setInterval(async () => {
+        if (sending || new Date().getUTCHours() !== RUNDOWN_HOUR || !links.rundownDue(RUNDOWN_DAYS)) return;
+        sending = true;
+        try {
+          if (await tg.post(await linkRundown())) links.rundownSent();
+        } catch (e) {
+          log(`[links] rundown failed: ${e.message}`);
+        } finally {
+          sending = false;
+        }
+      }, 5 * 60_000).unref();
+      started.push(`Linked-wallet rundown (every ${RUNDOWN_DAYS}d, ${RUNDOWN_HOUR}:00 UTC)`);
+    }
     // Daily sweep: post linked wallets that are hitting, to move onto the tracked list.
     const SWEEP_HOUR = Number(env.LINK_SWEEP_HOUR ?? 14);
     let lastSweepDay = null;

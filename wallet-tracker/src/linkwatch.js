@@ -15,6 +15,34 @@ function ago(ms) {
 }
 const fmtAmount = (n, sym) => (sym === 'SOL' ? `${Number(n).toFixed(n >= 100 ? 0 : 1)} SOL` : `$${Math.round(n).toLocaleString('en-US')} ${sym}`);
 
+/** Is this the name of a linked wallet, e.g. "kenzo pf (linked)"? */
+export const isLinkedName = (name) => LINKED.test(String(name || ''));
+
+const usdSigned = (v) => `${v < 0 ? '-' : '+'}$${Math.abs(v) >= 1000 ? `${(Math.abs(v) / 1000).toFixed(1)}K` : Math.abs(v).toFixed(0)}`;
+const mult = (x) => `${x >= 10 ? Math.round(x) : x.toFixed(1)}x`;
+
+/** The linked-wallet rundown (HTML). rows: stats.windowStats(); counts: links.counts(). */
+export function formatRundown(rows, { days = 2, counts = {}, limit = 12 } = {}) {
+  const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+  const n = sum('n'), hits = sum('hits'), big = sum('big'), closed = sum('closed');
+  const out = [`<b>Linked wallets, last ${days} days</b>`];
+  if (!n && !closed) out.push('No trades.');
+  else {
+    out.push([`${n} buys`, n ? `${hits} hit 2x (${Math.round((hits / n) * 100)}%)` : null, big ? `${big} hit 10x` : null, closed ? `${usdSigned(sum('pnl'))} realized` : null].filter(Boolean).join(' · '), '');
+    for (const r of rows.slice(0, limit)) {
+      const best = r.best && r.best.peak >= 1.5 ? `best ${mult(r.best.peak)} ${r.best.symbol ? `$${esc(r.best.symbol)}` : `${r.best.token.slice(0, 6)}…`}` : null;
+      out.push(`<b>${esc(r.name.replace(LINKED, ''))}</b>: ` + [`${r.hits}/${r.n} hit 2x`, best, r.closed ? `${usdSigned(r.pnl)} (${r.wins}/${r.closed} sold in profit)` : null].filter(Boolean).join(' · '));
+    }
+    if (rows.length > limit) out.push(`and ${rows.length - limit} more`);
+    const top = new Map(); // one line per token, best peak
+    for (const r of rows) if (r.best?.peak >= 2 && !(top.get(r.best.token)?.peak >= r.best.peak)) top.set(r.best.token, r.best);
+    const picks = [...top.values()].sort((a, b) => b.peak - a.peak).slice(0, 3);
+    if (picks.length) out.push('', 'Top tokens:', ...picks.map((t) => `${mult(t.peak)} ${t.symbol ? `$${esc(t.symbol)} ` : ''}<code>${t.token}</code>`));
+  }
+  out.push('', `Following ${counts.confirmed || 0} linked wallets · ${counts.added || 0} new · ${counts.rejected || 0} rejected`);
+  return out.join('\n');
+}
+
 /**
  * Was `addr` already in use before the payment `sig` (made at `paidAt` ms)? Activity in the last
  * `graceMs` before it is ignored: people often send a small test first. One RPC call.
@@ -62,12 +90,14 @@ export function createLinkWatch({
   const skipped = new Set(skipParents.map((n) => String(n).trim().toLowerCase()).filter(Boolean));
   const isSkipped = (name) => skipped.has(String(name || '').replace(LINKED, '').trim().toLowerCase());
   let links = [];
+  let lastRundown = 0;
   let payees = {}; // parent address -> { paid wallet: time }
   try {
     if (existsSync(file)) {
       const saved = JSON.parse(readFileSync(file, 'utf8'));
       links = saved.links || [];
       payees = saved.payees || {};
+      lastRundown = saved.lastRundown || 0;
     }
   } catch (e) {
     log(`[links] could not read ${file}: ${e.message} (starting fresh)`);
@@ -77,7 +107,7 @@ export function createLinkWatch({
   const save = () => {
     try {
       mkdirSync(dataDir, { recursive: true });
-      writeFileSync(file + '.tmp', JSON.stringify({ links, payees }, null, 1));
+      writeFileSync(file + '.tmp', JSON.stringify({ links, payees, lastRundown }, null, 1));
       renameSync(file + '.tmp', file);
     } catch (e) {
       log(`[links] save failed: ${e.message}`);
@@ -96,6 +126,7 @@ export function createLinkWatch({
   const reject = (l, why) => {
     l.status = 'dropped';
     l.dropReason = why;
+    l.droppedAt = now();
     unwatch(l.addr);
     log(`[links] rejected ${l.addr} (${l.parentName}): ${why}`);
   };
@@ -299,6 +330,21 @@ export function createLinkWatch({
         ),
       ];
       return lines.join('\n');
+    },
+
+    /** Linked wallets followed now, and those added or rejected since `since`. */
+    counts(since) {
+      return {
+        confirmed: links.filter((l) => l.status === 'confirmed').length,
+        added: links.filter((l) => l.status === 'confirmed' && l.confirmedAt >= since).length,
+        rejected: links.filter((l) => l.droppedAt >= since).length,
+      };
+    },
+    /** Rundown timing survives restarts. An hour of slack keeps it at the same time of day. */
+    rundownDue: (days) => now() - lastRundown >= days * DAY - HOUR,
+    rundownSent() {
+      lastRundown = now();
+      save();
     },
 
     status: (addr) => byAddr.get(addr)?.status ?? null,
