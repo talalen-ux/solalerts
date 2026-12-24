@@ -9156,3 +9156,31 @@ alert2:
 
 # 6H REVIEW 2026-12-24 00:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 229th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 196 (2026-12-24 02:48 UTC): HEALTH (196 % 3 = 1) + SELF-IMPROVEMENT
+#   (196 % 7 = 0), no deployment.
+#   Live conditions match memory (edits 6/8/3; 152 still uncapped - the cap waits for the user).
+#   Sends 24h: 152 26, 154 0, 155 7.
+#   152 72h n=104, 2x+ 61.5%, 10x+ 2, median 2.65x, scalp_2 ev +0.096 / ev_lcb -0.003 -> OK (alarm 0).
+#   155 72h n=33, 2x+ 78.8%, median 3.44x, scalp_2 ev +0.310 / ev_lcb +0.141 -> OK (alarm 0).
+#   candidates.py --k 4: [] -> nothing to test.
+#   SELF-IMPROVEMENT:
+#     - Arm stats: max 4 tests per arm, all 0 wins except queue:plain_broad_ratio5 (4/4). None
+#       reaches the >= 8-test retire bar -> no retirements.
+#     - Columns: 96, no diff vs runs/columns_c154.json; launchpads unchanged (11). No new
+#       PREDICATES / BANNED_COLUMNS.
+#     - Unit tests: 12 OK. No code changes.
+#     - Calibration: still blocked (token_history needs the user's pre-approval).
+#     - Process lesson: unattended deploys cannot work - both cap45 approval prompts (c194, c195)
+#       were closed by worker restarts before anyone saw them. The re-attempt limit held; a
+#       DEPLOY ADVICE now goes to the user's report as a question instead.
+#   LEARN (8h, buyers >= 100) - COUNTER-EVIDENCE ON THE CAP (small sample, reported as found):
+#     live 152's last 8h (n=7): the 4 alerts in the $45-100k band the cap would drop did WELL -
+#     LEAR 0x4b84 $78.4k 5.9x (best of the window), MRBEAST 0x8e98 $45.8k 4.5x, DAUGHTER 0xa1fe
+#     $79.3k 2.8x, GPRO 0xdd72 $92.1k 1.7x (3 of 4 reached 2x); the kept 3: Shoggoth 0x985c 4.9x,
+#     WINTER 0xff77 3.8x, Shoggoth 0x5124 1.8x. n=4 vs the 30d removed slice of n=257 (2x+ 45.9%,
+#     10x+ 1) - one good night does not overturn it, but it is a real cost the user should see.
+#   Template drains (~$1.5k floor) continue: JELLY 0x0f3d (65x -> 0.31x; $19.1k, 16.7x available),
+#     RUNCORE 0x480a (18x -> 0.16x), LEAR 0xd849 (10x -> 0.16x) - all missed at ratio-5. Count 16.
+#     PLEDGY 0xdadd 31x (holding) is hooked / another venue.
+#   RH backtests: 4 this run; 12-24 total 4.
