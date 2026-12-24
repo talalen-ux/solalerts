@@ -181,11 +181,19 @@ at most an hour old at build time. They are a snapshot: the card does not update
 
 ## Win chances blended with the bookmaker
 
-Where a match has home/draw/away prices, the card's result chances are 70% the bookmaker's
-(margin removed) and 30% the model (`MARKET_WEIGHT` in `weekend.py`); the score matrix is rescaled
-so every market stays consistent. On the 108 priced matches of the December 2026 cards the 1X2 log
-loss was 1.062 for the model, 1.034 half-and-half and 1.015 for the bookmaker. Value picks compare
-the same blend with the price, using the untouched model numbers.
+Where a match has bookmaker prices, the card's chances are 85% the bookmaker's (margin removed)
+and 15% the model (`MARKET_WEIGHT` in `weekend.py`), for home/draw/away and for the quoted
+over/under line; the score matrix is rescaled so every market stays consistent. On the 108 priced
+matches of the December 2026 cards the 1X2 log loss was 1.062 for the model and 1.015 for the
+bookmaker, over/under 2.5 was 0.700 against 0.681, and favourites the model rated 6+ points above
+the price won 6 of 18. Value picks use the same blend, so there are few.
+
+Picking rules checked against results (787 settled matches from those cards, plus two seasons of
+seven leagues, 4,716 matches, where the model's home/draw/away and goals numbers were well
+calibrated, so the model itself was left alone):
+- win legs in the form, one-per-league and double-header slips need 60%+ (`SLIP_MIN_WIN`);
+- straight wins in the evenly matched leagues with no bookmaker price are left out of slips and
+  the 70%+ list (`unproven_win`): favourites at 60%+ there won 11 of 23 against 66% predicted.
 
 ## Track record (Results tab)
 

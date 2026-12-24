@@ -423,6 +423,13 @@ def test_market_blend_moves_result_chances_toward_the_bookmaker():
         want = (1 - weekend.MARKET_WEIGHT) * before[k] + weekend.MARKET_WEIGHT * imp[k]
         assert abs(p.probs[k] - want) < 1e-9
     assert abs(p.matrix.sum() - 1) < 1e-9 and p.notes["model_probs"]["A"] == round(before["A"], 4)
+    both = MatchPrediction(Match("EPL", date(2026, 12, 26), "C", "D"), mx.copy(), (lam, mu))
+    b0 = dict(both.probs)
+    both.odds = {"H": 2.5, "D": 3.4, "A": 2.9, "O2.5": 1.7, "U2.5": 2.2}
+    weekend.blend_with_market([both])
+    imp = markets.implied_probs(both.odds)
+    for k in ("H", "D", "A", "O2.5", "U2.5"):       # both markets hold at once
+        assert abs(both.probs[k] - ((1 - weekend.MARKET_WEIGHT) * b0[k] + weekend.MARKET_WEIGHT * imp[k])) < 1e-3
     unpriced = MatchPrediction(Match("EPL", date(2026, 12, 26), "A", "B"), mx.copy(), (lam, mu))
     assert weekend.blend_with_market([unpriced]) == 0
 

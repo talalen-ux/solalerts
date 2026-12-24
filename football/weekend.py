@@ -83,8 +83,15 @@ def league_spread(legs, n_legs, base=1):
     return max(base, math.ceil(n_legs / n_leagues))
 
 
+def unproven_win(p, code) -> bool:
+    """A straight win in an evenly matched league that no bookmaker has priced: the model alone
+    has been a poor guide there (Dec 2026 cards: favourites at 60%+ won 11 of 23, 66% predicted)."""
+    return p.match.league in LOW_CONFIDENCE and code in ("H", "A") and "market_probs" not in p.notes
+
+
 def capped(legs):
-    return [l for l in legs if not (l.pred.match.league in LOW_CONFIDENCE and l.prob > LOW_CONFIDENCE_CAP)]
+    return [l for l in legs if not (l.pred.match.league in LOW_CONFIDENCE and l.prob > LOW_CONFIDENCE_CAP)
+            and not any(unproven_win(l.pred, c) for c in l.codes)]
 
 
 def league_label(key):
@@ -103,7 +110,10 @@ def league_name(key):
 
 
 FORM_MIN_WINS = 3        # "top performing": won at least 3 of the last 5 league games
-FORM_MIN_PROB = 0.50     # and the model makes them favourite to win this one
+FORM_MIN_PROB = 0.60     # and clear favourite to win this one. Across two seasons of seven leagues
+                         # favourites at 60%+ won as often as predicted or more (70-80%: 80% won,
+                         # 75% predicted); the 50-60% band is close to a coin toss and sank slips.
+SLIP_MIN_WIN = 0.60      # the same floor for the one-per-league and double-header slips
 
 
 def form_winners(preds, states):
@@ -122,7 +132,7 @@ def form_winners(preds, states):
             wins = sum(x["r"] == "W" for x in f)
             if len(f) < 5 or wins < FORM_MIN_WINS or p.probs[code] < FORM_MIN_PROB:
                 continue
-            if m.league in LOW_CONFIDENCE and p.probs[code] > LOW_CONFIDENCE_CAP:
+            if (m.league in LOW_CONFIDENCE and p.probs[code] > LOW_CONFIDENCE_CAP) or unproven_win(p, code):
                 continue
             rows.append({"team": team, "opponent": opp, "home": side == "home", "league": m.league,
                          "date": m.date.isoformat(), "ko": kickoff(m), "wins": wins, "form": "".join(x["r"] for x in f),
@@ -165,7 +175,7 @@ def top_picks(preds, team_players, min_prob=PICK_MIN_PROB, limit=PICK_LIMIT):
             m = p.match
             code = max(codes, key=lambda c: p.probs[c])
             prob = p.probs[code]
-            if not (min_prob <= prob <= ceiling):
+            if not (min_prob <= prob <= ceiling) or (min_prob > 0 and unproven_win(p, code)):
                 continue
             team, opp = (m.home, m.away) if code in ("H", "1X") else (m.away, m.home)
             tp = team_players.get(team) or {}
@@ -208,44 +218,60 @@ def countries_json(league_keys):
 
 
 VALUE_CODES = ["H", "A", "D", "1X", "X2", "O1.5", "O2.5", "U2.5", "O3.5", "U3.5", "BTTS_Y", "BTTS_N", "HO1.5", "AO1.5"]
-VALUE_MODEL_WEIGHT = 0.3    # same blend as the card's win chances (see MARKET_WEIGHT)
-MARKET_WEIGHT = 0.7         # share of the bookmaker's de-margined 1X2 probability in the card's
+VALUE_MODEL_WEIGHT = 0.15   # same blend as the card's win chances (see MARKET_WEIGHT)
+MARKET_WEIGHT = 0.85        # share of the bookmaker's de-margined 1X2 probability in the card's
                             # result chances. On the 108 priced matches of the Dec 2026 cards the
                             # 1X2 log loss was 1.062 model, 1.034 half-and-half, 1.015 bookmaker.
 
 
 def blend_with_market(preds, weight=MARKET_WEIGHT) -> int:
-    """Pull each priced match's home/draw/away chances toward the bookmaker's.
+    """Pull each priced match's chances toward the bookmaker's: home/draw/away, and over/under on
+    the goals line the bookmaker quotes.
 
-    The score matrix is rescaled region by region (home wins, draws, away wins), so every market
-    priced off it stays consistent. The untouched model numbers are kept in notes["model_probs"].
+    The score matrix is rescaled region by region and the two markets are fitted in turn until
+    both hold, so every market priced off it stays consistent. The untouched model numbers are
+    kept in notes["model_probs"]. Returns the number of matches with home/draw/away prices.
     """
-    masks = {s.code: s.mask for s in markets.SELECTIONS if s.code in ("H", "D", "A")}
+    masks = {s.code: s.mask for s in markets.SELECTIONS}
     n = 0
     for p in preds:
-        if not all(k in p.odds for k in "HDA"):
+        imp = markets.implied_probs(p.odds) if p.odds else {}
+        groups = []
+        if all(k in p.odds for k in "HDA"):
+            groups.append(("H", "D", "A"))
+        for k in p.odds:
+            if k[0] == "O" and k[1:2].isdigit() and "U" + k[1:] in p.odds and k in masks and "U" + k[1:] in masks:
+                groups.append((k, "U" + k[1:]))
+        if not groups:
             continue
-        imp = markets.implied_probs({k: p.odds[k] for k in "HDA"})
-        model = {k: p.probs[k] for k in "HDA"}
+        model = dict(p.probs)
+        target = {k: (1 - weight) * model[k] + weight * imp[k] for g in groups for k in g}
         mx = p.matrix.copy()
-        for k in "HDA":
-            if model[k] > 0:
-                mx[masks[k]] *= ((1 - weight) * model[k] + weight * imp[k]) / model[k]
-        p.notes["model_probs"] = {k: round(v, 4) for k, v in model.items()}
-        p.notes["market_probs"] = {k: round(imp[k], 4) for k in "HDA"}
+        for _ in range(6 if len(groups) > 1 else 1):
+            for g in groups:
+                for k in g:
+                    now = mx[masks[k]].sum()
+                    if now > 0:
+                        mx[masks[k]] *= target[k] / now
         p.matrix = mx / mx.sum()
         p.probs = markets.all_probs(p.matrix)
-        n += 1
+        if groups[0] == ("H", "D", "A"):
+            p.notes["model_probs"] = {k: round(model[k], 4) for k in "HDA"}
+            p.notes["market_probs"] = {k: round(imp[k], 4) for k in "HDA"}
+            n += 1
     return n
+
+
 VALUE_MIN_EDGE, VALUE_MAX_EDGE = 0.03, 0.15   # bigger "edges" are almost always model error
 
 
 def value_bets(preds, limit=PICK_LIMIT):
     """Selections where the bookmaker pays more than our blended probability says is fair.
 
-    Only matches with bookmaker odds. The probability is a 50/50 blend of
-    the model and the market with its margin removed, so an edge needs the model to disagree
-    with the price by twice the amount shown.
+    Only matches with bookmaker odds. The probability is the card's blend (mostly the market
+    with its margin removed), so an edge needs the model to disagree strongly with the price.
+    On the December 2026 cards the model disagreeing with the bookmaker was not a good sign:
+    favourites it rated 6+ points higher won 6 of 18. Expect few value picks.
     """
     with_odds = [p for p in preds if p.odds]
     legs = capped(candidate_legs(with_odds, codes=VALUE_CODES, min_leg_prob=0.30, max_leg_prob=0.95,
@@ -280,7 +306,7 @@ BIG_FIVE = ["EPL", "LALIGA", "SERIEA", "BUNDESLIGA", "LIGUE1"]
 EUROPE_NIGHTS = ["UCL", "UEL", "UECL"]
 
 
-def winners_by_league(preds, states, min_prob=0.50):
+def winners_by_league(preds, states, min_prob=SLIP_MIN_WIN):
     """Straight match-winner picks: the biggest mismatches overall, the best one in each
     competition, and winner-only accumulators that take one pick per competition."""
     rows = []
@@ -288,7 +314,7 @@ def winners_by_league(preds, states, min_prob=0.50):
         m = p.match
         code = "H" if p.probs["H"] >= p.probs["A"] else "A"
         prob = p.probs[code]
-        if prob < min_prob:
+        if prob < min_prob or unproven_win(p, code):
             continue
         winner, loser = (m.home, m.away) if code == "H" else (m.away, m.home)
         st = states[m.league]
@@ -386,7 +412,7 @@ def seven_folds(preds, n=7):
     return out
 
 
-def double_headers(preds, top=4, min_leg=0.50):
+def double_headers(preds, top=4, min_leg=SLIP_MIN_WIN):
     """Same team to win both of its games in the window (e.g. Champions League, then the league).
 
     The two legs are multiplied as independent: over 2024-26 a favourite playing 2-4 days after a
