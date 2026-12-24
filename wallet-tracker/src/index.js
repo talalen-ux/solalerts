@@ -9,7 +9,7 @@ import { tokenInfo, nativeUsd, startPriceFeed, pricesFor, tokenSupply, marketFor
 import { createStats } from './stats.js';
 import { createWebhook } from './webhook.js';
 import { startFirstAlerts } from './firstalert.js';
-import { createLinkWatch } from './linkwatch.js';
+import { createLinkWatch, usedBefore } from './linkwatch.js';
 import { formatBuy, formatCompact } from './format.js';
 import { createCalls } from './calls.js';
 import { createSettings } from './settings.js';
@@ -601,6 +601,12 @@ const links = LINK_WATCH
       maxWatch: Number(env.LINK_MAX_WATCH || 150),
       // Linked wallets dropped for weak results (2026-12-22, user's call): under 20% hit 2x, no runners.
       dropParents: String(env.LINK_DROP ?? 'Top30 #14,Top30 #16,Hero FOMO SOL,Top30 #1').split(','),
+      // Only new wallets count as linked: one already in use before the payment is someone else's.
+      // Uses the public RPC, which has full history, so it costs no Helius credits.
+      wasUsed: (l) => usedBefore(env.LINK_HISTORY_RPC || 'https://api.mainnet-beta.solana.com', l),
+      // People who pay many wallets (giveaways, payments) don't spawn links.
+      maxPayees: Number(env.LINK_MAX_PAYEES || 5),
+      skipParents: String(env.LINK_SKIP ?? 'Unipcs #2').split(','),
       dropBefore: Date.parse(env.LINK_DROP_BEFORE || '2026-12-22T20:00:00Z'),
     })
   : null;
@@ -623,12 +629,13 @@ function watchingText() {
   return lines.join('\n');
 }
 async function onSolanaTrade(trade) {
-  if (links?.status(trade.wallet) === 'watching') {
+  if (links?.status(trade.wallet) === 'watching' && !wallets.solana.has(trade.wallet)) {
     if (trade.side !== 'buy') return;
     const info = await withTimeout(tokenInfo(trade.chain, trade.token, { solanaHttpUrl }), ENRICH_MS);
     links.onTrade(trade, { symbol: info?.symbol });
     return;
   }
+  if (links?.status(trade.wallet) === 'dropped' && !wallets.solana.has(trade.wallet)) return; // rejected while in flight
   links?.noteBuy(trade);
   return onBuy(trade);
 }
