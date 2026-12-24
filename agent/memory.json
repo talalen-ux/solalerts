@@ -149,9 +149,9 @@
    "wins": 0
   },
   "queue": {
-   "sum_delta": 0.23,
-   "tests": 2,
-   "wins": 2
+   "sum_delta": 0.3385,
+   "tests": 3,
+   "wins": 3
   },
   "queue:155_top30_ratio4": {
    "sum_delta": 0.11,
@@ -508,6 +508,12 @@
    "passed": 1,
    "run": "runs/c194_eval.json",
    "tested": 1
+  },
+  {
+   "at": "2026-12-23T18:48:55Z",
+   "passed": 1,
+   "run": "runs/c195_eval.json",
+   "tested": 1
   }
  ],
  "facts": [
@@ -628,7 +634,8 @@
   "[2026-12-22] c192 baseline: 152 OK (n=177 lcb -0.043), 155 OK (n=50 lcb +0.085). Baselines 152 -0.032 FAIL 14, 155 -0.024 FAIL 14 (both improving), 154 FAIL 42. candidates []. OLWEN 0x765a / GROKODIL 0x3271 plain flash drains missed at ratio-5.",
   "[2026-12-23] c193 health: 152 OK (n=161 lcb -0.008), 155 OK (n=42 lcb +0.095). 154 BotBook 1.02x. candidates []. Ratio-5 blocked 5 plain flash rugs (Q4GEN1/MIRAI/VOID/TENEV/MONA), all drained to ~$1.5k floor - 11 such drains in 3 days share the floor; strengthens ratio-5 law.",
   "[2026-12-23] d1223: cap45 forward 3 days kept n=81 scalp lcb +0.080 vs removed n=71 ev -0.090; fresh gate run pass, DEPLOY ADVICE slot 152 lcb +0.083 (+0.115). Not deployed in daily ops; c194 re-checks gate + 720h, then the approval prompt is the user's gate. MONZA/CURL 0x7cc1 template drains (13 at $1.5k floor).",
-  "[2026-12-23] c194: cap45 DEPLOY ADVICE (lcb +0.083 vs -0.032) + 720h ladder lcb +0.083 vs live -0.027 PASS. update_filter_condition approval unanswered (worker restart) -> 152 unchanged; one re-attempt at c195 after same-window recheck."
+  "[2026-12-23] c194: cap45 DEPLOY ADVICE (lcb +0.083 vs -0.032) + 720h ladder lcb +0.083 vs live -0.027 PASS. update_filter_condition approval unanswered (worker restart) -> 152 unchanged; one re-attempt at c195 after same-window recheck.",
+  "[2026-12-24] c195: cap45 re-attempt - gate pass (lcb +0.074 vs -0.035), 720h pass (ladder lcb +0.079 vs -0.033); approval prompt unanswered again (worker restart), 152 unchanged. Re-attempt allowance used: no more automatic requests; waits for the user's word."
  ],
  "held": [
   "f442cb1e1265",
@@ -640,14 +647,14 @@
   "152": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": -0.0321,
+    "ev_lcb": -0.0349,
     "hours": 168.0,
-    "n": 293,
-    "source": "2026-12-22T18:48:50Z"
+    "n": 298,
+    "source": "2026-12-23T18:48:55Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 14,
+   "failures": 15,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -679,13 +686,13 @@
   "155": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": -0.0237,
+    "ev_lcb": -0.0169,
     "hours": 168.0,
-    "n": 125,
-    "source": "2026-12-22T18:48:50Z"
+    "n": 122,
+    "source": "2026-12-23T18:48:55Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 14,
+   "failures": 15,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -832,9 +839,9 @@
   "64a4f9ae1b4b": {
    "arm": "queue",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 45000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
-   "date": "2026-12-23T10:48:58Z",
-   "ev_lcb": 0.0829,
-   "n": 168,
+   "date": "2026-12-23T18:48:55Z",
+   "ev_lcb": 0.0736,
+   "n": 162,
    "pass": true,
    "slot": "152"
   },
@@ -1057,6 +1064,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-23T12:32:48Z",
+ "updated": "2026-12-24T00:33:00Z",
  "version": 1
 }
