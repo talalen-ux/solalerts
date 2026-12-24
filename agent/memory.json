@@ -636,7 +636,8 @@
   "[2026-12-23] d1223: cap45 forward 3 days kept n=81 scalp lcb +0.080 vs removed n=71 ev -0.090; fresh gate run pass, DEPLOY ADVICE slot 152 lcb +0.083 (+0.115). Not deployed in daily ops; c194 re-checks gate + 720h, then the approval prompt is the user's gate. MONZA/CURL 0x7cc1 template drains (13 at $1.5k floor).",
   "[2026-12-23] c194: cap45 DEPLOY ADVICE (lcb +0.083 vs -0.032) + 720h ladder lcb +0.083 vs live -0.027 PASS. update_filter_condition approval unanswered (worker restart) -> 152 unchanged; one re-attempt at c195 after same-window recheck.",
   "[2026-12-24] c195: cap45 re-attempt - gate pass (lcb +0.074 vs -0.035), 720h pass (ladder lcb +0.079 vs -0.033); approval prompt unanswered again (worker restart), 152 unchanged. Re-attempt allowance used: no more automatic requests; waits for the user's word.",
-  "[2026-12-24] c196 SI: no retirements (max 4 tests/arm), columns 96 unchanged, tests OK, calibration blocked. Lesson: unattended deploy prompts get closed by worker restarts; route DEPLOY ADVICE to the user as a question. Counter-evidence: last 8h the 4 removed-band (45-100k) alerts did well (LEAR 5.9x, MRBEAST 4.5x, DAUGHTER 2.8x, GPRO 1.7x) - n=4."
+  "[2026-12-24] c196 SI: no retirements (max 4 tests/arm), columns 96 unchanged, tests OK, calibration blocked. Lesson: unattended deploy prompts get closed by worker restarts; route DEPLOY ADVICE to the user as a question. Counter-evidence: last 8h the 4 removed-band (45-100k) alerts did well (LEAR 5.9x, MRBEAST 4.5x, DAUGHTER 2.8x, GPRO 1.7x) - n=4.",
+  "[2026-12-24] d1224: cap45 forward day 4 kept n=8 2x+ 75% vs removed n=15 33%; 4-day combined kept n=89 scalp lcb +0.092 vs removed n=86 ev -0.118. Template drains 19 in 4 days (BLOOD/MATRIX/Patch at $1,519 floor), all blocked."
  ],
  "held": [
   "f442cb1e1265",
@@ -1065,6 +1066,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-24T02:49:52Z",
+ "updated": "2026-12-24T07:07:21Z",
  "version": 1
 }
