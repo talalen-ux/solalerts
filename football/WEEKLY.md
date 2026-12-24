@@ -170,3 +170,11 @@ the league-to-country map is `COUNTRIES` in `weekend.py`. Over a winter break, b
 kick-off order until a team would play again or match days are more than two days apart, looking
 up to 21 days ahead (`LOOKAHEAD_DAYS`) so leagues on a break still show their first round back.
 Pass `--days N` to get every match in a fixed window instead.
+
+## Bookmaker prices from ESPN
+
+ESPN's scoreboard lists a bookmaker's prices (DraftKings) for most upcoming fixtures: home, draw,
+away and one goals line. `espn._odds` converts them to decimal and the loader stores them on the
+fixture (`extra["odds"]`); `weekend.py` attaches them before DataGaffer's feed, which adds more
+markets for the next three days. Current and future months are refetched hourly so prices are
+at most an hour old at build time. They are a snapshot: the card does not update between builds.
