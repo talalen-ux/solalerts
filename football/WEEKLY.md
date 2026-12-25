@@ -228,3 +228,13 @@ Not available from any source reachable here: expected threat (xT), progressive 
 carries, and true field tilt. FBref and FootyStats refuse automated requests.
 
 The page uses the dark theme.
+
+## Research applied (Dec 2026)
+
+- Kelly staking: "Your parlay" shows the quarter-Kelly stake as a share of bankroll from our chance
+  and the bookmaker odds, or "0, no edge" when the chance is below what the odds need.
+- Parlay margin and the favourite-longshot bias are explained in About.
+- xG as a predictor was tested and NOT applied: tilting the goal rates by each team's last-10
+  gap between non-penalty xG and goals (1,331 big-five matches, Feb to Dec 2026, fitted on one
+  half-year and tested on the other, both ways) made the 1X2 log loss slightly worse
+  (0.9769 -> 0.9774 and 1.0061 -> 1.0076). Our shot-location xG is display only.
