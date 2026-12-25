@@ -55,7 +55,10 @@ const SAFETY = env.SAFETY_CHECK !== '0';
 const SOLO_NO_SOCIALS = ['compact', 'mute', 'full'].includes(env.SOLO_NO_SOCIALS) ? env.SOLO_NO_SOCIALS : 'compact';
 const CURVE_TIER = env.CURVE_TIER !== '0';
 // Off by default (2026-12-22): DexScreener fake pools made it flag real tokens, e.g. the real $Pilly. COPYCAT_CHECK=1 turns it back on.
-const COPYCAT_CHECK = env.COPYCAT_CHECK === '1';
+const COPYCAT_CHECK = env.COPYCAT_CHECK === '1' && env.TOKEN_ANALYSIS === '1';
+// Our own token analysis in alerts (safety line, runner score, copycat note) is off (user's call, 2026-12-25);
+// trader info stays. The checks still run for the token-factory filter and /calls. TOKEN_ANALYSIS=1 shows them again.
+const TOKEN_ANALYSIS = env.TOKEN_ANALYSIS === '1';
 const RUNNER_SCORE = env.RUNNER_SCORE !== '0';
 // Earliest known launch time (ms) from DexScreener's pair and rugcheck's first sighting.
 const earliest = (...ts) => {
@@ -213,10 +216,10 @@ function featuresText() {
     '',
     '<b>On every alert</b>',
     '✅ Market cap, liquidity, wallet hit rate and PnL',
-    `${on(SAFETY)} 🛡 Safety check (rugcheck / honeypot)`,
-    `${on(SAFETY && process.env.DEV_CHECK !== '0')} 👤 Dump check: dev sold %, top 10 and insider holdings; shown only when something looks wrong`,
-    `${on(RUNNER_SCORE)} 🚀 Runner score 0-4 on Solana buys at $50K+: fast to $50K, $60K+ 1h volume, few insiders`,
-    `${on(COPYCAT_CHECK)} ⚠️ Copycat warning when a bigger token has the same ticker`,
+    `${on(SAFETY && TOKEN_ANALYSIS)} 🛡 Safety check (rugcheck / honeypot)`,
+    `${on(SAFETY && TOKEN_ANALYSIS && process.env.DEV_CHECK !== '0')} 👤 Dump check: dev sold %, top 10 and insider holdings; shown only when something looks wrong`,
+    `${on(RUNNER_SCORE && TOKEN_ANALYSIS)} 🚀 Runner score 0-4 on Solana buys at $50K+: fast to $50K, $60K+ 1h volume, few insiders`,
+    `${on(COPYCAT_CHECK)} Copycat note when a bigger token has the same ticker`,
     '✅ Links in each alert: Dawn (buy), GMGN, Chart, 𝕏 (account or search), Tx',
     '',
     '<b>Replies under a call</b>',
@@ -541,7 +544,7 @@ async function onBuy(buy) {
   const runner = RUNNER_SCORE && buy.side === 'buy' && buy.chain === 'solana'
     ? runnerScore({ mcap: info.mcap, launchAt: earliest(info.pairCreatedAt, safetyRes?.launchAt), vol1h: info.vol1h, dump: safetyRes?.dump })
     : null;
-  const safety = safetyRes ? safetyLine(safetyRes) : null;
+  const safety = TOKEN_ANALYSIS && safetyRes ? safetyLine(safetyRes) : null;
   if (focusOn() && buy.side === 'buy' && buy.chain === 'solana' && !tier && buyers.length < 2 && safetyRes) {
     const f = focusCheck({ launchAt: safetyRes.launchAt, description: safetyRes.description });
     if (!f.pass) {
@@ -551,7 +554,7 @@ async function onBuy(buy) {
   }
   // Not awaited: the send queue paces posts, and detection must never wait on it.
   tg.post(
-    formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, runner, scout, copycat, top: TOP_PEOPLE, weak: WEAK_PEOPLE, personKey })
+    formatBuy(buy, info, { spentUsd, buyers, nth, record, pnl, tier, safety, runner: TOKEN_ANALYSIS ? runner : null, scout, copycat, top: TOP_PEOPLE, personKey })
   ).then((msgId) => {
     // Agent feed: the alert as posted, with everything the filters need (see README "Agent webhook").
     if (buy.side === 'buy' && webhook.enabled) {

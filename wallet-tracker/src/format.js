@@ -45,14 +45,12 @@ const WALLET = {
 };
 
 /** Build the Telegram (HTML) message for one buy or sell. */
-export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, tier, safety, runner, scout, copycat, top = new Set(), weak = new Set(), personKey = (n) => n.trim().toLowerCase() }) {
+export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, tier, safety, runner, scout, copycat, top = new Set(), personKey = (n) => n.trim().toLowerCase() }) {
   const sym = info.symbol ? `$${esc(info.symbol)}` : 'Unknown';
   const sell = buy.side === 'sell';
   const mins = (ms) => (ms < 60_000 ? `${Math.max(1, Math.round(ms / 1000))}s` : `${Math.round(ms / 60_000)}m`);
   const key = personKey;
-  // Weak-record mark, left off pump.fun tokens (user's call, 2026-12-25). Weak wallets still never trigger a tier.
-  const markWeak = !(buy.chain === 'solana' && buy.token.endsWith('pump'));
-  const tag = (n) => `${esc(n)}${top.has(key(n)) ? ' ⭐' : markWeak && weak.has(key(n)) ? ' ⚠️' : ''}`;
+  const tag = (n) => `${esc(n)}${top.has(key(n)) ? ' ⭐' : ''}`;
 
   // Line 1: who did what, dollars first ("kenzo pf ⭐ bought $500 $WALTER"), so the
   // notification preview says it all.
@@ -95,7 +93,7 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
   ].filter(Boolean);
   lines.push(head.join(' · '));
   if (safety && !sell) lines.push(esc(safety));
-  if (copycat && !sell) lines.push(`⚠️ Copycat? A bigger $${esc(copycat.symbol)} exists${copycat.mcap ? ` (MC ${usd(copycat.mcap)})` : ''}`);
+  if (copycat && !sell) lines.push(`Copycat? A bigger $${esc(copycat.symbol)} exists${copycat.mcap ? ` (MC ${usd(copycat.mcap)})` : ''}`);
 
   // Who else is in (and how long before this buy the first one bought), plus the runner score, on one line.
   const others = sell ? [] : buyers.filter((n) => key(n) !== key(buy.name));
