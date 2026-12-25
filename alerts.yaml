@@ -9277,3 +9277,32 @@ alert2:
 
 # 6H REVIEW 2026-12-25 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 234th review in a row. No changes.
+
+# DAILY OPS 2026-12-25 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot unreachable (502 at 06:32; 234th review in a row).
+#   RH scorecard (24h) - weak overall, carried by a few big catches:
+#   152 n=26, 2x+ 46.2%, 10x+ 1, median 2.34x; scalp_2 ev -0.094 / ev_lcb -0.279. Best EVER 0x8be4
+#     $33.8k 11.5x, call 0x59df $23.0k 9.8x, BMBT 0x0f0f $21.1k 9.8x, PARICHKA 0xdbe3 $33.3k 8.4x,
+#     KEKIUS 7.2x. 2 post-ATH entries.
+#   155 n=14, 2x+ 50%; scalp_2 ev -0.046 / ev_lcb -0.296. Best call 8.6x, BMBT 7.9x, KEKIUS 6.0x.
+# 2) Top mooners (24h, buyers >= 100, top 12):
+#   Other venues: Късмет 0x3d27 207x -> 0.9x, PARICHKA 0x402c 124x (graduated, 7.4x now), MCAT 0x6a69
+#     70x (42x now), SCATX 0x4444 43x (holding), паричка 0x28e6 29x, PARICHKA 0x0633 27x (17x now),
+#     PARICHKA 0xff97 17x -> 0.9x, JellyJelly 0x5dca 12x -> 0.8x.
+#   Plain: PARICHKA 0xdbe3 (17x ATH) CAUGHT 8.4x; BMBT 0x0f0f (13x) CAUGHT 9.8x; call 0x59df (13x) CAUGHT
+#     9.8x; ZMM 0xb2d4 template drain, never passed the walls. Every plain non-drain mooner was caught.
+#   Note: BMBT, call and PARICHKA 0xdbe3 all round-tripped to ~1x their launch price within hours -
+#     the 2x take is what made them pay.
+# 3) Watchlist (repeat names): PARICHKA / паричка x8 in ~20h (0x402c, 0x0633, 0xff97, 0xdbe3, 0xad11,
+#   0x1fcd, 0x28e6, 0xdcb7 - only 0xdbe3 8.4x and 0xdcb7 3.2x reached our alerts; 0xad11 and 0x1fcd are
+#   template drains). LEAR x4, Shoggoth x2, TODOZZY x2, TRUMPCOIN x2, SHAREHOLDER x6, CURL x3.
+# 4) EXPERIMENT - 152 cap-45k, forward day 5 (1 backtest):
+#     152 24h               n=26, 2x+ 46.2%; scalp_2 ev -0.094
+#     cap45 (kept)          n=18, 2x+ 55.6%, 10x+ 1 (EVER); scalp_2 ev +0.022
+#     removed $45-100k      n=8,  2x+ 25.0%, 5x+ 0; scalp_2 ev -0.356; ladder_3_10 ev -0.665
+#   Five forward days combined (12-21..12-25):
+#     kept    n=107, 2x+ 67.3%; scalp_2 ev +0.168 / lcb +0.071; ladder_3_10 ev +0.064
+#     removed n=94,  2x+ 42.5%; scalp_2 ev -0.139 / lcb -0.239; ladder_3_10 ev -0.459
+#   The cap would have helped on 4 of the 5 forward days (not on the c196 overnight window alone).
+#   Still waiting for the user's word.
+#   RH backtests: 3 this run; 12-25 total 5. Next weekly law review: 12-27.
