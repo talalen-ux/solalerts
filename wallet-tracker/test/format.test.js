@@ -58,3 +58,12 @@ test('alerts carry a links line (Dawn, GMGN, Chart, X, Tx) and no "No flags" / "
   assert.match(text, /GMGN.*>X<\/a>/);
   assert.doesNotMatch(text, /No flags|Clean spread/);
 });
+
+test('the weak-wallet mark is left off pump.fun tokens only', () => {
+  const buy = (token) => ({ side: 'buy', chain: 'solana', wallet: 'W', name: 'weaky', token, amount: 1, spent: { amount: 1, symbol: 'SOL' }, sig: 's' });
+  const opts = { spentUsd: 60, buyers: ['weaky', 'weak2', 'star'], nth: 1, weak: new Set(['weaky', 'weak2']), top: new Set(['star']) };
+  const pump = formatBuy(buy('FYgaJcuqXyL7RWdpgUHcxc2Lx74hDUyhuvEAAMv8pump'), { symbol: 'T' }, opts);
+  assert.doesNotMatch(pump, /⚠️/);
+  assert.match(pump, /star ⭐/);
+  assert.match(formatBuy(buy('5ncjxroYnJJ9DaXQA3gCNRCVDx6XgdioHb1BCXxrcMYt'), { symbol: 'T' }, opts), /weaky ⚠️[\s\S]*weak2 ⚠️/);
+});
