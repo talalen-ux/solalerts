@@ -206,3 +206,9 @@ carry the record forward. Profit is counted only for picks that had a real price
 
 `seven_folds` builds three seven-leg win slips at bookmaker prices: at most two heavy favourites
 (1.35 or shorter) each, and no match in two slips.
+
+## Match details window
+
+Tapping a match in Build opens a sheet with each team's league position, goals scored and
+conceded, and its top scorers this season (`espn.scorers`, from ESPN team rosters, cached 12 hours).
+The circle on the left adds the pick without opening the sheet.

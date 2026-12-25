@@ -138,6 +138,17 @@ details.news summary::-webkit-details-marker{display:none}
 .c-miss{color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)}
 .pick{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:60px;position:relative}
 .pick + .pick::before{content:"";position:absolute;top:0;left:52px;right:0;border-top:.5px solid var(--sep)}
+.sheetbg[hidden]{display:none}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--cell);width:100%;max-width:720px;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:4px auto 10px}
+.sheet h3{font:700 20px/1.2 var(--font);margin:0}
+.sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.sheet .col h4{font:600 15px/1.2 var(--font);margin:0 0 8px;display:flex;align-items:center;gap:8px;min-width:0}
+.sheet .stat{display:flex;justify-content:space-between;gap:8px;font:400 14px/1.3 var(--font);padding:5px 0;border-top:.5px solid var(--sep)}
+.sheet .stat b{font-weight:600;font-variant-numeric:tabular-nums}
+.sheet .sub{font:600 12px/1.2 var(--font);color:var(--label2);text-transform:uppercase;letter-spacing:.03em;margin:12px 0 2px}
+.pick .tick{width:28px;height:28px}
 .tick{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--label3);display:grid;place-items:center;transition:background .15s,border-color .15s}
 .tick svg{width:14px;height:14px;opacity:0}
 .pick[aria-pressed="true"] .tick{background:var(--tint);border-color:var(--tint)}
@@ -206,6 +217,7 @@ a.appicon{text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
+<div class="sheetbg" id="sheetbg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Match details"></div></div>
 <header class="topbar" id="topbar"><h2 id="smalltitle">Build</h2></header>
 <main class="wrap">
   <div class="large"><div><div class="sub" id="dates"></div><h1 id="bigtitle">Build</h1></div>
@@ -573,7 +585,7 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
     const st=stats(), box=$('myslip'), bar=$('slipbar');
     document.body.classList.toggle('has-slip',!!st);
     bar.hidden=!st;
-    if(!st){box.innerHTML=`<div class="top"><div><h3>Your parlay</h3><p>Tap any pick below to add it. One pick per match; the same team can appear twice if it plays twice.</p></div></div>`;bar.hidden=true;return}
+    if(!st){box.innerHTML=`<div class="top"><div><h3>Your parlay</h3><p>Tap a match to see both teams\u2019 goals and top scorers, or tap its circle to add it straight away. One pick per match; the same team can appear twice if it plays twice.</p></div></div>`;bar.hidden=true;return}
     const n=st.L.length, ok=n<=st.max;
     $('sb-main').textContent=`${n} pick${n>1?'s':''} · ${st.book?'odds '+st.book.toFixed(2):'fair '+st.fair.toFixed(2)}`;
     $('sb-sub').textContent=`wins ${(st.p*100).toFixed(st.p<.1?1:0)}% of the time`;
@@ -623,7 +635,29 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
   }
   function draw(){drawList();drawSlip()}
   $('pickseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;shown=40;drawList()}});
-  $('picklist').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)toggle(b.dataset.pick)});
+  const MBY={}; for(const m of DATA.matches) MBY[`${m.league}|${m.date}|${m.home}|${m.away}`]=m;
+  function teamCol(m,side){
+    const name=m[side], t=((m[side+'_stats']||{}).table)||null, sc=m[side+'_scorers'], ps=(sc&&sc.players)||[];
+    const where=sc&&sc.league!==m.league?` (${LGS[sc.league]})`:'';
+    return `<div class="col"><h4>${crest(name)}<span style="overflow:hidden;text-overflow:ellipsis">${esc(SHORT(name))}</span></h4>
+      ${t?`<div class="stat"><span>League position</span><b>${t.pos} of ${t.of}</b></div><div class="stat"><span>Goals scored</span><b>${t.gf}</b></div><div class="stat"><span>Goals conceded</span><b>${t.ga}</b></div><div class="stat"><span>Games played</span><b>${t.played}</b></div>`:'<div class="stat"><span>No league table figures</span></div>'}
+      <div class="sub">Top scorers${where}</div>
+      ${ps.length?ps.map(x=>`<div class="stat"><span>${esc(x.name)}</span><b>${x.g}</b></div>`).join(''):'<div class="stat"><span style="color:var(--label2)">No figures available</span></div>'}</div>`}
+  function openSheet(id){
+    const r=byId[id], m=r&&MBY[r.match_id]; if(!m){toggle(id);return}
+    const on=sel.includes(id), tl=((m.home_stats||{}).table||{}).league;
+    $('sheet').innerHTML=`<div class="grab"></div><div class="t2" style="margin:0 0 4px">${lmark(m.league)}<span>${LG[m.league]} · ${day(m.date)}${m.time?' · '+m.time:''}</span></div>
+      <h3>${esc(SHORT(m.home))} v ${esc(SHORT(m.away))}</h3>
+      <div class="cols">${teamCol(m,'home')}${teamCol(m,'away')}</div>
+      <div class="section-f" style="margin:10px 0 0">Goals and position are from the league table this season${tl&&tl!==m.league?` (${LG[tl]})`:''}; scorers show league goals this season.</div>
+      <div class="acts" style="padding:14px 0 0"><button type="button" class="btn" id="sh-add">${on?'Remove from parlay':`Add ${esc(r.pick)}${r.odds?' · '+r.odds.toFixed(2):''}`}</button><button type="button" class="btn ghost" id="sh-close">Close</button></div>`;
+    $('sheetbg').hidden=false; document.body.style.overflow='hidden';
+    $('sh-add').onclick=()=>{toggle(id);closeSheet()}; $('sh-close').onclick=closeSheet; $('sh-close').focus();
+  }
+  function closeSheet(){$('sheetbg').hidden=true;document.body.style.overflow=''}
+  $('sheetbg').addEventListener('click',e=>{if(e.target.id==='sheetbg')closeSheet()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheetbg').hidden)closeSheet()});
+  $('picklist').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;if(e.target.closest('.tick'))toggle(b.dataset.pick);else openSheet(b.dataset.pick)});
   ctyBind('pickcty');ctyHooks.push(()=>{shown=40;drawList()});
   $('myslip').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)toggle(b.dataset.rm)});
   $('sb-copy').onclick=e=>copy(e.target,'Copy');

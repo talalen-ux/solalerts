@@ -106,6 +106,57 @@ def _fetch(code: str, ym: str, today: date) -> dict:
     raise RuntimeError(f"ESPN {code} {ym}: {last}")
 
 
+TEAM_IDS: dict = {}          # (league key, team name) -> ESPN team id, filled as fixtures are parsed
+ROSTER_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/teams/{team}/roster"
+ROSTER_TTL = 12 * 3600
+
+
+def scorers(key: str, team: str, top: int = 5) -> dict | None:
+    """A team's leading scorers this season in its own league (or in `key` when it has none here):
+    {"league": key, "players": [{"name", "g", "a", "apps"}]}. None when ESPN has no squad figures."""
+    home = next((k for k in LEAGUES if (k, team) in TEAM_IDS), key)
+    tid = TEAM_IDS.get((home, team))
+    code = (LEAGUES.get(home) or CUPS.get(home) or [None])[0]
+    if not tid or not code:
+        return None
+    path = CACHE / "roster" / f"{code}_{tid}.json"
+    data = None
+    if path.exists() and time.time() - path.stat().st_mtime < ROSTER_TTL:
+        data = json.loads(path.read_text())
+    else:
+        try:
+            r = requests.get(ROSTER_URL.format(code=code, team=tid), timeout=30)
+            if r.status_code == 200:
+                data = r.json()
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(r.text)
+        except (requests.RequestException, ValueError):
+            pass
+        if data is None and path.exists():
+            data = json.loads(path.read_text())
+    if not data:
+        return None
+    rows = []
+    for a in data.get("athletes") or []:
+        st = {x.get("name"): x.get("value") for c in ((a.get("statistics") or {}).get("splits") or {}).get("categories") or []
+              for x in c.get("stats") or []}
+        g = int(st.get("totalGoals") or 0)
+        if g > 0:
+            rows.append({"name": a.get("displayName") or a.get("fullName") or "?", "g": g,
+                         "a": int(st.get("goalAssists") or 0), "apps": int(st.get("appearances") or 0)})
+    rows.sort(key=lambda x: (-x["g"], -x["a"], x["apps"]))
+    return {"league": home, "players": rows[:top]}
+
+
+def scorers_for(pairs, workers: int = 12) -> dict:
+    """{team: scorers(...)} for (league key, team) pairs, fetched in parallel."""
+    from concurrent.futures import ThreadPoolExecutor
+    pairs = list(dict.fromkeys(pairs))
+    with ThreadPoolExecutor(workers) as ex:
+        got = list(ex.map(lambda kt: scorers(*kt), pairs))
+    return {t: g for (_, t), g in zip(pairs, got) if g}
+
+
 def _hex(c):
     return f"#{c.lower()}" if c and len(c) == 6 else None
 
@@ -161,6 +212,8 @@ def _parse(key: str, payload: dict) -> list[Match]:
         h, a = side["home"], side["away"]
         for c in (h, a):
             t = c["team"]
+            if t.get("id"):
+                TEAM_IDS[(key, t["displayName"])] = t["id"]
             TEAM_META.setdefault(t["displayName"], (t.get("abbreviation", "")[:4], _hex(t.get("color")) or "#8e8e93",
                                                     _hex(t.get("alternateColor")) or "#ffffff"))
         when = datetime.strptime(e["date"], "%Y-%m-%dT%H:%MZ")

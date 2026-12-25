@@ -621,6 +621,14 @@ def main(argv=None):
     n_blended = blend_with_market(preds)
 
     matches = []
+    team_scorers = {}
+    try:
+        from . import espn as _espn
+        if _espn.TEAM_IDS:
+            team_scorers = _espn.scorers_for([(p.match.league, t) for p in preds for t in (p.match.home, p.match.away)])
+    except Exception as e:                      # scorers are a nice-to-have: never fail the card
+        print(f"   top scorers unavailable: {e}")
+
     for p in preds:
         m = p.match
         st = states[m.league]
@@ -639,6 +647,7 @@ def main(argv=None):
                for k, v in team_notes(news.get(getattr(m, side))).items()},
             "km": round(km) if km is not None else None,
             "home_players": team_players.get(m.home), "away_players": team_players.get(m.away),
+            "home_scorers": team_scorers.get(m.home), "away_scorers": team_scorers.get(m.away),
             "home_stats": team_stats.get(m.home), "away_stats": team_stats.get(m.away), "h2h": h2h_for(m),
             "home_style": _style_brief(team_style.get(m.home)), "away_style": _style_brief(team_style.get(m.away)),
             "odds": {k: p.odds[k] for k in ("H", "D", "A", "O2.5", "U2.5", "BTTS_Y") if k in p.odds} or None,
