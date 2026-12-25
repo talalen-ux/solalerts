@@ -9274,3 +9274,6 @@ alert2:
 #     PARICHKA 0x1fcd is plain and the template drain again (5.8x -> 0.15x, $1,537). Template count 23.
 #     The PARICHKA ticker has now been sprayed at least 6 times in 16h across venues.
 #   RH backtests: 2 this run; 12-25 total 2.
+
+# 6H REVIEW 2026-12-25 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
+#   attempts). 234th review in a row. No changes.
