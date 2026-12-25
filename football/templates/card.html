@@ -1,5 +1,7 @@
 <title>Weekly Parlay Card</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#000000">
+<script>document.documentElement.dataset.theme="dark"</script>
 <style>
 /* Layout: an iOS-style app. Large collapsing title, frosted top bar, one screen per bottom tab
    (Form · Slips · Fixtures · About), inset grouped lists, App Store-style swipe cards. */
@@ -20,7 +22,7 @@
   --sep:#54545899; --fill:#7878805c; --tint:#0a84ff; --green:#30d158; --orange:#ff9f0a; --red:#ff453a; --gray:#8e8e93;
   --bar:rgba(22,22,24,.78); --shadow:none; color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{background:var(--bg);color:var(--label);font:17px/1.35 var(--font);letter-spacing:-.01em;margin:0;
   padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
@@ -138,6 +140,7 @@ details.news summary::-webkit-details-marker{display:none}
 .c-miss{color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)}
 .pick{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:60px;position:relative}
 .pick + .pick::before{content:"";position:absolute;top:0;left:52px;right:0;border-top:.5px solid var(--sep)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .sheetbg[hidden]{display:none}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--cell);width:100%;max-width:720px;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
@@ -636,23 +639,49 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
   function draw(){drawList();drawSlip()}
   $('pickseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;shown=40;drawList()}});
   const MBY={}; for(const m of DATA.matches) MBY[`${m.league}|${m.date}|${m.home}|${m.away}`]=m;
-  function teamCol(m,side){
-    const name=m[side], t=((m[side+'_stats']||{}).table)||null, sc=m[side+'_scorers'], ps=(sc&&sc.players)||[];
+  // one row per stat: [label, home value, away value, which way is better (1 higher, -1 lower, 0 neither), formatter]
+  function sheetStats(m){
+    const T=s=>((m[s+'_stats']||{}).table)||null, th=T('home'), ta=T('away');
+    const l5=s=>{const f=(m[s+'_form']||[]).slice(-5); if(!f.length) return null; let gf=0,ga=0; for(const x of f){const [a,b]=String(x.score).split('-').map(Number); gf+=a||0; ga+=b||0} return {gf,ga,n:f.length}};
+    const fh=l5('home'), fa=l5('away'), rows=[];
+    const add=(label,h,a,dir,fmt)=>{if(h==null&&a==null)return; rows.push({label,h,a,dir,fmt:fmt||(v=>v)})};
+    add('League position',th&&th.pos,ta&&ta.pos,th&&ta&&th.league===ta.league?-1:0,(v,t)=>`${v} of ${t.of}`);
+    add('Goals scored',th&&th.gf,ta&&ta.gf,th&&ta&&th.played===ta.played?1:0);
+    add('Goals conceded',th&&th.ga,ta&&ta.ga,th&&ta&&th.played===ta.played?-1:0);
+    add('Goals per game',th&&th.played?th.gf/th.played:null,ta&&ta.played?ta.gf/ta.played:null,1,v=>v.toFixed(2));
+    add('Conceded per game',th&&th.played?th.ga/th.played:null,ta&&ta.played?ta.ga/ta.played:null,-1,v=>v.toFixed(2));
+    add('Games played',th&&th.played,ta&&ta.played,0);
+    const n5=Math.min(fh?fh.n:9,fa?fa.n:9), same=fh&&fa&&fh.n===fa.n;
+    add(`Scored, last ${fh&&fa?n5:(fh||fa||{}).n||5}`,fh&&fh.gf,fa&&fa.gf,same?1:0);
+    add(`Conceded, last ${fh&&fa?n5:(fh||fa||{}).n||5}`,fh&&fh.ga,fa&&fa.ga,same?-1:0);
+    for(const [k,label,dir,fmt] of ADV){const h=(m.home_adv||{})[k], a=(m.away_adv||{})[k]; add(label,h,a,dir,fmt)}
+    return {rows,th,ta};
+  }
+  const sg=v=>(v>0?'+':'')+v.toFixed(2), s1=v=>(v>0?'+':'')+v.toFixed(1);
+  const ADV=[['npxgd','Non-pen xG diff / game',1,sg],['npxgd_home','… at home',1,sg],['npxgd_away','… away',1,sg],['npxg','Non-pen xG for / game',1,v=>v.toFixed(2)],['npxga','Non-pen xG against / game',-1,v=>v.toFixed(2)],['chances','Clear chances / game',1,v=>v.toFixed(2)],['chances_against','Clear chances against',-1,v=>v.toFixed(2)],['share','Attacking share',1,v=>Math.round(v*100)+'%'],['xpts','Expected points',0,v=>v.toFixed(1)],['pts','Actual points',0,v=>v],['xgd','Season xG diff',1,s1]];
+  const VERD={hot:['Running hot','var(--orange)','results ahead of chances'],cold:['Underrated','var(--tint)','chances better than results'],fair:['Backed by performance','var(--green)','results match chances']};
+  function teamCol(m,side,S){
+    const name=m[side], sc=m[side+'_scorers'], ps=(sc&&sc.players)||[], me=side==='home'?'h':'a', ot=side==='home'?'a':'h', t=side==='home'?S.th:S.ta;
     const where=sc&&sc.league!==m.league?` (${LGS[sc.league]})`:'';
+    const cell=r=>{const v=r[me], o=r[ot]; if(v==null) return '<b style="color:var(--label3)">–</b>';
+      const c=r.dir&&o!=null&&v!==o?((v>o)===(r.dir>0)?'var(--green)':'var(--red)'):'';
+      return `<b${c?` style="color:${c}"`:''}>${c?`<span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:6px;vertical-align:1px"></span>`:''}${r.fmt(v,t)}<span class="sr">${c?(c.includes('green')?' (better)':' (worse)'):''}</span></b>`};
+    const ad=m[side+'_adv']||{}, vd=VERD[ad.verdict];
     return `<div class="col"><h4>${crest(name)}<span style="overflow:hidden;text-overflow:ellipsis">${esc(SHORT(name))}</span></h4>
-      ${t?`<div class="stat"><span>League position</span><b>${t.pos} of ${t.of}</b></div><div class="stat"><span>Goals scored</span><b>${t.gf}</b></div><div class="stat"><span>Goals conceded</span><b>${t.ga}</b></div><div class="stat"><span>Games played</span><b>${t.played}</b></div>`:'<div class="stat"><span>No league table figures</span></div>'}
+      ${vd?`<div style="margin:0 0 8px;min-height:44px"><span class="chip" style="background:color-mix(in srgb,${vd[1]} 18%,transparent);color:${vd[1]}">${vd[0]}</span><div class="t2" style="margin-top:3px">${ad.pts} pts vs ${ad.xpts.toFixed(1)} expected · ${vd[2]}</div></div>`:''}
+      ${S.rows.length?S.rows.map(r=>`<div class="stat"><span>${r.label}</span>${cell(r)}</div>`).join(''):'<div class="stat"><span>No figures available</span></div>'}
       <div class="sub">Top scorers${where}</div>
       ${ps.length?ps.map(x=>`<div class="stat"><span>${esc(x.name)}</span><b>${x.g}</b></div>`).join(''):'<div class="stat"><span style="color:var(--label2)">No figures available</span></div>'}</div>`}
   function openSheet(id){
     const r=byId[id], m=r&&MBY[r.match_id]; if(!m){toggle(id);return}
-    const on=sel.includes(id), tl=((m.home_stats||{}).table||{}).league;
+    const on=sel.includes(id), tl=((m.home_stats||{}).table||{}).league; const S=sheetStats(m);
     $('sheet').innerHTML=`<div class="grab"></div><div class="t2" style="margin:0 0 4px">${lmark(m.league)}<span>${LG[m.league]} · ${day(m.date)}${m.time?' · '+m.time:''}</span></div>
       <h3>${esc(SHORT(m.home))} v ${esc(SHORT(m.away))}</h3>
-      <div class="cols">${teamCol(m,'home')}${teamCol(m,'away')}</div>
-      <div class="section-f" style="margin:10px 0 0">Goals and position are from the league table this season${tl&&tl!==m.league?` (${LG[tl]})`:''}; scorers show league goals this season.</div>
+      <div class="cols">${teamCol(m,'home',S)}${teamCol(m,'away',S)}</div>
+      <div class="section-f" style="margin:10px 0 0"><span style="color:var(--green)">●</span> better of the two, <span style="color:var(--red)">●</span> worse. Position and goals are from the league table this season${tl&&tl!==m.league?` (${LG[tl]})`:''}; "last 5" counts each team's last five league games; scorers show league goals this season.${m.home_adv||m.away_adv?` Non-penalty xG, clear chances (shots worth 0.3+ xG) and attacking share (share of the shots and corners) are our own estimates from shot positions over the last ${Math.max((m.home_adv||{}).games||0,(m.away_adv||{}).games||0)} league games without a red card. Expected points and season xG are FotMob's.`:''}</div>
       <div class="acts" style="padding:14px 0 0"><button type="button" class="btn" id="sh-add">${on?'Remove from parlay':`Add ${esc(r.pick)}${r.odds?' · '+r.odds.toFixed(2):''}`}</button><button type="button" class="btn ghost" id="sh-close">Close</button></div>`;
     $('sheetbg').hidden=false; document.body.style.overflow='hidden';
-    $('sh-add').onclick=()=>{toggle(id);closeSheet()}; $('sh-close').onclick=closeSheet; $('sh-close').focus();
+    $('sh-add').onclick=()=>{toggle(id);closeSheet()}; $('sh-close').onclick=closeSheet; $('sh-close').focus({preventScroll:true}); $('sheet').scrollTop=0;
   }
   function closeSheet(){$('sheetbg').hidden=true;document.body.style.overflow=''}
   $('sheetbg').addEventListener('click',e=>{if(e.target.id==='sheetbg')closeSheet()});

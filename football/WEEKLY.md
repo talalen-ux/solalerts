@@ -212,3 +212,19 @@ carry the record forward. Profit is counted only for picks that had a real price
 Tapping a match in Build opens a sheet with each team's league position, goals scored and
 conceded, and its top scorers this season (`espn.scorers`, from ESPN team rosters, cached 12 hours).
 The circle on the left adds the pick without opening the sheet.
+
+## Advanced team figures (five big leagues)
+
+Shown in the match window for the Premier League, La Liga, Serie A, Bundesliga and Ligue 1:
+- `shots.py`: non-penalty expected goals for/against per game, the difference overall and split
+  home/away, clear chances (shots worth 0.3+ xG) and attacking share, over each team's last 10
+  league games, leaving out games with a red card. xG comes from our own shot-location model,
+  fitted on 47,429 non-penalty shots from 1,862 matches in ESPN's play-by-play (Dec 2025 to
+  Dec 2026); it is calibrated on those shots but knows nothing about defenders or the keeper.
+- `fotmob.py`: points, expected points and season xG from FotMob's league table page, and a
+  verdict: "running hot" when points beat expected points by 4+ and 0.3 a game, "underrated"
+  when they trail by that much, otherwise "backed by performance".
+Not available from any source reachable here: expected threat (xT), progressive passes and
+carries, and true field tilt. FBref and FootyStats refuse automated requests.
+
+The page uses the dark theme.

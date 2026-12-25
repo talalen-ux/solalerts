@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 import math
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from . import badges, engine, markets, research_rules
@@ -621,6 +621,21 @@ def main(argv=None):
     n_blended = blend_with_market(preds)
 
     matches = []
+    team_adv = {}                               # shot-based figures and expected points, big five only
+    try:
+        from . import shots as _shots, fotmob as _fotmob
+        big = {k: states[k].matches for k in _shots.LEAGUES if k in states}
+        if a.source == "espn" and big:
+            for t, v in _shots.team_numbers(big, a.start).items():
+                team_adv.setdefault(t, {}).update(v)
+            names = {k: sorted({t for m in ms for t in (m.home, m.away) if m.date >= a.start - timedelta(days=120)})
+                     for k, ms in big.items()}
+            for t, v in _fotmob.xg_tables(names).items():
+                team_adv.setdefault(t, {}).update({"pts": v["pts"], "xpts": v["xpts"], "xg": v["xg"], "xga": v["xga"],
+                                                   "xgd": v["xgd"], "gf": v["gf"], "ga": v["ga"],
+                                                   "verdict": v["verdict"]})
+    except Exception as e:                      # extras: never fail the card
+        print(f"   advanced stats unavailable: {e}")
     team_scorers = {}
     try:
         from . import espn as _espn
@@ -648,6 +663,7 @@ def main(argv=None):
             "km": round(km) if km is not None else None,
             "home_players": team_players.get(m.home), "away_players": team_players.get(m.away),
             "home_scorers": team_scorers.get(m.home), "away_scorers": team_scorers.get(m.away),
+            "home_adv": team_adv.get(m.home), "away_adv": team_adv.get(m.away),
             "home_stats": team_stats.get(m.home), "away_stats": team_stats.get(m.away), "h2h": h2h_for(m),
             "home_style": _style_brief(team_style.get(m.home)), "away_style": _style_brief(team_style.get(m.away)),
             "odds": {k: p.odds[k] for k in ("H", "D", "A", "O2.5", "U2.5", "BTTS_Y") if k in p.odds} or None,
