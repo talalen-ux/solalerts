@@ -9319,3 +9319,6 @@ alert2:
 #     THE CAP: this is in the $45-100k band the cap would drop (like LEAR 5.9x at c196). Logged for
 #     the user's decision; the 5-day forward split still favours the cap (kept 2x+ 67% vs 43%).
 #   RH backtests: 4 this run; 12-25 total 9.
+
+# 6H REVIEW 2026-12-25 12:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
+#   attempts). 235th review in a row. No changes.
