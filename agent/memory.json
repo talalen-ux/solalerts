@@ -647,7 +647,8 @@
   "[2026-12-24] c197 health: 152 72h n=108 lcb -0.018, 155 n=36 lcb +0.173, alarms 0. No candidates. ZECT/PAIR caught through ratio-5; ZMM template drain #20 never passed walls. c198 is the next baseline.",
   "[2026-12-24] c198 baseline: 152 168h lcb -0.070 FAIL16, 155 -0.058 FAIL16 (not actioned). 152 72h alarm 1. cap45 gate DEPLOY ADVICE again (168h lcb +0.035 vs -0.070; removed n=136 ev -0.156) - not deployed, re-attempt used; waiting for user. Slip: 2 parallel backtests.",
   "[2026-12-25] c199 health: 152 72h n=83 lcb -0.076 (alarm cleared), 155 n=31 lcb -0.010. No candidates (4th cycle). BMBT 9.8x caught then round-tripped; PARICHKA sprayed 6x, 0x1fcd template drain #23.",
-  "[2026-12-25] d1225: cap45 fwd day 5 kept n=18 2x+ 56% vs removed n=8 25%; 5-day kept n=107 scalp lcb +0.071 vs removed n=94 ev -0.139. Every plain non-drain mooner caught (EVER, call, BMBT, PARICHKA 0xdbe3). PARICHKA sprayed 8x."
+  "[2026-12-25] d1225: cap45 fwd day 5 kept n=18 2x+ 56% vs removed n=8 25%; 5-day kept n=107 scalp lcb +0.071 vs removed n=94 ev -0.139. Every plain non-drain mooner caught (EVER, call, BMBT, PARICHKA 0xdbe3). PARICHKA sprayed 8x.",
+  "[2026-12-25] c200 health: 152 72h n=86 lcb -0.127 alarm 1; 155 n=33 lcb -0.017. No candidates (5th). HELP caught by 152 at $51.3k -> 7.7x: in the band the cap would drop (counter-evidence)."
  ],
  "held": [
   "f442cb1e1265",
@@ -657,7 +658,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 0,
+   "alarms": 1,
    "baseline": {
     "ev_lcb": -0.0701,
     "hours": 168.0,
@@ -1076,6 +1077,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-25T07:07:07Z",
+ "updated": "2026-12-25T10:49:08Z",
  "version": 1
 }

@@ -9306,3 +9306,16 @@ alert2:
 #   The cap would have helped on 4 of the 5 forward days (not on the c196 overnight window alone).
 #   Still waiting for the user's word.
 #   RH backtests: 3 this run; 12-25 total 5. Next weekly law review: 12-27.
+
+# STRATEGY AGENT CYCLE 200 (2026-12-25 10:48 UTC): HEALTH (200 % 3 = 2), no deployment.
+#   Live conditions match memory (edits 6/8/3; 152 still uncapped). Sends 24h: 152 21, 154 0, 155 10.
+#   152 72h n=86, 2x+ 52.3%, 10x+ 3, median 2.34x; scalp_2 ev -0.018 / ev_lcb -0.127 -> alarm 1 (ok).
+#     A second alarm next cycle would print ROLLBACK advice; the only rollback target (rev 4144,
+#     buy > 4x sell) scored worse at c185-187, so the PLAYBOOK rule has no better target to use.
+#   155 72h n=33, 2x+ 66.7%, median 2.97x; scalp_2 ev +0.160 / ev_lcb -0.017 -> OK (alarm 0).
+#   candidates.py: [] (5th cycle in a row).
+#   LEARN (4h, buyers >= 100): KEKIUS 0xad63 25x and NDOG 0xe7cb 15x are not plain v4.
+#     HELP 0x4f5f (plain, 10x ATH, 7.1x now) - CAUGHT by 152 at $51.3k -> 7.7x. COUNTER-EVIDENCE ON
+#     THE CAP: this is in the $45-100k band the cap would drop (like LEAR 5.9x at c196). Logged for
+#     the user's decision; the 5-day forward split still favours the cap (kept 2x+ 67% vs 43%).
+#   RH backtests: 4 this run; 12-25 total 9.
