@@ -50,7 +50,9 @@ export function formatBuy(buy, info, { spentUsd, buyers = [], nth, record, pnl, 
   const sell = buy.side === 'sell';
   const mins = (ms) => (ms < 60_000 ? `${Math.max(1, Math.round(ms / 1000))}s` : `${Math.round(ms / 60_000)}m`);
   const key = personKey;
-  const tag = (n) => `${esc(n)}${top.has(key(n)) ? ' ⭐' : weak.has(key(n)) ? ' ⚠️' : ''}`;
+  // Weak-record mark, left off pump.fun tokens (user's call, 2026-12-25). Weak wallets still never trigger a tier.
+  const markWeak = !(buy.chain === 'solana' && buy.token.endsWith('pump'));
+  const tag = (n) => `${esc(n)}${top.has(key(n)) ? ' ⭐' : markWeak && weak.has(key(n)) ? ' ⚠️' : ''}`;
 
   // Line 1: who did what, dollars first ("kenzo pf ⭐ bought $500 $WALTER"), so the
   // notification preview says it all.
