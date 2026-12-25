@@ -168,7 +168,7 @@ the league-to-country map is `COUNTRIES` in `weekend.py`. Over a winter break, b
 
 `python3 -m football.weekly card` now puts only each league's next round on the card: fixtures in
 kick-off order until a team would play again or match days are more than two days apart, looking
-up to 21 days ahead (`LOOKAHEAD_DAYS`) so leagues on a break still show their first round back.
+up to 28 days ahead (`LOOKAHEAD_DAYS`) so leagues on a break still show their first round back.
 Pass `--days N` to get every match in a fixed window instead.
 
 ## Bookmaker prices from ESPN

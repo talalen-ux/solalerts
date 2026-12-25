@@ -121,7 +121,7 @@ def slim(card: dict) -> dict:
     return clean(out)
 
 
-LOOKAHEAD_DAYS = 21     # how far ahead to look for a league's next round (covers winter breaks)
+LOOKAHEAD_DAYS = 28      # far enough to reach leagues on a winter break (Turkey resumes mid-January)
 
 
 def add_record(card: dict, start: date, prev: Path | None, source: str) -> None:
