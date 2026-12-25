@@ -9325,3 +9325,25 @@ alert2:
 
 # 6H REVIEW 2026-12-25 18:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 236th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 201 (2026-12-25 18:48 UTC): BASELINE (201 % 3 = 0), no deployment, no rollback.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 14, 154 0, 155 6. 152 and 155 sent
+#   nothing since c200 (sent_total unchanged at 3866 / 4780); indexing is live (1,183 tokens / 4h), so
+#   it is a quiet Christmas stretch, not an outage.
+#   152 72h  n=79, 2x+ 49.4%, 10x+ 3, median 2.11x; scalp_2 ev -0.054 / ev_lcb -0.167 -> ALARM 2 ->
+#     ledger: "ROLLBACK via restore_filter (2 consecutive alarms)".
+#   155 72h  n=29, 2x+ 62.1%, median 2.84x; scalp_2 ev +0.103 / ev_lcb -0.086 -> OK (alarm 0).
+#   Baselines (168h): 152 n=286, ev_lcb -0.055 FAIL (17); 155 n=125, ev_lcb -0.053 FAIL (17).
+#     "DISABLE or REPLACE" again - never actioned.
+#   ROLLBACK CHECK (PLAYBOOK step 1, same 72h window, 1 backtest):
+#     target = previous_condition (buy_volume_usd > 4 * sell_volume_usd, else identical)
+#     live      n=79, 2x+ 49.4%; scalp_2 ev -0.054 / lcb -0.167
+#     rollback  n=80, 2x+ 50.0%; scalp_2 ev -0.047 / lcb -0.159
+#     One extra token (it reached 2x) - effectively token-for-token identical; it was worse on the
+#     longer windows at c185-187. The live condition has run since 2026-10-28, so the alarm is the
+#     market, not a deployment -> rollback SKIPPED. Keeping or pausing 152 is the user's call.
+#   REPLACE-ME rule: the best passing challenger is cap-45k (c198 gate: 168h lcb +0.035 vs -0.070;
+#     5-day forward kept n=107 2x+ 67% vs removed n=94 43%). Not deployed - the one re-attempt was used
+#     at c195, so it needs the user's word.
+#   candidates.py: [] (6th cycle in a row).
+#   RH backtests: 5 this run (all sequential); 12-25 total 14.
