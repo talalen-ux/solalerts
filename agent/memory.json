@@ -645,7 +645,8 @@
   "[2026-12-24] c196 SI: no retirements (max 4 tests/arm), columns 96 unchanged, tests OK, calibration blocked. Lesson: unattended deploy prompts get closed by worker restarts; route DEPLOY ADVICE to the user as a question. Counter-evidence: last 8h the 4 removed-band (45-100k) alerts did well (LEAR 5.9x, MRBEAST 4.5x, DAUGHTER 2.8x, GPRO 1.7x) - n=4.",
   "[2026-12-24] d1224: cap45 forward day 4 kept n=8 2x+ 75% vs removed n=15 33%; 4-day combined kept n=89 scalp lcb +0.092 vs removed n=86 ev -0.118. Template drains 19 in 4 days (BLOOD/MATRIX/Patch at $1,519 floor), all blocked.",
   "[2026-12-24] c197 health: 152 72h n=108 lcb -0.018, 155 n=36 lcb +0.173, alarms 0. No candidates. ZECT/PAIR caught through ratio-5; ZMM template drain #20 never passed walls. c198 is the next baseline.",
-  "[2026-12-24] c198 baseline: 152 168h lcb -0.070 FAIL16, 155 -0.058 FAIL16 (not actioned). 152 72h alarm 1. cap45 gate DEPLOY ADVICE again (168h lcb +0.035 vs -0.070; removed n=136 ev -0.156) - not deployed, re-attempt used; waiting for user. Slip: 2 parallel backtests."
+  "[2026-12-24] c198 baseline: 152 168h lcb -0.070 FAIL16, 155 -0.058 FAIL16 (not actioned). 152 72h alarm 1. cap45 gate DEPLOY ADVICE again (168h lcb +0.035 vs -0.070; removed n=136 ev -0.156) - not deployed, re-attempt used; waiting for user. Slip: 2 parallel backtests.",
+  "[2026-12-25] c199 health: 152 72h n=83 lcb -0.076 (alarm cleared), 155 n=31 lcb -0.010. No candidates (4th cycle). BMBT 9.8x caught then round-tripped; PARICHKA sprayed 6x, 0x1fcd template drain #23."
  ],
  "held": [
   "f442cb1e1265",
@@ -655,7 +656,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 1,
+   "alarms": 0,
    "baseline": {
     "ev_lcb": -0.0701,
     "hours": 168.0,
@@ -1074,6 +1075,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-24T18:49:39Z",
+ "updated": "2026-12-25T02:49:09Z",
  "version": 1
 }

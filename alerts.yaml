@@ -9262,3 +9262,15 @@ alert2:
 
 # 6H REVIEW 2026-12-25 00:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 233rd review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 199 (2026-12-25 02:48 UTC): HEALTH (199 % 3 = 1), no deployment.
+#   Live conditions match memory (edits 6/8/3; 152 still uncapped). Sends 24h: 152 27, 154 0, 155 13.
+#   152 72h n=83, 2x+ 56.6%, 10x+ 3, median 2.16x; scalp_2 ev +0.036 / ev_lcb -0.076 -> OK (alarm 1 -> 0).
+#   155 72h n=31, 2x+ 67.7%, median 2.97x; scalp_2 ev +0.173 / ev_lcb -0.010 -> OK (alarm 0).
+#   New catches: BMBT 0x0f0f (152 $21.1k 9.8x; 155 $26.0k 7.9x - now back to 1.0x, a round trip),
+#     PARICHKA 0xdbe3 (152 $33.3k 8.4x, inside the cap-45k band).
+#   candidates.py: [] (4th cycle in a row).
+#   LEARN (8h, buyers >= 100): Късмет 0x3d27 207x -> 0.9x and PARICHKA 0x0633 13.5x are not plain v4.
+#     PARICHKA 0x1fcd is plain and the template drain again (5.8x -> 0.15x, $1,537). Template count 23.
+#     The PARICHKA ticker has now been sprayed at least 6 times in 16h across venues.
+#   RH backtests: 2 this run; 12-25 total 2.
