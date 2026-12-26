@@ -651,7 +651,8 @@
   "[2026-12-25] c200 health: 152 72h n=86 lcb -0.127 alarm 1; 155 n=33 lcb -0.017. No candidates (5th). HELP caught by 152 at $51.3k -> 7.7x: in the band the cap would drop (counter-evidence).",
   "[2026-12-25] c201 baseline: 152 alarm 2 -> ROLLBACK advice; rollback target (4x) on same 72h n=80 lcb -0.159 vs live n=79 -0.167 = 1-token difference, market not deployment -> skipped. Baselines 152 -0.055 / 155 -0.053 FAIL17. cap45 remains the passing challenger, waiting for user.",
   "[2026-12-26] c202 health: 152 alarm 3 (72h n=62 lcb -0.211). Rollback target 4x: 72h 2 tokens better (lcb -0.190) but 720h ladder lcb -0.063 fails the -0.01 bar -> skipped. 155 weakening (lcb -0.201). cap45 still the only passing change; needs user.",
-  "[2026-12-26] d1226: thin flow (152 n=8, 155 n=1). cap45 fwd day 6: kept n=1 (Eden 5.4x) vs removed n=7 2x+ 29% (HELP 7.7x, PYTHIA 3.4x, five weak copies). 6-day kept n=108 scalp lcb +0.075 vs removed n=101 ev -0.151. Template drains 27 (PEPE x2, FMM, HELP)."
+  "[2026-12-26] d1226: thin flow (152 n=8, 155 n=1). cap45 fwd day 6: kept n=1 (Eden 5.4x) vs removed n=7 2x+ 29% (HELP 7.7x, PYTHIA 3.4x, five weak copies). 6-day kept n=108 scalp lcb +0.075 vs removed n=101 ev -0.151. Template drains 27 (PEPE x2, FMM, HELP).",
+  "[2026-12-26] c203 health+SI: 152 alarm 4 (72h n=58 lcb -0.157); rollback target 3 tokens better on 72h but failed 720h bar at c202 -> skipped. 155 OK, OI 7.5x. SI: no retirements, 96 columns unchanged, tests OK, calibration blocked. candidates [] 8 cycles."
  ],
  "held": [
   "f442cb1e1265",
@@ -661,7 +662,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 3,
+   "alarms": 4,
    "baseline": {
     "ev_lcb": -0.0548,
     "hours": 168.0,
@@ -1080,6 +1081,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-26T07:07:05Z",
+ "updated": "2026-12-26T10:49:16Z",
  "version": 1
 }

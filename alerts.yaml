@@ -9397,3 +9397,26 @@ alert2:
 #   Today shows both sides of the cap: it would have dropped HELP (7.7x) and five weak copies.
 #   Still waiting for the user's word.
 #   RH backtests: 2 this run; 12-26 total 6. Weekly law review due tomorrow (12-27).
+
+# STRATEGY AGENT CYCLE 203 (2026-12-26 10:48 UTC): HEALTH (203 % 3 = 2) + SELF-IMPROVEMENT
+#   (203 % 7 = 0), no deployment, no rollback.
+#   Live conditions match memory (edits 6/8/3). Flow is back: 152 and 155 each sent 4 in the last hour
+#     (sends 24h: 152 11, 154 0, 155 13).
+#   152 72h n=58, 2x+ 51.7%, 10x+ 1, median 2.69x; scalp_2 ev -0.025 / ev_lcb -0.157 -> ALARM 4
+#     (ROLLBACK advice).
+#   155 72h n=32, 2x+ 62.5%, 5x+ 10, median 3.24x; scalp_2 ev +0.108 / ev_lcb -0.072 -> OK (alarm 0).
+#     New: OI 0x63ee caught by 155 at $16.5k -> 7.5x.
+#   ROLLBACK CHECK (same 72h, 1 backtest): target (4x) n=61, 2x+ 54.1%, scalp lcb -0.125 vs live n=58,
+#     2x+ 51.7%, lcb -0.157 -> 3 tokens better here, but the target failed the 30-day bar at c202
+#     (720h ladder_3_10 lcb -0.063 < -0.01). Not a valid better target -> SKIPPED.
+#   candidates.py: [] (8th cycle in a row).
+#   SELF-IMPROVEMENT:
+#     - Arms: max 4 tests per arm; none reaches the >= 8-test retire bar -> no retirements.
+#     - Columns: list_parameters returns the same 96 columns as runs/columns_c154.json (and c196);
+#       launchpads unchanged. No new PREDICATES / BANNED_COLUMNS.
+#     - Unit tests: 12 OK. No code changes.
+#     - Calibration: still blocked (token_history needs the user's pre-approval).
+#     - Process note: candidates.py has returned [] for 8 cycles - the bandit's arms are all at 4 tests
+#       with no wins except the queue arm, so it has nothing new to propose. The real open question is
+#       the cap-45k decision, which only the user can make.
+#   RH backtests: 3 this run (sequential); 12-26 total 9.
