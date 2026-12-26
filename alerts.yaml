@@ -9370,3 +9370,30 @@ alert2:
 
 # 6H REVIEW 2026-12-26 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 238th review in a row. No changes.
+
+# DAILY OPS 2026-12-26 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot unreachable (502 at 06:32; 238th review in a row).
+#   RH scorecard (24h) - very thin holiday flow:
+#   152 n=8, 2x+ 37.5%, 5x+ 2, median 1.74x; scalp_2 ev -0.201 / ev_lcb -0.466. HELP 0x4f5f $51.3k 7.7x,
+#     Eden 0x5b92 $21.1k 5.4x, PYTHIA 0xd682 $50.1k 3.4x; the other five ($54-99k) peaked at 1.0-1.7x.
+#   155 n=1: Eden $31.5k 3.6x.
+# 2) Top mooners (24h, buyers >= 100, top 12):
+#   Other venues (not plain v4), holding: GOBGI 0x23ef 63x (45x now), KEKIUS 0xad63 33x, RACCT 0xef69
+#     32x, NDOG 0xe7cb 32x, PEPE 0xdb70 15x, POKE 0x2e09 13x; PYTHIA 0xa1d0 19x (graduated, pons).
+#   PLAIN template drains (~$1,557-1,586 floor, 115-124 buyers), all missed: PEPE 0x9241 37x -> 0.15x,
+#     FMM 0x3c0e 26x -> 0.31x, PEPE 0xb340 15x -> 0.06x, HELP 0x8eac 11x -> 0.16x. Template count 27.
+#   Plain catches: HELP 0x4f5f 7.7x (152). No plain non-drain mooner was missed.
+#   RH backtests for attribution: 0 (validate_condition only).
+# 3) Watchlist (repeat names): PEPE x3 in 6h (two drains, one hooked 15x), HELP x2 (0x4f5f caught 7.7x;
+#   0x8eac drain), FMM x2 (0x2103 alerted at $61k -> 1.2x; 0x3c0e drain), PYTHIA x2, JELLYT x2 (both
+#   alerted at $79k / $99k -> 1.7x / 1.2x), SHAREHOLDER x7 (0x1a4d alerted at $54k -> 1.6x), PARICHKA x8.
+#   Copies of a recent winner's ticker keep showing up in the $45-100k band and doing little.
+# 4) EXPERIMENT - 152 cap-45k, forward day 6 (0 backtests: the 152 list showed all 8 tokens):
+#     cap45 (kept)      n=1, Eden 5.4x
+#     removed $45-100k  n=7, 2x+ 28.6% (HELP 7.7x, PYTHIA 3.4x; five at 1.0-1.7x); scalp_2 ev -0.312
+#   Six forward days combined (12-21..12-26):
+#     kept    n=108, 2x+ 67.6%; scalp_2 ev +0.171 / lcb +0.075; ladder_3_10 ev +0.069
+#     removed n=101, 2x+ 41.6%; scalp_2 ev -0.151 / lcb -0.247; ladder_3_10 ev -0.449
+#   Today shows both sides of the cap: it would have dropped HELP (7.7x) and five weak copies.
+#   Still waiting for the user's word.
+#   RH backtests: 2 this run; 12-26 total 6. Weekly law review due tomorrow (12-27).
