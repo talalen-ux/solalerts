@@ -9426,3 +9426,21 @@ alert2:
 
 # 6H REVIEW 2026-12-26 18:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 240th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 204 (2026-12-26 18:48 UTC): BASELINE (204 % 3 = 0), no deployment.
+#   Live conditions match memory (edits 6/8/3). Flow is back strongly: since c203, 152 sent 32 and
+#     155 sent 22 (24h: 152 43, 154 0, 155 35).
+#   152 72h  n=85, 2x+ 55.3%, 10x+ 1, median 2.67x; scalp_2 ev +0.019 / ev_lcb -0.091 -> alarm cleared (4 -> 0).
+#   155 72h  n=53, 2x+ 71.7%, 5x+ 10, median 2.79x; scalp_2 ev +0.222 / ev_lcb +0.085 -> OK.
+#   New: LIBRE 0xe61a caught by both (152 $20.3k -> 9.7x; 155 $25.2k -> 7.8x).
+#   Baselines (168h): 152 n=299, ev_lcb -0.033 FAIL (18) - "DISABLE or REPLACE", not actioned;
+#     155 n=114, 2x+ 72.8%, ev_lcb +0.145 PASS - first pass in weeks, failure count reset to 0.
+#   candidates.py: [] (9th cycle in a row).
+#   cap-45k gate refresh (2 backtests, sequential):
+#     cap45 168h n=166, 2x+ 69.3%, 10x+ 4; scalp_2 ev +0.192 / lcb +0.116
+#     live  168h n=299, 2x+ 55.8%;        scalp_2 ev +0.026 / lcb -0.033
+#     removed $45-100k 168h n=133, 2x+ 39.1%, 10x+ 0; scalp_2 ev -0.181; ladder_3_10 ev -0.474
+#     cap45 72h n=57, 2x+ 70.2% vs removed 72h n=28, 2x+ 25.0% (scalp_2 ev -0.356)
+#   ledger eval: DEPLOY ADVICE slot 152 <- c204-cap45 (ev_lcb +0.116) - the strongest reading yet.
+#     NOT deployed: it needs the user's word (re-attempt used at c195).
+#   RH backtests: 6 this run (sequential); 12-26 total 15.
