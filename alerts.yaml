@@ -9347,3 +9347,6 @@ alert2:
 #     at c195, so it needs the user's word.
 #   candidates.py: [] (6th cycle in a row).
 #   RH backtests: 5 this run (all sequential); 12-25 total 14.
+
+# 6H REVIEW 2026-12-26 00:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
+#   attempts). 237th review in a row. No changes.
