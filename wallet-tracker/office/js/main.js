@@ -109,9 +109,9 @@ async function boot() {
     spot.copy(heads[i]); spot.y = talking ? heads[i].y + 0.12 : tops[i];
     if (talking) { const p = toWorld(DESKS[i], 0.45, SEAT_Z); spot.x = p.x; spot.z = p.z; }
     const size = talking ? 0.42 : s.big ? 1.35 : 1;
-    if (s.kind === 'buy') effects.text(spot, `BUY ${s.symbol}`.slice(0, 16), '#8fe9ff', size * 0.8);
+    if (s.kind === 'buy') effects.text(spot, (s.label || `BUY ${s.symbol}`).slice(0, 16), '#8fe9ff', size * 0.8);
     else {
-      effects.text(spot, money(s.usd), s.kind === 'win' ? '#7dff6b' : '#ff7b8f', size);
+      effects.text(spot, s.wiped ? `LIQUIDATED ${money(s.usd)}` : money(s.usd), s.kind === 'win' ? '#7dff6b' : '#ff7b8f', size);
       if (s.kind === 'win') { spot.y -= 0.2; effects.burst(spot, s.big ? 30 : 14); }
     }
   });
@@ -145,6 +145,20 @@ async function boot() {
 
   // Outlines on far-away traders are under a pixel wide: skip them (about 9K triangles each).
   const lines = crew.map((ch) => ch.group.getObjectByName('outline'));
+
+  // A replacement took the desk (or the replay jumped back): swap the character and everything with a name on it.
+  const seated = new Array(TRADERS.length).fill(1);
+  function reseat(i, t) {
+    seated[i] = t.gen;
+    Object.assign(TRADERS[i], { name: t.name, role: t.role, bio: t.bio, style: t.style, look: t.look });
+    crew[i].dispose();
+    const ch = crew[i] = createCharacter(t.look, { seated: true }), p = toWorld(DESKS[i], 0, SEAT_Z);
+    ch.group.position.set(p.x, 0, p.z); ch.group.rotation.y = DESKS[i].ry;
+    scene.add(ch.group);
+    heads[i].y = ch.headY ?? 1.25; tops[i] = (ch.topY ?? heads[i].y + 0.35) + 0.2;
+    lines[i] = ch.group.getObjectByName('outline'); watching[i] = false; greeted[i] = -1e9;
+    world.reseat(i);
+  }
 
   // ---- frame
   const look = new THREE.Vector3(), eye = new THREE.Vector3(), watching = new Array(TRADERS.length).fill(false);
@@ -193,10 +207,10 @@ async function boot() {
   feed = createFeed();
   const feeding = feed.start({
     onStatus: (s) => hud.setStatus(s),
-    onEvent: (e) => { const i = indexOf(e.traderId); if (i < 0) return; director.push(i, e); hud.event(e); },
+    onEvent: (e) => { const i = indexOf(e.traderId); if (i < 0) return; if (e.type === 'buy' || e.type === 'sell') director.push(i, e); hud.event(e); },
     onRestart: () => { director.clear(); effects.clear(); },
     onSnapshot: (s) => {
-      for (const t of s.traders) { const i = indexOf(t.id); if (i >= 0) { views[i] = t; world.setDesk(i, t); crew[i].setMood?.(t.mood); } }
+      for (const t of s.traders) { const i = indexOf(t.id); if (i >= 0) { if (t.look && t.gen !== seated[i]) reseat(i, t); views[i] = t; world.setDesk(i, t); crew[i].setMood?.(t.mood); } }
       world.setFeed(s.alerts || []);
       hud.setSnapshot(s);
       ready = true;

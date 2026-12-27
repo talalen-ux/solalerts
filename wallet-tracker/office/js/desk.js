@@ -1,5 +1,6 @@
 // The trading desk: eight PAPER traders reacting to real alerts. Pretend money only.
 // Pure logic (no DOM, three.js or Node imports): the server runs it live, the browser runs it for the replay.
+import { BUST, savedSeat, seat, seatView, takeSeat } from './seats.js';
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 export const FEE = 0.015; // charged on every fill, each way
@@ -69,8 +70,7 @@ export function createDesk({ traders, saved = null, now = Date.now, cash = 10_00
     const s = Array.isArray(old.traders) ? old.traders.find((o) => o?.id === t.id) : null;
     const ok = s && finite(s.cash) && s.cash >= 0;
     return {
-      t,
-      style: STYLES[t.style] || STYLES.every,
+      ...seat(t, s, (k) => Object.hasOwn(STYLES, k)),
       cash: ok ? s.cash : start,
       wins: (ok && pos(s.wins)) || 0,
       losses: (ok && pos(s.losses)) || 0,
@@ -78,7 +78,10 @@ export function createDesk({ traders, saved = null, now = Date.now, cash = 10_00
       recent: ok && Array.isArray(s.recent) ? copy(s.recent).slice(0, KEEP_RECENT) : [],
     };
   });
+  const setStyle = (b) => { b.style = { ...(STYLES[b.t.style] || STYLES.every), ...b.t.tweak }; };
+  books.forEach(setStyle);
   const listeners = new Set();
+  const tell = (e) => { for (const fn of listeners) { try { fn({ ...e }); } catch { /* a broken listener must not stop the desk */ } } };
 
   const equity = (b) => b.open.reduce((sum, p) => sum + p.qty * p.mark, b.cash);
 
@@ -86,15 +89,21 @@ export function createDesk({ traders, saved = null, now = Date.now, cash = 10_00
     stats.trades++;
     b.recent.unshift(e);
     b.recent.length = Math.min(b.recent.length, KEEP_RECENT);
-    for (const fn of listeners) {
-      try { fn({ ...e }); } catch { /* a broken listener must not stop the desk */ }
-    }
+    tell({ ...e, gen: b.gen });
+  }
+
+  /** Down to the last 10%: everything is sold and the desk waits for a replacement. */
+  function checkBroke(b, at) {
+    if (b.out || equity(b) > start * BUST) return;
+    for (const p of [...b.open]) sell(b, p, p.qty, p.missSince ? 0 : p.mark, 'Out of money', at);
+    b.out = at;
+    tell({ type: 'broke', traderId: b.t.id, gen: b.gen, name: b.t.name, at });
   }
 
   function buy(b, a) {
     const { style } = b;
     let p = b.open.find((o) => o.token === a.token);
-    if (!style.want(a) || (p && !style.add)) return;
+    if (b.out || !style.want(a) || (p && !style.add)) return;
     if (p) {
       sample(p, a.price);
       if (p.pend) return; // alert and market disagree wildly: don't add on a price in doubt
@@ -122,6 +131,7 @@ export function createDesk({ traders, saved = null, now = Date.now, cash = 10_00
       p = { token: a.token, symbol: a.symbol, link: a.link, mcap: a.mcap, at: a.at, entry: a.price, mark: a.price, last: a.price, peak: a.price, pend: null, missSince: null, qty, qty0: qty, cost: usd, step: 0, realized: 0 };
       b.open.push(p);
     }
+    b.since ||= a.at;
     record(b, { type: 'buy', traderId: b.t.id, token: a.token, symbol: a.symbol, usd: cents(usd), reason: a.people >= 2 ? `${a.people} smart wallets in` : 'Smart wallet alert', at: a.at });
   }
 
@@ -189,7 +199,7 @@ export function createDesk({ traders, saved = null, now = Date.now, cash = 10_00
     const eq = equity(b), pnl = eq - start;
     const { id, name, role, style, bio } = b.t;
     return {
-      id, name, role, style, bio,
+      id, name, role, style, bio, ...seatView(b),
       cash: cents(b.cash), equity: cents(eq), pnl: cents(pnl), pnlPct: cents((pnl / start) * 100),
       wins: b.wins, losses: b.losses, rank: 0,
       mood: pnl > start * 0.005 ? 'up' : pnl < -start * 0.005 ? 'down' : 'flat',
@@ -218,6 +228,7 @@ export function createDesk({ traders, saved = null, now = Date.now, cash = 10_00
           manage(b, p, pos(get(p.token)), at);
           p.dead = p.missSince != null && at - p.missSince >= DEAD_AFTER;
         }
+        checkBroke(b, at);
       }
     },
     snapshot() {
@@ -226,7 +237,19 @@ export function createDesk({ traders, saved = null, now = Date.now, cash = 10_00
       return { at: now(), alerts: copy(alerts), traders: list, stats: { ...stats } };
     },
     /** Plain JSON; hand it back as `saved` to carry on. */
-    serialize: () => copy({ v: 1, start, stats, alerts, traders: books.map((b) => ({ id: b.t.id, cash: b.cash, wins: b.wins, losses: b.losses, open: b.open, recent: b.recent })) }),
+    serialize: () => copy({ v: 1, start, stats, alerts, traders: books.map((b) => ({ id: b.t.id, cash: b.cash, wins: b.wins, losses: b.losses, open: b.open, recent: b.recent, ...savedSeat(b) })) }),
+    /** Traders who are out of money and wait for a replacement. */
+    broke: () => books.filter((b) => b.out).map((b) => ({ ...b.t, gen: b.gen, since: b.since, out: b.out })),
+    /** The replacement takes the desk. gen guards against replacing the same trader twice. */
+    replace(id, gen, hire, at) {
+      const i = books.findIndex((b) => b.t.id === id), b = books[i];
+      if (!b?.out || b.gen !== gen || !STYLES[hire.style]) return false;
+      takeSeat(b, traders[i], hire, at);
+      b.cash = start; setStyle(b);
+      tell({ type: 'hire', traderId: id, gen: b.gen, name: b.t.name, old: b.past[0].name, at });
+      return true;
+    },
+
     /** Tokens that need prices. */
     held: () => [...new Set(books.flatMap((b) => b.open.map((p) => p.token)))],
     on(fn) {

@@ -1,10 +1,12 @@
 import { createServer } from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
-import { readFile, realpath, rename, stat, writeFile } from 'node:fs/promises';
+import { appendFile, readFile, realpath, rename, stat, writeFile } from 'node:fs/promises';
 import { extname, join, sep } from 'node:path';
 import { createDesk } from '../office/js/desk.js';
-import { TRADERS } from '../office/js/layout.js';
+import { BAR, COIN_LIST, createPerps, rankAll } from '../office/js/perps.js';
+import { namesOf, recruit, review } from '../office/js/careers.js';
+import { COIN_TRADERS, PERP_TRADERS } from '../office/js/layout.js';
 import { log } from './util.js';
 
 const TYPES = {
@@ -24,17 +26,37 @@ const CSP = (scripts) => [
   "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: blob:", "connect-src 'self' https://cdn.jsdelivr.net", "worker-src 'self' blob:",
   "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
 ].join('; ');
+const TAPE_DAYS = 14;
 const MAX_BUFFER = 1_000_000; // a viewer this far behind is dropped
 
 const digest = (s) => createHash('sha256').update(String(s)).digest();
 
+/** Hyperliquid's public price data. Read only: no account, no key, nothing private is sent. */
+export function hyperliquid({ fetcher = fetch, url = 'https://api.hyperliquid.xyz/info' } = {}) {
+  async function ask(body) {
+    const res = await fetcher(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) throw new Error(`Hyperliquid answered ${res.status}`);
+    return res.json();
+  }
+  return {
+    /** Bars that have closed by `to`. */
+    async bars(coin, from, to) {
+      const list = await ask({ type: 'candleSnapshot', req: { coin, interval: '5m', startTime: from, endTime: to } });
+      return list.filter((x) => x.t + BAR <= to).map((x) => ({ t: x.t, o: +x.o, h: +x.h, l: +x.l, c: +x.c }));
+    },
+    funding: async (coin, from) => (await ask({ type: 'fundingHistory', coin, startTime: from })).map((x) => ({ t: x.time, rate: +x.fundingRate })),
+    async mids() { const m = await ask({ type: 'allMids' }); return Object.fromEntries(COIN_LIST.map((c) => [c, +m[c]])); },
+  };
+}
+
 /**
- * The alert office: a read-only web page where eight PAPER traders react to the alerts the bot posts.
+ * The alert office: a read-only web page where eight PAPER traders react to the alerts the bot posts,
+ * and four more trade Hyperliquid perpetuals on leverage, also on paper.
  * Pretend money only: nothing here can trade. Returns null without a key, so it is never open by accident.
  * Traders' names never leave this file: a person becomes a stable "Smart wallet N", and only
  * DATA_DIR/office.json (never served) knows who is who.
  */
-export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pollMs = 20_000, heartbeatMs = 25_000, maxClients = 50, now = Date.now }) {
+export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pollMs = 20_000, heartbeatMs = 25_000, maxClients = 50, now = Date.now, perps = hyperliquid() }) {
   key = String(key || '').trim();
   if (!key) return null;
   if (key.length < 16) log('[office] OFFICE_KEY is short: use 16 characters or more');
@@ -52,7 +74,10 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
   const numbers = new Map(Array.isArray(saved?.people) ? saved.people.filter((e) => Array.isArray(e) && Number.isInteger(e[1])) : []);
   let nextNumber = Math.max(0, ...numbers.values()) + 1;
   let seq = 0;
-  const desk = createDesk({ traders: TRADERS, saved: saved?.desk, now });
+  const desk = createDesk({ traders: COIN_TRADERS, saved: saved?.desk, now });
+  const pit = createPerps({ traders: PERP_TRADERS, saved: saved?.pit });
+  const opened = now();
+  const snapshot = () => { const s = desk.snapshot(); return { ...s, traders: rankAll([...s.traders, ...pit.traders()]) }; };
 
   // --- saving: async, one write at a time, at most one per second
   let saveTimer = null;
@@ -62,7 +87,7 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
     saveTimer = null;
     writing = writing.then(async () => {
       mkdirSync(dataDir, { recursive: true });
-      await writeFile(file + '.tmp', JSON.stringify({ people: [...numbers], desk: desk.serialize() }), { mode: 0o600 });
+      await writeFile(file + '.tmp', JSON.stringify({ people: [...numbers], desk: desk.serialize(), pit: pit.serialize() }), { mode: 0o600 });
       await rename(file + '.tmp', file);
     }).catch((e) => log(`[office] save failed: ${e.code || 'error'}`));
     return writing;
@@ -84,7 +109,37 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
     const chunk = frame(event, data);
     for (const res of clients) send(res, chunk);
   };
-  desk.on((e) => broadcast('trade', e));
+  // --- the full record: every trade ever made (trades.jsonl), and the alerts and prices seen lately (tape.jsonl),
+  //     which is what replacements are tested on
+  const book = join(dataDir, 'trades.jsonl'), reel = join(dataDir, 'tape.jsonl');
+  const lines = (path) => { try { return readFileSync(path, 'utf8').split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : []; } catch { return []; } }); } catch { return []; } };
+  let appending = Promise.resolve();
+  const append = (path, row) => {
+    appending = appending.then(() => { mkdirSync(dataDir, { recursive: true }); return appendFile(path, JSON.stringify(row) + '\n', { mode: 0o600 }); })
+      .catch((e) => log(`[office] record failed: ${e.code || 'error'}`));
+  };
+  let tape = lines(reel), pruned = 0;
+  function pruneTape() {
+    if (now() - pruned < 86400_000) return;
+    pruned = now();
+    const keep = tape.filter((e) => e.t > now() - TAPE_DAYS * 86400_000);
+    if (keep.length === tape.length) return;
+    tape = keep;
+    appending = appending.then(async () => { await writeFile(reel + '.tmp', keep.map((e) => JSON.stringify(e) + '\n').join(''), { mode: 0o600 }); await rename(reel + '.tmp', reel); })
+      .catch((e) => log(`[office] record failed: ${e.code || 'error'}`));
+  }
+  const toTape = (row) => { tape.push(row); append(reel, row); };
+  // Each coin is followed for two days after its last alert, held or not: a replacement may hold longer than anyone here did.
+  const watched = new Map(), noted = new Map();
+  for (const e of tape) if (e.alert) watched.set(e.alert.token, e.t);
+  /** A price goes on the tape when it moved 4%, once in half an hour otherwise, and when it disappears. */
+  function note(token, price) {
+    const at = now(), p = price > 0 ? price : null, last = noted.get(token);
+    if (last && (p === null ? last.p === null : last.p !== null && Math.abs(p / last.p - 1) < 0.04 && at - last.at < 1800_000)) return;
+    noted.set(token, { p, at });
+    toTape({ t: at, token, price: p });
+  }
+  for (const m of [desk, pit]) m.on((e) => { append(book, e); broadcast('trade', e); });
   const beat = setInterval(() => { for (const res of clients) send(res, ': ping\n\n'); }, heartbeatMs);
   beat.unref?.();
 
@@ -97,12 +152,13 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
         if (typeof token !== 'string' || !token) return;
         const who = String(person || '');
         if (!numbers.has(who)) numbers.set(who, nextNumber++);
-        desk.alert({
+        const entry = {
           id: `${at.toString(36)}-${++seq}`, token, symbol, chain: 'solana', at, price, mcap, people,
           who: `Smart wallet ${numbers.get(who)}`,
           link: `https://dexscreener.com/solana/${encodeURIComponent(token)}`,
-        });
-        broadcast('snapshot', desk.snapshot());
+        };
+        if (desk.alert(entry)) { toTape({ t: at, alert: entry }); watched.set(token, at); note(token, price); }
+        broadcast('snapshot', snapshot());
         save();
       } catch {
         log('[office] could not take an alert');
@@ -116,7 +172,9 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
     if (busy) return;
     busy = true;
     try {
-      const tokens = desk.held();
+      for (const [k, t] of watched) if (now() - t > 2 * 86400_000) { watched.delete(k); noted.delete(k); }
+      pruneTape();
+      const tokens = [...new Set([...desk.held(), ...watched.keys()])];
       if (!tokens.length) return;
       const market = await getMarket('solana', tokens);
       const prices = new Map();
@@ -125,9 +183,11 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
         if (m?.liquidity > 0 && m.liquidity < 20_000 && m.mcap > m.liquidity * 200) continue;
         prices.set(token, m?.price);
       }
+      for (const k of watched.keys()) note(k, prices.get(k));
       desk.prices(prices);
-      broadcast('snapshot', desk.snapshot());
+      broadcast('snapshot', snapshot());
       save();
+      hire();
     } catch (e) {
       // A failed lookup is not a missing price: the desk simply waits for the next one.
       log(`[office] prices: ${String(e?.message).slice(0, 60)}`);
@@ -137,6 +197,67 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
   }
   const poller = setInterval(poll, pollMs);
   poller.unref?.();
+
+  // --- the Hyperliquid pit: each closed 5-minute bar once, funding once an hour, prices in between
+  let pitBusy = false, pitWait = 0, fails = 0, hour = 0;
+  async function pollPit() {
+    if (pitBusy || now() < pitWait) return;
+    pitBusy = true;
+    try {
+      const to = now(), day = to - 25 * 3600_000;
+      // Three seconds' grace, so the exchange has finished the bar.
+      const due = COIN_LIST.filter((c) => to >= (pit.lastBar(c) || -Infinity) + 2 * BAR + 3000);
+      if (due.length) {
+        const map = {};
+        // After a restart the charts are filled again, and anything still open is followed through the gap (up to 4 days).
+        const since = Math.max(to - 4 * 86400_000, Math.min(day, (pit.lastDone() || to) - 25 * 3600_000));
+        for (const c of due) map[c] = await perps.bars(c, pit.lastBar(c) ? pit.lastBar(c) + 1 : since, to);
+        pit.bars(map, { from: opened });
+      }
+      if (Math.floor(to / 3600_000) !== hour && to % 3600_000 > 30_000) {
+        for (const c of COIN_LIST) for (const f of await perps.funding(c, hour ? to - 2 * 3600_000 : day)) pit.funding(c, f.rate, f.t);
+        hour = Math.floor(to / 3600_000);
+      }
+      if (pit.traders().some((t) => t.open.length)) pit.marks(await perps.mids());
+      if (fails) log('[office] Hyperliquid prices are back');
+      fails = 0;
+      broadcast('snapshot', snapshot());
+      save();
+      hire();
+    } catch (e) {
+      if (!fails++) log(`[office] Hyperliquid: ${String(e?.message).slice(0, 60)}`);
+      pitWait = now() + Math.min(300_000, 15_000 * 2 ** Math.min(fails, 5));
+    } finally {
+      pitBusy = false;
+    }
+  }
+  const pitPoller = perps ? setInterval(pollPit, pollMs) : null;
+  pitPoller?.unref?.();
+  if (perps) setImmediate(pollPit);
+
+  // --- somebody is out of money: read every trade they made, test replacements, hire the best one
+  let hiring = null, hireWait = 0;
+  function hire() {
+    if (hiring || now() < hireWait || !(desk.broke().length || pit.broke().length)) return hiring;
+    return hiring = (async () => {
+      for (const m of [desk, pit]) for (const t of m.broke()) {
+        await appending;
+        const report = review(lines(book).filter((e) => e.traderId === t.id && e.gen === t.gen), { name: t.name, since: t.since, until: t.out });
+        let data = tape;
+        if (m === pit) {
+          data = {};
+          for (const c of COIN_LIST) data[c] = await perps.bars(c, now() - TAPE_DAYS * 86400_000, now());
+        }
+        const work = recruit({ trader: t, report, data: m === desk ? [...tape] : data, taken: namesOf(snapshot().traders) });
+        let step = work.next();
+        while (!step.done) { await new Promise((r) => setImmediate(r)); step = work.next(); } // alerts keep flowing meanwhile
+        m.replace(t.id, t.gen, step.value, now());
+        log(`[office] ${t.name} went broke after ${report.trades} trades, ${step.value.name} takes the desk`);
+        broadcast('snapshot', snapshot());
+        save();
+      }
+    })().catch((e) => { hireWait = now() + 300_000; log(`[office] hiring: ${String(e?.message).slice(0, 60)}`); }).finally(() => { hiring = null; });
+  }
 
   // --- web server
   const reply = (res, status, body = '', headers = {}) => {
@@ -152,14 +273,14 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
 
   function api(req, res, url) {
     if (!allowed(req, url)) return reply(res, 401, 'Key needed');
-    if (url.pathname === '/api/state') return reply(res, 200, JSON.stringify(desk.snapshot()), { 'content-type': TYPES['.json'] });
+    if (url.pathname === '/api/state') return reply(res, 200, JSON.stringify(snapshot()), { 'content-type': TYPES['.json'] });
     if (url.pathname !== '/api/stream') return reply(res, 404, 'Not found');
     if (clients.size >= maxClients) return reply(res, 503, 'Office is full', { 'retry-after': '30' });
     res.writeHead(200, { ...HEADERS, 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
     if (req.method === 'HEAD') return res.end();
     clients.add(res);
     res.on('close', () => clients.delete(res));
-    res.write(`retry: 5000\n\n${frame('snapshot', desk.snapshot())}`);
+    res.write(`retry: 5000\n\n${frame('snapshot', snapshot())}`);
   }
 
   async function page(req, res, url) {
@@ -216,15 +337,20 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
   return {
     alert,
     poll,
+    pollPit,
+    hire,
     ready,
     get port() { return server.address()?.port ?? null; },
     async close() {
       clearInterval(poller);
+      clearInterval(pitPoller);
       clearInterval(beat);
       for (const res of clients) res.destroy();
       server.close();
       server.closeAllConnections();
+      await hiring;
       await write();
+      await appending;
     },
   };
 }

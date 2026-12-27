@@ -8,6 +8,7 @@ import * as D from './world-draw.js';
 
 const HW = ROOM.w / 2, HD = ROOM.d / 2, H = ROOM.h;
 const WALL = '#dcd8ff', TRIM = '#ffffff', LOW = '#6b52e8', DARK = '#2c2366';
+const OUT = HD - 15; // the props below are placed for a 30 m room; this moves them out to the ends of a longer one
 const SCREEN = { w: 14, h: 5.25, y: 3.72, z: -HD + .3 };
 
 export function createWorld(scene) {
@@ -41,9 +42,9 @@ export function createWorld(scene) {
   });
   props(kits, colliders);
 
-  const floorTex = canvasTexture(1664, 2048);
-  D.drawFloor(floorTex, 32);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, 32), new THREE.MeshToonMaterial({ map: floorTex.texture, gradientMap: ramp }));
+  const floorTex = canvasTexture(1664, (ROOM.d + 2) * 64);
+  D.drawFloor(floorTex, ROOM.d + 2);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d + 2), new THREE.MeshToonMaterial({ map: floorTex.texture, gradientMap: ramp }));
   floor.rotation.x = -Math.PI / 2; floor.position.z = 1; floor.receiveShadow = true;
   root.add(floor);
 
@@ -54,13 +55,13 @@ export function createWorld(scene) {
   root.add(kits.halo.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, map: softDot(), transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })));
   root.add(kits.glass.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, map: streaks(), transparent: true, opacity: .5, depthWrite: false, fog: false, side: THREE.DoubleSide })));
   const globe = new THREE.Mesh(new THREE.SphereGeometry(1.16, 28, 18), glassBall());
-  globe.position.set(-10.3, 2.68, -12.2);
+  globe.position.set(-10.3, 2.68, -12.2 - OUT);
   root.add(globe);
 
   // ---- screens
   const boards = TRADERS.map((t, i) => holoBoard(root, DESKS[i], t));
   const monitors = monitorAtlas(root);
-  plates(root);
+  const drawPlates = plates(root);
   sign(root);
   const wall = wallScreen(root);
   const crown = makeCrown(toon);
@@ -84,6 +85,9 @@ export function createWorld(scene) {
 
   return {
     colliders,
+
+    /** Somebody new has the desk: TRADERS[i] has changed. */
+    reseat(i) { drawPlates(); boards[i].dirty = monitors.dirty[i] = wallDirty = true; },
 
     setDesk(i, view) {
       if (!view || !boards[i]) return;
@@ -147,35 +151,36 @@ export function createWorld(scene) {
   }
 
   function monitorAtlas(parent) {
-    // 8 cells in 2 columns x 4 rows; each cell holds the left and right screen of one desk.
-    const tex = canvasTexture(1024, 640), kit = new Kit({ uv: true }), W = 256, HH = 160;
+    // One cell per desk, in 2 columns; each cell holds the left and right screen of one desk.
+    const W = 256, HH = 160, TH = Math.ceil(DESKS.length / 2) * HH, tex = canvasTexture(1024, TH), kit = new Kit({ uv: true });
     const cell = i => [(i % 2) * 512, Math.floor(i / 2) * HH];
     DESKS.forEach((d, i) => {
       const base = mat(d.x, 0, d.z, 0, d.ry, 0);
       for (const s of [-1, 1]) {
         const g = new THREE.PlaneGeometry(.575, .355), uv = g.attributes.uv, [cx, cy] = cell(i), x0 = cx + (s > 0 ? 0 : W);
-        for (let k = 0; k < 4; k++) uv.setXY(k, (x0 + 2 + uv.getX(k) * (W - 4)) / 1024, 1 - (cy + 2 + (1 - uv.getY(k)) * (HH - 4)) / 640);
+        for (let k = 0; k < 4; k++) uv.setXY(k, (x0 + 2 + uv.getX(k) * (W - 4)) / 1024, 1 - (cy + 2 + (1 - uv.getY(k)) * (HH - 4)) / TH);
         kit.add(g, '#ffffff', mat(0, 0, -.004), P.monitorMatrix(s), base);
       }
     });
     parent.add(kit.mesh(new THREE.MeshBasicMaterial({ map: tex.texture, toneMapped: false })));
-    const dirty = new Array(8).fill(false);
+    const dirty = new Array(DESKS.length).fill(false);
     return {
-      dirty, keys: new Array(8).fill(''),
+      dirty, keys: new Array(DESKS.length).fill(''),
       draw(i, v) { const [x, y] = cell(i); D.drawMonitors(tex.ctx, x, y, W, HH, i, TRADERS[i], v); tex.texture.needsUpdate = true; dirty[i] = false; },
     };
   }
 
   function plates(parent) {
-    const tex = canvasTexture(1024, 576), kit = new Kit({ uv: true });
+    const rows = Math.ceil(DESKS.length / 2), tex = canvasTexture(1024, rows * 144), kit = new Kit({ uv: true });
     const draw = () => { TRADERS.forEach((t, i) => D.drawPlate(tex.ctx, (i % 2) * 512, Math.floor(i / 2) * 144, 512, 144, t)); tex.texture.needsUpdate = true; };
     draw(); document.fonts?.load(D.font(40), 'ABC123$').then(draw, () => {});
     DESKS.forEach((d, i) => {
       const g = new THREE.PlaneGeometry(1.46, .41), uv = g.attributes.uv;
-      for (let k = 0; k < 4; k++) uv.setXY(k, (i % 2 + uv.getX(k)) / 2, 1 - (Math.floor(i / 2) + 1 - uv.getY(k)) / 4);
+      for (let k = 0; k < 4; k++) uv.setXY(k, (i % 2 + uv.getX(k)) / 2, 1 - (Math.floor(i / 2) + 1 - uv.getY(k)) / rows);
       kit.add(g, '#ffffff', mat(0, .36, .415), mat(d.x, 0, d.z, 0, d.ry, 0));
     });
     parent.add(kit.mesh(new THREE.MeshBasicMaterial({ map: tex.texture, vertexColors: true, toneMapped: false })));
+    return draw;
   }
 
   function sign(parent) {
@@ -204,10 +209,10 @@ function lights(root) {
   root.add(new THREE.HemisphereLight('#f4f2ff', '#a98cf5', 1.9));
   // Sun from above the entrance: it falls on faces, because every trader looks that way.
   const sun = new THREE.DirectionalLight('#fff1d6', 2.0);
-  sun.position.set(3.5, 17, 15); sun.target.position.set(0, 0, -1);
+  sun.position.set(4.6, 22, 19.5); sun.target.position.set(0, 0, -1);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -14.5, right: 14.5, top: 15, bottom: -13, near: 2, far: 42 });
+  Object.assign(sun.shadow.camera, { left: -14.5, right: 14.5, top: 20, bottom: -18, near: 2, far: 56 });
   sun.shadow.bias = -.0012; sun.shadow.normalBias = .05; sun.shadow.radius = 3;
   // Cool rim from behind.
   const rim = new THREE.DirectionalLight('#8ab4ff', .9);
@@ -233,7 +238,7 @@ function shell(kits) {
     }
   };
   const paint = WALL;
-  const sideHoles = [-12, -6, 0, 6, 12].map(x => [x, 3.45, 4.9, 4.7]);
+  const sideHoles = [-16, -9.6, -3.2, 3.2, 9.6, 16].map(x => [x, 3.45, 4.9, 4.7]);
   wall(ROOM.d, sideHoles, mat(-HW, 0, 0, 0, Math.PI / 2, 0), paint);
   wall(ROOM.d, sideHoles, mat(HW, 0, 0, 0, -Math.PI / 2, 0), paint);
   wall(ROOM.w, [[-10.25, 3.45, 4.6, 4.7], [10.25, 3.45, 4.6, 4.7]], mat(0, 0, -HD), paint);
@@ -262,12 +267,12 @@ function shell(kits) {
     s.box(9.1, .3, ROOM.d, .08, '#c3b8ff', sx * 8.5, H + .1, 0);
     s.box(.5, .55, ROOM.d, .15, TRIM, sx * 3.85, H - .02, 0);
     g.box(.1, .06, ROOM.d - .4, .02, '#fff6d6', sx * 3.85, H - .31, 0);
-    for (let z = -12; z <= 12; z += 6) s.box(9, .22, .3, .08, '#ddd6ff', sx * 8.4, H - .1, z);
+    for (let z = -18; z <= 18; z += 6) s.box(9, .22, .3, .08, '#ddd6ff', sx * 8.4, H - .1, z);
   }
-  for (let z = -15; z <= 15; z += 5) s.box(7.6, .28, .28, .1, TRIM, 0, H + .06, z);
+  for (let z = -HD; z <= HD; z += 5) s.box(7.6, .28, .28, .1, TRIM, 0, H + .06, z);
   glass.quad(7.2, ROOM.d, '#ffffff', 0, H + .05, 0, Math.PI / 2);
   // Glow lines beside the aisle.
-  for (const sx of [-1, 1]) { g.box(.07, .03, 27, .012, '#7dfcff', sx * 2.62, .012, 1.2); kits.halo.pen().quad(1.6, 30, '#5fdcff', sx * 2.62, .02, 1.2, -Math.PI / 2); }
+  for (const sx of [-1, 1]) { g.box(.07, .03, ROOM.d - 3, .012, '#7dfcff', sx * 2.62, .012, 1.2); kits.halo.pen().quad(1.6, ROOM.d, '#5fdcff', sx * 2.62, .02, 1.2, -Math.PI / 2); }
   // Low stage under the screen.
   solid.box(12, .24, 1.3, .1, '#5a4fd0', 0, .1, -HD + 1); g.box(11.6, .04, .04, .015, '#ff5fd0', 0, .16, -HD + 1.67);
 }
@@ -276,16 +281,17 @@ function shell(kits) {
 function props(kits, col) {
   const box = (x, z, hw, hd, ry = 0) => col.push({ x, z, hw, hd, ry }), dot = (x, z, r) => col.push({ x, z, r });
   box(0, -HD + 1, 6, .65);
-  P.capsuleMachine(kits, -10.3, -12.2, .55); dot(-10.3, -12.2, 1.15);
-  P.rocket(kits, 10.3, -12.2); dot(10.3, -12.2, 1.45);
-  P.crate(kits, -6.9, -12.4, 1, .5, '#7b5cff', { open: true }); dot(-6.9, -12.4, .95);
-  P.crate(kits, 6.9, -12.5, .95, -.5, '#19b8ff'); dot(6.9, -12.5, .9);
-  P.crate(kits, 4.6, 13.3, .8, -2.7, '#ff5fa8'); dot(4.6, 13.3, .75);
-  P.coffee(kits, 12.1, 11.8); box(12.1, 11.8, .5, 2.1); for (const z of [10.6, 11.8, 13]) dot(11.1, z, .26);
-  P.lounge(kits, -9.2, 11.9); dot(-9.2, 11.9, .6);
-  [[-10.9, 12.1, '#35c8ff', 1.4], [-9.1, 13.6, '#ffd23f', 3.1], [-7.6, 12.6, '#7b5cff', -2.1]].forEach(([x, z, c, t]) => { P.beanbag(kits, x, z, c, t); dot(x, z, .72); });
+  const B = -OUT, F = OUT;
+  P.capsuleMachine(kits, -10.3, B - 12.2, .55); dot(-10.3, B - 12.2, 1.15);
+  P.rocket(kits, 10.3, B - 12.2); dot(10.3, B - 12.2, 1.45);
+  P.crate(kits, -6.9, B - 12.4, 1, .5, '#7b5cff', { open: true }); dot(-6.9, B - 12.4, .95);
+  P.crate(kits, 6.9, B - 12.5, .95, -.5, '#19b8ff'); dot(6.9, B - 12.5, .9);
+  P.crate(kits, 4.6, F + 13.3, .8, -2.7, '#ff5fa8'); dot(4.6, F + 13.3, .75);
+  P.coffee(kits, 12.1, F + 11.8); box(12.1, F + 11.8, .5, 2.1); for (const z of [10.6, 11.8, 13]) dot(11.1, F + z, .26);
+  P.lounge(kits, -9.2, F + 11.9); dot(-9.2, F + 11.9, .6);
+  [[-10.9, 12.1, '#35c8ff', 1.4], [-9.1, 13.6, '#ffd23f', 3.1], [-7.6, 12.6, '#7b5cff', -2.1]].forEach(([x, z, c, t]) => { P.beanbag(kits, x, F + z, c, t); dot(x, F + z, .72); });
   const pots = ['#ff7eb6', '#35c8ff', '#ffd23f', '#7b5cff', '#ff8a4d'];
-  [[-12.1, 9, 1.15], [12.1, 8.6, 1.15], [-12.1, 3, 1.2], [12.1, 3, 1.2], [-12.1, -3, 1.2], [12.1, -3, 1.2], [-12.1, -9, 1.2], [12.1, -9, 1.2], [-3.5, 14.2, 1.1], [-12, 14.1, 1.2], [3.3, 14.3, .9]]
+  [...[13, 6.4, 0, -6.4, -12.8].flatMap(z => [[-12.1, z, 1.2], [12.1, z, 1.2]]), [-3.5, F + 14.2, 1.1], [-12, F + 14.1, 1.2], [3.3, F + 14.3, .9]]
     .forEach(([x, z, s], i) => { P.plant(kits, x, z, s, pots[i % 5], i); dot(x, z, .45 * s); });
 }
 
