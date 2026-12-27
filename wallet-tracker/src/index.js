@@ -121,6 +121,12 @@ const signs = env.SIGNS === '0' ? null : createSigns({
 });
 signs?.start();
 
+// Alert office (src/office.js): a read-only game page where paper traders react to the posted alerts.
+// Pretend money only. Off unless OFFICE_KEY is set; loaded on demand, so a fault in it can't stop the bot.
+const office = !env.OFFICE_KEY ? null : await import('./office.js')
+  .then((m) => m.createOffice({ dataDir: resolve(root, env.DATA_DIR || 'data'), getMarket: marketFor, port: env.PORT || 8080, key: env.OFFICE_KEY, webDir: resolve(root, 'office') }))
+  .catch((e) => (log(`[office] off: ${e.message}`), null));
+
 // Daily wallet scout (src/scout.js): early-by-choice buyers of the day's runners, vetted, posted for a human.
 const SCOUT_HOUR = Number(env.SCOUT_HOUR ?? 13);
 // Scout picks are watched read-only for WATCH_DAYS on the free RPC (no Helius credits, no alerts): src/watch.js.
@@ -546,6 +552,7 @@ async function onBuy(buy) {
       // Recorded as a call too, so early no-socials tokens that moon show up in /calls and /mooners.
       tg.post(formatCompact(buy, info, { spentUsd, nth, scout })).then((msgId) => {
         if (msgId) calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: scout ? 'SCOUT' : 'QUIET', hasSocials: false, onCurve: info.onCurve });
+        if (msgId && buy.chain === 'solana') office?.alert({ token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, person, people: buyers.length });
       });
     }
     return;
@@ -606,6 +613,7 @@ async function onBuy(buy) {
     }
     if (buy.side === 'buy' && msgId) {
       calls.record({ chain: buy.chain, token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, who: buy.name, whoKey: person, msgId, tier: tier?.curve ? 'CURVE' : tier?.level || (scout ? 'SCOUT' : null), hasSocials: info.hasSocials, onCurve: info.onCurve, spread: safetyRes?.dump ? (safetyRes.dump.warn ? 'warn' : safetyRes.dump.clean ? 'clean' : 'mid') : null, runner: runner?.score ?? null });
+      if (buy.chain === 'solana') office?.alert({ token: buy.token, symbol: info.symbol, price: info.priceUsd || execPrice, mcap: info.mcap, person, people: buyers.length });
     }
   });
   log(

@@ -58,8 +58,9 @@ export async function launchFacts(rpcUrl, mint, { rpc = rpcHttp, get = fetchJson
  * Quiet one-week test (2026-12-27): does anything known at the buy predict what runs next?
  * Every token a tracked person buys under maxMcap is recorded and followed for 24h, measured from
  * the price a follower gets (first market price a minute or more after the buy), not the wallet's own.
- * All cutoffs are tested side by side, with a bar that allows for how many there are. Three leads from
- * the study of 2,539 past alerts are tested on their own: they were fixed before this data existed.
+ * The goal is the few big runners a week, so hits are 5x and 10x, never 2x. All cutoffs are tested side by
+ * side, with a bar that allows for how many there are. Two leads from the study of 2,539 past alerts are
+ * tested on their own, and one way of trading them: all fixed before this data existed.
  * Alerts are unchanged. One result post at the end; /signs any time.
  */
 export function createSigns({ dataDir, getMarket, facts, post, minMcap = 1500, maxMcap = 20_000, days = 7, followMs = DAY, pollMs = 60_000, now = Date.now }) {
@@ -160,7 +161,7 @@ export function createSigns({ dataDir, getMarket, facts, post, minMcap = 1500, m
     ['Market cap', (t) => t.mcap, [[3000, '$3K'], [5000, '$5K'], [10_000, '$10K']]],
   ];
   const BANDS = [[0, 5, '0-5 min later'], [5, 15, '5-15 min later'], [15, 60, '15-60 min later'], [60, 1440, '1-24h later']];
-  const TESTS = 2 * CUTS.reduce((n, [, , c]) => n + c.length, BANDS.length); // each at 2x and at 4x
+  const TESTS = 2 * CUTS.reduce((n, [, , c]) => n + c.length, BANDS.length); // each at 5x and at 10x
 
   /** z-score of the gap in "hit x", or null when there is too little to compare. */
   function gap(yes, no, x) {
@@ -181,26 +182,32 @@ export function createSigns({ dataDir, getMarket, facts, post, minMcap = 1500, m
     if (!done.length) return [...lines, 'Nothing finished yet.'].join('\n');
     const entries = (l) => l.map((t) => t.entry);
     const base = entries(done);
-    lines.push(`Buying about a minute after the wallet: ${pct(base, 2)} hit 2x · ${pct(base, 4)} hit 4x`);
+    lines.push(`Buying about a minute after the wallet: ${pct(base, 5)} hit 5x · ${pct(base, 10)} hit 10x · ${pct(base, 20)} hit 20x`);
 
-    // The leads, fixed in advance: three tests, so |z| 2.4 is 1 in 20 over all of them.
+    // The leads, fixed in advance: two tests, so |z| 2.24 is 1 in 20 over both.
     const lead = (label, yes, no, x) => {
       const z = gap(yes, no, x);
-      return `${label}: ${pct(yes, x)} vs ${pct(no, x)} hit ${x}x (${yes.length}/${no.length}) · <b>${z == null ? 'too few' : z >= 2.4 ? 'confirmed' : z <= -2.4 ? 'the opposite is true' : 'not confirmed'}</b>`;
+      return `${label}: ${pct(yes, x)} vs ${pct(no, x)} hit ${x}x (${yes.length}/${no.length}) · <b>${z == null ? 'too few' : z <= -2.24 ? 'confirmed' : z >= 2.24 ? 'the opposite is true' : 'not confirmed'}</b>`;
     };
     const devs = done.filter((t) => t.devLaunches);
-    const midDev = (t) => t.devLaunches >= 200 && t.devLaunches < 5000;
+    const mass = (t) => t.devLaunches >= 5000;
     const at5 = done.filter((t) => finished(t.entry5));
-    const steady = (t) => Math.abs(t.entry5.price / t.price - 1) <= 0.15;
+    const x5 = (t) => t.entry5.price / t.entry.price; // about 4 minutes after the entry
     const joins = (a, b) => done.filter((t) => t.second && finished(t.second.entry) && t.second.at - t.at >= a * 60_000 && t.second.at - t.at < b * 60_000).map((t) => t.second.entry);
-    lines.push('', '<b>Leads from the past data</b>',
-      lead('Dev with 200-4,999 launches', entries(devs.filter(midDev)), entries(devs.filter((t) => !midDev(t))), 4),
-      lead('Price within 15% after 5 min', at5.filter(steady).map((t) => t.entry5), at5.filter((t) => !steady(t)).map((t) => t.entry5), 2),
-      lead('Another wallet joins 1-24h later', joins(60, 1440), base, 2));
+    // $100 on every token, 3% costs, out at 10x or after 24h; with a cut, out at 5 min unless it is up enough.
+    const perTrade = (cut) => {
+      const v = at5.map((t) => 97 * (x5(t) < cut ? x5(t) : t.entry.peakX >= 10 ? 10 : t.entry.lastX) - 100);
+      const avg = Math.round(v.reduce((a, b) => a + b, 0) / v.length);
+      return `${avg < 0 ? '-' : '+'}$${Math.abs(avg)}`;
+    };
+    lines.push('', '<b>Big runners rarely come from these</b>',
+      lead('Down 30%+ after 5 min', entries(at5.filter((t) => x5(t) <= 0.7)), entries(at5.filter((t) => x5(t) > 0.7)), 10),
+      lead('Dev with 5,000+ launches', entries(devs.filter(mass)), entries(devs.filter((t) => !mass(t))), 10));
+    if (at5.length) lines.push('', '<b>$100 on every token, out at 10x or 24h</b>', `Hold them all: ${perTrade(0)} a trade`, `Cut at 5 min if down 30%+: ${perTrade(0.7)}`, `Cut at 5 min unless up 50%+: ${perTrade(1.5)}`);
 
     const found = [];
     const row = (sign, label, yes, no) => {
-      const said = [2, 4].map((x) => {
+      const said = [5, 10].map((x) => {
         const z = gap(yes, no, x);
         // |z| 3.3 is 1 in 1,000 for a single test, so about 1 in 20 over all of them.
         const v = z >= 3.3 ? 'better' : z <= -3.3 ? 'worse' : null;
@@ -209,7 +216,7 @@ export function createSigns({ dataDir, getMarket, facts, post, minMcap = 1500, m
       });
       return `${label}: ${said.join(' · ')} (${yes.length}/${no.length})`;
     };
-    lines.push('', '<b>Every cutoff</b>: at or above vs below, hit 2x · hit 4x');
+    lines.push('', '<b>Every cutoff</b>: at or above vs below, hit 5x · hit 10x');
     for (const [sign, of, cuts] of CUTS) {
       const known = done.filter((t) => of(t) != null);
       lines.push('', `<b>${sign}</b>`);

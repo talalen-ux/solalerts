@@ -17,6 +17,16 @@ It needs an **always-on** host (VPS, Railway, Fly). Serverless hosts like Vercel
 
 To change wallets, edit `wallets.csv` and push. Railway redeploys on its own.
 
+## Alert office (3D game page)
+
+Eight paper traders with $10,000 of pretend money each react to the posted alerts. It never holds a wallet, a key or swap code. Off by default.
+
+1. In Railway, add the variable `OFFICE_KEY`: 16 or more random characters that you make up.
+2. In Railway, open the service's Settings, then Networking, and generate a public domain.
+3. Open the domain, pick "Connect to my live alerts" and enter the key.
+
+Anyone with the address can open the page and its replay; live alerts need the key. Wallets show as "Smart wallet N", never by name. The traders' books live in `DATA_DIR/office.json`, so keep `DATA_DIR` on the volume.
+
 ## Sleuth: fast wallet questions
 
 `research/sleuth.mjs` answers "same person?", "did they touch this token?" and "who launched and bought first?"

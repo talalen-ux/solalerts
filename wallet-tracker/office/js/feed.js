@@ -1,0 +1,228 @@
+// Where the numbers come from: the live server when there is one, otherwise a replay of real past alerts.
+// The replay runs the same paper-trading desk (desk.js) in the browser, on compressed time. No trading code here.
+import { createDesk } from './desk.js';
+import { TRADERS } from './layout.js';
+
+export const BASE_SPEED = 120;       // replay seconds per real second at speed 1
+const BEAT = 2 * 60_000;             // held coins get their last known price again this often (replay time)
+const SNAP_MS = 400;                 // at most this often to the page
+const KEY = 'officeKey';
+
+/** Turns demo.json into one list ordered by time: real alerts and real price points, nothing in between is made up. */
+export function buildTimeline(demo) {
+  const out = [];
+  for (const { path, ...alert } of demo.alerts || []) {
+    if (!alert.token || !Number.isFinite(alert.at)) continue;
+    if (alert.price > 0) out.push({ t: alert.at, token: alert.token, price: alert.price });
+    out.push({ t: alert.at, alert });
+    for (const [min, x] of path || []) if (min > 0 && x > 0 && alert.price > 0) out.push({ t: alert.at + min * 60_000, token: alert.token, price: alert.price * x });
+  }
+  return out.map((e, i) => [e, i]).sort((a, b) => a[0].t - b[0].t || a[1] - b[1]).map(([e]) => e);
+}
+
+/** Deterministic replay. advance(to) plays everything up to that moment; reset(to) starts over silently at it. */
+export function createReplay(demo, { traders = TRADERS, make = createDesk } = {}) {
+  const line = buildTimeline(demo);
+  const from = Number.isFinite(demo.from) ? demo.from : line[0]?.t ?? 0;
+  const to = Math.max(from + 60_000, Number.isFinite(demo.to) ? demo.to : line.at(-1)?.t ?? 0);
+  let desk, clock, next, beat, last, quiet, listener = null;
+
+  function begin() {
+    clock = from; next = 0; beat = from + BEAT; last = new Map(); quiet = false;
+    desk = make({ traders, now: () => clock });
+    desk.on((e) => { if (!quiet) listener?.(e); });
+  }
+  const price = () => {
+    const map = {};
+    for (const token of desk.held()) if (last.has(token)) map[token] = last.get(token);
+    desk.prices(map, clock);
+  };
+  function advance(until) {
+    until = Math.min(until, to);
+    while (true) {
+      const t = Math.min(next < line.length ? line[next].t : Infinity, beat);
+      if (t > until) break;
+      clock = t;
+      let changed = false;
+      while (next < line.length && line[next].t === t) {
+        const e = line[next++];
+        if (e.alert) { if (changed) { price(); changed = false; } desk.alert(e.alert); } else { last.set(e.token, e.price); changed = true; }
+      }
+      if (t >= beat) { beat = t + BEAT; changed = true; }
+      if (changed) price();
+    }
+    clock = Math.max(clock, until);
+  }
+  begin();
+  const api = {
+    from, to, advance,
+    get clock() { return clock; },
+    get done() { return clock >= to; },
+    snapshot: () => desk.snapshot(),
+    onEvent(fn) { listener = fn; },
+    reset(at = from) { begin(); quiet = true; advance(at); quiet = false; },
+    /** Plays the whole thing once, silently, and picks a moment with open positions and plenty about to happen. */
+    lively(ahead = 3 * 3600_000) {
+      const events = [], open = [], keep = listener;
+      begin();
+      listener = (e) => events.push({ t: e.at, w: e.type === 'buy' ? 0.3 : e.pnl > 30 ? 3 : 1 });
+      const step = 30 * 60_000, a = from + (to - from) * 0.2, b = from + (to - from) * 0.75;
+      for (let t = from; t <= to; t += step) { advance(t); open.push({ t, n: desk.snapshot().traders.reduce((s, x) => s + (x.open.length > 0), 0) }); }
+      listener = keep;
+      let best = a, score = -1;
+      for (const o of open) {
+        if (o.t < a || o.t > b) continue;
+        const s = events.reduce((n, e) => n + (e.t > o.t && e.t <= o.t + ahead ? e.w : 0), 0) * Math.min(1, o.n / 6);
+        if (s > score) { score = s; best = o.t; }
+      }
+      const first = events.find((e) => e.t > best);
+      // About four real seconds of calm, then the first trade.
+      return first ? Math.max(best, first.t - 4000 * BASE_SPEED) : best;
+    },
+  };
+  return api;
+}
+
+export const backoff = (n, rnd = Math.random) => Math.min(30_000, 1000 * 2 ** Math.min(n, 5)) * (0.75 + rnd() * 0.5);
+
+function readKey() {
+  let key = '';
+  try {
+    key = new URLSearchParams(location.hash.slice(1)).get('key') || '';
+    if (key) localStorage.setItem(KEY, key); else key = localStorage.getItem(KEY) || '';
+  } catch { /* storage may be blocked */ }
+  return key;
+}
+
+const isSnapshot = (s) => !!s && Array.isArray(s.traders) && s.traders.length > 0;
+
+/** createFeed().start({ onSnapshot, onEvent, onStatus, onProgress }) */
+export function createFeed({ base = '', demoUrl = 'demo.json' } = {}) {
+  let cb = {}, mode = null, speed = 1, stopped = false, status = { mode: 'replay', clock: Date.now(), speed: 1 };
+  let replay = null, startAt = 0, timer = 0, lastTick = 0, lastSnap = 0;
+  let es = null, retry = 0, retryTimer = 0, seenAt = 0, watchdog = 0, joining = false;
+  const key = typeof location === 'undefined' ? '' : readKey();
+  const url = (p) => `${base}api/${p}${key ? `?key=${encodeURIComponent(key)}` : ''}`;
+  const say = (extra) => { status = { ...status, ...extra }; cb.onStatus?.(status); };
+  const hidden = () => typeof document !== 'undefined' && document.hidden;
+
+  // ---- live
+  let refused = false;               // the server said the key is wrong: asking again is pointless
+  async function getState() {
+    if (!key) return null;           // the live server always wants a key; without one this is the public replay
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 6000);
+    try {
+      const res = await fetch(url('state'), { signal: stop.signal, cache: 'no-store', headers: { accept: 'application/json' } });
+      refused = res.status === 401 || res.status === 403;
+      if (!res.ok || !/json/.test(res.headers.get('content-type') || '')) return null;
+      const body = await res.json(), s = body?.snapshot ?? body;
+      return isSnapshot(s) ? s : null;
+    } catch { return null; } finally { clearTimeout(t); }
+  }
+  function snap(s) { seenAt = Date.now(); say({ mode: 'live', clock: s.at || seenAt, speed: 1, connected: true }); cb.onSnapshot?.(s); }
+  function message(ev) {
+    seenAt = Date.now();
+    let d; try { d = JSON.parse(ev.data); } catch { return; }
+    if (isSnapshot(d)) snap(d);
+    else if (isSnapshot(d?.snapshot)) snap(d.snapshot);
+    else {
+      const e = d?.event && typeof d.event === 'object' ? d.event : d;
+      if (e?.type === 'buy' || e?.type === 'sell') { if (!hidden()) cb.onEvent?.(e); }
+    }
+  }
+  function stream() {
+    es?.close();
+    const mine = es = new EventSource(url('stream'));
+    for (const type of ['message', 'snapshot', 'state', 'event', 'trade', 'buy', 'sell']) mine.addEventListener(type, message);
+    mine.onopen = () => { if (es === mine) { retry = 0; seenAt = Date.now(); say({ connected: true }); } };
+    mine.onerror = () => { if (es === mine) lost(); };
+  }
+  // A dropped stream stays "live" (reconnecting): old replay trades must never pass for live ones.
+  function lost() {
+    es?.close(); es = null; clearTimeout(retryTimer);
+    if (stopped) return;
+    say({ connected: false });
+    retryTimer = setTimeout(join, backoff(retry++));
+  }
+  async function join() {
+    if (joining || stopped) return;
+    joining = true; clearTimeout(retryTimer);
+    const s = await getState();
+    joining = false;
+    if (stopped) return;
+    if (!s) { lost(); return; }
+    snap(s); if (!es) stream();
+  }
+
+  // ---- replay
+  function sendReplay(force) {
+    const now = performance.now();
+    if (!force && now - lastSnap < SNAP_MS) return;
+    lastSnap = now;
+    say({ mode: 'replay', clock: replay.clock, speed });
+    cb.onSnapshot?.(replay.snapshot());
+  }
+  function tick() {
+    const now = performance.now(), dt = now - lastTick;
+    lastTick = now;
+    if (hidden()) { lastTick = now - dt; return; }                // made up in one silent step on return
+    const silent = dt > 2000;
+    if (silent) replay.onEvent(null);
+    replay.advance(replay.clock + dt * BASE_SPEED * speed);
+    if (silent) replay.onEvent((e) => cb.onEvent?.(e));
+    if (replay.done) { replay.reset(startAt); cb.onRestart?.(); sendReplay(true); } else sendReplay(silent);
+  }
+  async function startReplay() {
+    const res = await fetch(demoUrl);
+    if (!res.ok) throw new Error(`Could not load the replay (${res.status})`);
+    replay = createReplay(await res.json());
+    if (stopped) return;
+    startAt = replay.lively();
+    replay.reset(startAt);
+    replay.onEvent((e) => cb.onEvent?.(e));
+    mode = 'replay'; lastTick = performance.now(); sendReplay(true);
+    timer = setInterval(tick, 100);
+  }
+
+  /** A key but no answer: maybe the bot is restarting. Keep looking while the replay runs, then switch over. */
+  function lookForLive(n = 0) {
+    if (refused || stopped) return;
+    retryTimer = setTimeout(async () => {
+      const s = hidden() ? null : await getState();
+      if (stopped) return;
+      if (s) goLive(s); else lookForLive(Math.min(n + 1, 3));
+    }, 30_000 * 2 ** n);
+  }
+  function goLive(s) {
+    if (mode === 'replay') { clearInterval(timer); cb.onRestart?.(); }
+    mode = 'live'; snap(s); stream();
+    clearInterval(watchdog);
+    watchdog = setInterval(() => { if (!hidden() && es && Date.now() - seenAt > 90_000) join(); }, 15_000);
+  }
+
+  function onVisible() {
+    if (hidden() || stopped) return;
+    if (mode === 'live') { retry = 0; join(); } else if (mode === 'replay') tick();
+  }
+
+  return {
+    get status() { return status; },
+    async start(callbacks) {
+      cb = callbacks || {};
+      const s = await getState();
+      if (stopped) return;
+      if (s) goLive(s);
+      else { await startReplay(); if (key) lookForLive(); }
+      document.addEventListener('visibilitychange', onVisible);
+      window.addEventListener('online', onVisible);
+    },
+    setSpeed(n) {
+      if (mode !== 'replay' || ![1, 2, 4].includes(n)) return;
+      tick(); speed = n; sendReplay(true);
+    },
+    stop() {
+      stopped = true; clearInterval(timer); clearInterval(watchdog); clearTimeout(retryTimer); es?.close();
+      document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('online', onVisible);
+    },
+  };
+}

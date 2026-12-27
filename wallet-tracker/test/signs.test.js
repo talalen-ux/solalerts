@@ -123,17 +123,35 @@ async function run(s, n, before, after) {
   return s.signs.summary();
 }
 
-test('every cutoff is tested at 2x and 4x, and only a gap bigger than luck is called', async () => {
+test('every cutoff is tested at 5x and 10x, and only a gap bigger than luck is called', async () => {
   let made = 0;
   const s = setup({ facts: async () => ({ launchAt: null, devLaunches: made }) });
   const text = await run(s, 60, (i) => {
-    made = i < 30 ? 1 : 400;
+    made = i < 30 ? 1 : 6000;
     return s.signs.note({ token: `T${i}pump`, person: 'a', price: 0.000005 });
-  }, (i) => (i < 24 || i === 40 ? 5 : 0.8));
-  assert.match(text, /\n300\+: 3% vs 80% · 3% vs 80% \(30\/30\)\n1000\+: – vs 42% · – vs 42% \(0\/60\)/);
-  assert.match(text, /Dev with 200-4,999 launches: 3% vs 80% hit 4x \(30\/30\) · <b>the opposite is true/);
-  assert.match(text, /Beats luck across 40 tests: Dev launches 2\+ is worse at 2x/);
+  }, (i) => (i < 24 || i === 40 ? 12 : 0.8));
+  assert.match(text, /\n300\+: 3% vs 80% · 3% vs 80% \(30\/30\)/);
+  assert.match(text, /Dev with 5,000\+ launches: 3% vs 80% hit 10x \(30\/30\) · <b>confirmed/);
+  assert.match(text, /Beats luck across 40 tests: Dev launches 2\+ is worse at 5x/);
   assert.ok(text.length < 4000, 'fits one Telegram message');
+});
+
+test('the money lines: hold everything, or cut at 5 minutes', async () => {
+  const s = setup();
+  for (let i = 0; i < 4; i++) {
+    await s.signs.note({ token: `T${i}pump`, person: 'a', price: 0.000005 });
+    s.prices[`T${i}pump`] = { price: 0.000005 };
+  }
+  const go = async (x) => { x.forEach((v, i) => { s.prices[`T${i}pump`] = { price: 0.000005 * v }; }); await s.signs.poll(); };
+  s.t += 61_000;
+  await go([1, 1, 1, 1]);
+  s.t += 5 * 60_000;
+  await go([2, 0.5, 1, 1]); // one moving, one down by half, two flat
+  await go([12, 0.1, 0.1, 0.1]);
+  await go([12, 0.1, 0.1, 0.1]);
+  s.t += 25 * H;
+  // 97% of the average of 10, .1, .1, .1 · 10, .5, .1, .1 · 10, .5, 1, 1
+  assert.match(s.signs.summary(), /Hold them all: \+\$150 a trade\nCut at 5 min if down 30%\+: \+\$159\nCut at 5 min unless up 50%\+: \+\$203/);
 });
 
 test('the 2nd wallet is judged from its own time, not the first buyer\'s price', async () => {
@@ -144,13 +162,13 @@ test('the 2nd wallet is judged from its own time, not the first buyer\'s price',
   }
   s.t += 61_000;
   await s.signs.poll();
-  for (let i = 0; i < 25; i++) { // joins after a 5x
-    s.prices[`T${i}pump`] = { price: 0.00001 };
-    await s.signs.note({ token: `T${i}pump`, person: 'b', price: 0.00001 });
+  for (let i = 0; i < 25; i++) { // joins after a 12x
+    s.prices[`T${i}pump`] = { price: 0.000024 };
+    await s.signs.note({ token: `T${i}pump`, person: 'b', price: 0.000024 });
   }
   for (let i = 0; i < 4; i++) { s.t += 61_000; await s.signs.poll(); }
   s.t += 25 * H;
-  assert.match(s.signs.summary(), /a minute after the wallet: 100% hit 2x[\s\S]*0-5 min later: 0% vs 100% · 0% vs 100% \(25\/25\)/);
+  assert.match(s.signs.summary(), /a minute after the wallet: 100% hit 5x[\s\S]*0-5 min later: 0% vs 100% · 0% vs 100% \(25\/25\)/);
 });
 
 test('launchFacts finds the dev behind a fee-share account, and refuses a dev that does not own the coin', async () => {
