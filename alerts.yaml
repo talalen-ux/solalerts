@@ -9459,3 +9459,6 @@ alert2:
 #   152's new alarm comes almost entirely from the $45-100k band: the 20 extra alerts there since c204
 #   reached 2x once. This is the clearest day yet for the cap. Still waiting for the user's word.
 #   RH backtests: 3 this run (sequential); 12-27 total 3.
+
+# 6H REVIEW 2026-12-27 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
+#   attempts). 242nd review in a row. No changes.
