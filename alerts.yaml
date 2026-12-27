@@ -9547,3 +9547,25 @@ alert2:
 
 # 6H REVIEW 2026-12-27 18:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 244th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 207 (2026-12-27 18:48 UTC): BASELINE (207 % 3 = 0) + ROLLBACK CHECK on 152,
+#   no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Burst easing: sends 24h 152 36, 154 0, 155 9.
+#   152 72h n=93, 2x+ 46.2%, 5x+ 9, median 1.94x; scalp_2 ev -0.093 / ev_lcb -0.196 -> ALARM 3
+#     (ROLLBACK advice).
+#   155 72h n=50, 2x+ 74.0%, 5x+ 11, median 2.81x; scalp_2 ev +0.251 / ev_lcb +0.111 -> OK.
+#   Baselines (168h): 152 n=255, ev_lcb -0.055 FAIL (19) - "DISABLE or REPLACE", not actioned;
+#     155 n=102, 2x+ 71.6%, ev_lcb +0.124 PASS (2nd in a row).
+#   ROLLBACK CHECK (same 72h, 1 backtest): target (4x) n=98, 2x+ 48.0%, scalp lcb -0.172 vs live
+#     -0.196 -> 4 more 2x tokens, small; it failed the 30-day bar at c202 (720h ladder lcb -0.063)
+#     -> not a valid better target -> SKIPPED.
+#   candidates.py: [] (12th cycle in a row).
+#   cap-45k gate refresh (2 backtests, sequential):
+#     cap45 168h n=148, 2x+ 68.2%, 10x+ 3; scalp_2 ev +0.179 / lcb +0.098
+#     live  168h n=255, 2x+ 54.5%;        scalp_2 ev +0.009 / lcb -0.054
+#     removed $45-100k 168h n=107, 2x+ 35.5%, 10x+ 0; scalp_2 ev -0.226
+#     cap45 72h n=61, 2x+ 63.9% vs removed 72h n=32, 2x+ 12.5% (scalp_2 ev -0.511)
+#   ledger eval: DEPLOY ADVICE slot 152 <- c207-cap45 (ev_lcb +0.098). NOT deployed: needs the
+#     user's word (re-attempt used at c195). The cap is also the baseline's REPLACE answer: it is
+#     the only passing challenger, and the restore target fails the 30-day bar.
+#   RH backtests: 7 this run (sequential); 12-27 total 18.

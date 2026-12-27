@@ -149,9 +149,9 @@
    "wins": 0
   },
   "queue": {
-   "sum_delta": 0.5919,
-   "tests": 5,
-   "wins": 5
+   "sum_delta": 0.7443,
+   "tests": 6,
+   "wins": 6
   },
   "queue:155_top30_ratio4": {
    "sum_delta": 0.11,
@@ -526,6 +526,12 @@
    "passed": 1,
    "run": "runs/c204_eval.json",
    "tested": 1
+  },
+  {
+   "at": "2026-12-27T18:49:07Z",
+   "passed": 1,
+   "run": "runs/c207_eval.json",
+   "tested": 1
   }
  ],
  "facts": [
@@ -662,7 +668,8 @@
   "[2026-12-26] c204 baseline: 152 alarm cleared (72h lcb -0.091), 168h -0.033 FAIL18; 155 168h +0.145 PASS. cap45 gate: 168h lcb +0.116 vs -0.033, removed n=133 2x+ 39% ev -0.181 -> DEPLOY ADVICE (strongest yet), not deployed, needs user. LIBRE 9.7x caught.",
   "[2026-12-27] c205 health: 152 alarm 1 (72h n=105 lcb -0.207) driven by the 45-100k band: removed n=37 2x+ 13.5% vs kept n=68 61.8%. 155 OK (lcb +0.040). No candidates (10th).",
   "[2026-12-27] d1227 + weekly law review: cap45 forward week kept n=158 2x+ 65.8% scalp lcb +0.070 vs removed n=119 2x+ 36.1% lcb -0.303. Hooked sell-test law CHALLENGED (4 hooked mooners rtb<0.1 but 200+ sellers, sell vol > 50% buy vol). Ratio-5 cost JELLYT/Hedwig today; template count 34.",
-  "[2026-12-27] c206 health: 152 alarm 2 (72h n=97 lcb -0.204) -> rollback check: 4x target n=99 2x+ 46.5% vs 45.4%, within noise, failed 720h bar at c202 -> skipped. 155 OK (lcb +0.061). candidates [] 11th."
+  "[2026-12-27] c206 health: 152 alarm 2 (72h n=97 lcb -0.204) -> rollback check: 4x target n=99 2x+ 46.5% vs 45.4%, within noise, failed 720h bar at c202 -> skipped. 155 OK (lcb +0.061). candidates [] 11th.",
+  "[2026-12-27] c207 baseline: 152 alarm 3 (72h lcb -0.196), 168h -0.055 FAIL19; 155 PASS +0.124. Rollback 4x slightly better on 72h, fails 720h -> skipped. cap45 gate: 168h lcb +0.098 vs -0.054, removed n=107 2x+ 35.5% -> DEPLOY ADVICE, not deployed, needs user."
  ],
  "held": [
   "f442cb1e1265",
@@ -672,16 +679,16 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 2,
+   "alarms": 3,
    "baseline": {
-    "ev_lcb": -0.033,
+    "ev_lcb": -0.0545,
     "hours": 168.0,
-    "n": 299,
-    "source": "2026-12-26T18:48:59Z"
+    "n": 255,
+    "source": "2026-12-27T18:48:45Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 18,
+   "failures": 19,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -713,10 +720,10 @@
   "155": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.1451,
+    "ev_lcb": 0.1235,
     "hours": 168.0,
-    "n": 114,
-    "source": "2026-12-26T18:48:59Z"
+    "n": 102,
+    "source": "2026-12-27T18:48:45Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
    "failures": 0,
@@ -866,9 +873,9 @@
   "64a4f9ae1b4b": {
    "arm": "queue",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 45000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
-   "date": "2026-12-26T18:49:14Z",
-   "ev_lcb": 0.1158,
-   "n": 166,
+   "date": "2026-12-27T18:49:07Z",
+   "ev_lcb": 0.0979,
+   "n": 148,
    "pass": true,
    "slot": "152"
   },
@@ -1091,6 +1098,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-27T10:48:56Z",
+ "updated": "2026-12-27T18:49:20Z",
  "version": 1
 }
