@@ -9447,3 +9447,15 @@ alert2:
 
 # 6H REVIEW 2026-12-27 00:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 241st review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 205 (2026-12-27 02:48 UTC): HEALTH (205 % 3 = 1), no deployment.
+#   Live conditions match memory (edits 6/8/3). Burst: 152 sent 69 in 24h (+27 since c204), 155 41.
+#   152 72h n=105, 2x+ 44.8%, 10x+ 1, median 1.92x; scalp_2 ev -0.111 / ev_lcb -0.207 -> alarm 1.
+#   155 72h n=56,  2x+ 67.9%, 5x+ 11, median 2.68x; scalp_2 ev +0.175 / ev_lcb +0.040 -> OK.
+#   candidates.py: [] (10th cycle in a row).
+#   WHERE THE BURST WENT (1 backtest - cap-45k split of the same 72h):
+#     kept  < $45k      n=68, 2x+ 61.8%; scalp_2 ev +0.099 / lcb -0.024
+#     removed $45-100k  n=37, 2x+ 13.5% (5 of 37), 5x+ 1; scalp_2 ev -0.498 / lcb -0.582
+#   152's new alarm comes almost entirely from the $45-100k band: the 20 extra alerts there since c204
+#   reached 2x once. This is the clearest day yet for the cap. Still waiting for the user's word.
+#   RH backtests: 3 this run (sequential); 12-27 total 3.
