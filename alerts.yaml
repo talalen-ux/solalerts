@@ -9462,3 +9462,69 @@ alert2:
 
 # 6H REVIEW 2026-12-27 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 242nd review in a row. No changes.
+
+# DAILY OPS 2026-12-27 (07:06 UTC) + WEEKLY LAW REVIEW:
+# 1) Solana fill scorecard: SKIPPED - defirobot unreachable (502 at 06:32; 242nd review in a row).
+#   RH scorecard (24h) - the burst continues:
+#   152 n=68, 2x+ 47.1%, 5x+ 5, median 1.96x; scalp_2 ev -0.083 / ev_lcb -0.202. Best: LIBRE $20.3k
+#     9.7x, Takin 0x04ea $22.2k 8.0x, PYTHIA 0x911a $23.2k 7.0x, PYTHIA 0x46c8 $29.7k 7.0x,
+#     Cryptokoin $23.4k 5.6x, MEMOZ $19.6k 5.0x, DEX $19.7k 4.9x.
+#   155 n=41, 2x+ 75.6%, 5x+ 9, median 2.74x; scalp_2 ev +0.271 / ev_lcb +0.117. Best: LIBRE 7.8x,
+#     OI 7.5x, SUNPAD 7.1x, Takin 6.8x, DAF 6.4x, GUS 5.8x, PYTHIA 0x46c8 5.6x, UDTF 5.4x.
+# 2) Top mooners (24h, buyers >= 100):
+#   HOOKED plain v4 (154's domain), all missed by 154: ERRB 0x7289 146x (76x now), PNPFF 0xe15a 101x
+#     (51x now), SKYNETCAT 0x1273 43x (12x), FMOTH 0xd2ea 35x (34x, 1.4h old), CatCursor 0xd8d8 26x
+#     (8.3x). Wall: round_trip_back < 0.1 on all five (154 needs >= 0.9). See law review below.
+#   PLAIN v4, caught: Takin 11.3x, PYTHIA 0x46c8 12.2x (both filters, holding ~9.7x), LIBRE 12.6x,
+#     PYTHIA 0x911a 10.4x, Cryptokoin 8.2x, DEX 6.1x, Limoncello 5.4x (152; these five are back to
+#     their ~$15.7k launch price), MEMOZ 6.3x (holding).
+#   PLAIN template drains ($1,570 floor):
+#     caught by 155 at $15.8-17.7k and ran 5.4-7.5x first: OI (39x from launch, floor $784), DAF
+#       18x, SUNPAD 18x, GUS 15x, UDTF 14x. DAF/SUNPAD/GUS/UDTF launched at $6,265-6,268 within 20
+#       minutes of each other (148-162 buyers): one operator.
+#     missed, blocked ONLY by ratio-5 (2 backtests): JELLYT 0xe546 (would have entered $15.4k ->
+#       9.7x) and Hedwig 0x761c ($19.7k -> 9.2x). Both drained to $1,572-1,579.
+#   Template count 27 -> 34. No plain non-drain mooner was missed.
+# 3) Watchlist (repeat names): PYTHIA x4 in 2 days (0x46c8 holding 9.8x, 0x911a back to launch,
+#   0xa1d0 pons, 0xd682 3.4x from $50k); JELLYT x3 (two alerted at $79k / $99k -> 1.7x / 1.2x on
+#   12-26, 0xe546 template drain); DEX + DEXPAID (152: 4.9x / 3.9x); LIBRE + CUBALIBRE (9.7x / 3.3x).
+# 4) EXPERIMENT - 152 cap-45k, forward day 7 (1 backtest):
+#     kept < $45k       n=50, 2x+ 62.0%, 5x+ 5; scalp_2 ev +0.102 / lcb -0.042
+#     removed $45-100k  n=18, 2x+ 5.6% (1 of 18: Happyfeet $45.2k 4.1x); scalp_2 ev -0.597
+#   Seven forward days combined (12-21..12-27):
+#     kept    n=158, 2x+ 65.8%, 10x+ 3; scalp_2 ev +0.149 / lcb +0.070; ladder_3_10 ev -0.041
+#     removed n=119, 2x+ 36.1%, 10x+ 0; scalp_2 ev -0.218 / lcb -0.303; ladder_3_10 ev -0.472
+#   Forward week done: the cap holds on every day but one (12-26: HELP 7.7x). Still waiting for the
+#   user's word.
+#   RH backtests: 5 this run; 12-27 total 8.
+# 5) WEEKLY LAW REVIEW (12-21..12-27):
+#   HELD:
+#     - Round-trip law: LIBRE 12.6x, PYTHIA 0x911a 10.4x, Cryptokoin, DEX, Limoncello all back to
+#       launch; 7 template drains to the floor. The 2x/ladder exit is what pays.
+#     - Entry-band law (d1220): confirmed by a full forward week (above). 152's alarms this week
+#       (1 -> 4 at c198-c203, 1 again at c205) came from the $45-100k band (c205: 5 of 37 reached 2x).
+#     - 720h rule: used as a gate - the 152 rollback target (4x) was slightly better on 72h at c202
+#       and c203 but failed the 30-day bar (ladder lcb -0.063), so both rollbacks were skipped.
+#     - Regime law: thin holiday flow 12-24..12-26 (152 n=8/day), then a burst from the 26th
+#       afternoon (152 69/24h); 155 stayed positive through it (168h PASS at c204, first in weeks).
+#     - Copies > unique tickers: PYTHIA x4, JELLYT x3 - copies keep appearing; no change.
+#   CHALLENGED (not changed):
+#     - Hooked sell-test law. ERRB, PNPFF, SKYNETCAT and CatCursor read round_trip_back < 0.1, yet each
+#       has 200+ distinct sellers and sell volume above half of buy volume (ERRB 862 sells / 933
+#       buys). So real sellers do get money out. Either the simulation measures an instant-sell tax
+#       that fades with holding time, or it misreads these hooks. Backtests cannot tell (they model
+#       the multiple, not the exit). The user's tiny test trade (EDUCK / CLANK, ~$5, sell within a
+#       minute) is the direct test; a second trade after holding ~1h would test the fade theory.
+#       154 stays as is.
+#     - Ratio-5 law: today it cost 2 template tokens (JELLYT 9.7x, Hedwig 9.2x from entry, both then
+#       drained), while 5 of the same template passed 155 and ran 5.4-7.5x first. Net keep: no new
+#       out-of-sample evidence that relaxing ratio-5 helps (the organic 2x stream failed at c179/c181).
+#   NEW:
+#     - The $1,570-floor template now often runs 5x+ past our entry before it drains (5 of 7 today).
+#       With a 2x exit these are wins; holding them is a total loss.
+#   BROKE: nothing. No filter changed all week (edits 6/8/3).
+#   PROCESS: Solana skipped all week (reviews 217-242: sign-in refused to 12-23, then 502).
+#     Workflow not used in unattended runs despite repeated ultracode reminders (rule). One slip:
+#     two parallel backtests at c198 (rule: sequential) - corrected since. token_history still
+#     needs the user's pre-approval, so calibration stays blocked. candidates.py returned [] for
+#     10 cycles: the only live idea is the cap, which is the user's call.
