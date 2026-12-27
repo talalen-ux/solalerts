@@ -106,7 +106,7 @@ test('/calls scores the runner score against results', async () => {
   assert.match(c.summary(24), /Runner score: 🚀 3-4 1\/1 · 1-2 0\/1 · 0 0\/1 hit 2x/);
 });
 
-test('/topperformers ranks wallets by hit rate and lists runners and noisy wallets', async () => {
+test('/topperformers ranks every wallet with a 2x by its best call and lists noisy wallets', async () => {
   const peaks = { A1: 3, A2: 2.5, A3: 1.2, B1: 1, B2: 1, B3: 1, B4: 1, B5: 1.1, C1: 40, D1: 6.2, E1: 1.5 };
   const c = createCalls({ dataDir: mkdtempSync(join(tmpdir(), 'calls-')), getPrices: async (_, ts) => new Map(ts.map((t) => [t, peaks[t]])), reply: () => {} });
   for (const t of ['A1', 'A2', 'A3']) c.record({ chain: 'solana', token: t, symbol: t, price: 1, who: 'alice' });
@@ -117,10 +117,7 @@ test('/topperformers ranks wallets by hit rate and lists runners and noisy walle
   await c.poll(); await c.poll();
   const out = c.performers(24);
   assert.match(out, /Top performers, last 24h/);
-  assert.match(out, /1\. alice: 2\/3 hit 2x \(67%\)/);
-  assert.match(out, /Found 10x\+ runners[\s\S]*carl: 40x \$MOON/);
-  assert.match(out, /under 3 calls<\/b>\ndora: 1\/1 hit 2x · best 6\.2x \$MID/); // 1-2 calls, 2x to 10x
-  assert.equal(out.match(/carl/g).length, 1, 'a 10x+ runner is not listed twice');
+  assert.match(out, /1\. carl: 40x \$MOON · 1\/1 hit 2x \(100%\)\n2\. dora: 6\.2x \$MID .*\n3\. alice: 3\.0x \$A1 · 2\/3 hit 2x \(67%\)/);
   assert.doesNotMatch(out, /eve/);
   assert.match(out, /Many calls, few hits[\s\S]*bob: 0\/5/);
   assert.match(c.performers(720), /all time/);

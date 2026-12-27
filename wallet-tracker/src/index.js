@@ -177,7 +177,7 @@ const HELP = [
   '/top: wallets ranked by PnL (realized + open positions)',
   '/menu: tap-button menu (pin it in the channel)',
   '/calls [24h|7d]: our calls ranked by peak x since the alert, with hit rate per alert type',
-  '/topperformers [1d|7d|all]: every wallet ranked by how its calls did (default 1d)',
+  '/topperformers [1d|7d|all]: wallets ranked by their best call (default 1d)',
   '/scouts: who is first into tokens that run',
   '/mooners [24h|7d|30d]: every call that ran 5x+ since the call (default 7d)',
   '/stats: hit-rate leaderboard (buys reaching 2x in 24h)',
