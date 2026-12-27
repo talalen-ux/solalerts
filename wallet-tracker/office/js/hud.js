@@ -340,8 +340,8 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
       h('p.paper', {}, 'Paper trading · pretend money'),
       play,
       controls(),
-      // A copy hosted on claude.ai can only replay, so it never asks for the key.
-      h('details', { hidden: /claude/i.test(location.hostname) },
+      // Copies hosted away from the bot (claude.ai, Vercel) can only replay, so they never ask for the key.
+      h('details', { hidden: /claude|vercel/i.test(location.hostname) },
         h('summary', {}, 'Connect to my live alerts'),
         h('form', { onsubmit: (e) => { e.preventDefault(); const v = keyInput.value.trim(); if (v) saveKey(v); else { text(keyNote, 'Paste your key first.'); keyInput.focus(); } } },
           h('label', { for: 'office-key' }, 'Office key'),
