@@ -12,6 +12,7 @@ import { startFirstAlerts } from './firstalert.js';
 import { createLinkWatch, usedBefore, isLinkedName, formatRundown } from './linkwatch.js';
 import { formatBuy, formatCompact } from './format.js';
 import { createCalls } from './calls.js';
+import { createSigns, launchFacts } from './signs.js';
 import { createSettings } from './settings.js';
 import { focusCheck } from './focus.js';
 import { createScout } from './scout.js';
@@ -111,6 +112,15 @@ const calls = createCalls({
 });
 if (env.MILESTONES !== '0') calls.start();
 
+// Quiet one-week test of the under-$20K signs (src/signs.js). Alerts are unchanged. SIGNS=0 turns it off.
+const signs = env.SIGNS === '0' ? null : createSigns({
+  dataDir: resolve(root, env.DATA_DIR || 'data'),
+  getMarket: marketFor,
+  facts: (mint) => launchFacts(env.LINK_HISTORY_RPC || 'https://api.mainnet-beta.solana.com', mint),
+  post: (t) => tg.post(t),
+});
+signs?.start();
+
 // Daily wallet scout (src/scout.js): early-by-choice buyers of the day's runners, vetted, posted for a human.
 const SCOUT_HOUR = Number(env.SCOUT_HOUR ?? 13);
 // Scout picks are watched read-only for WATCH_DAYS on the free RPC (no Helius credits, no alerts): src/watch.js.
@@ -184,6 +194,7 @@ const HELP = [
   '/stats &lt;wallet&gt;: one wallet in detail',
   '/first &lt;address or $SYMBOL&gt;: first alert of a token',
   '/links: wallets our wallets funded that started trading',
+  '/signs: the one-week test of the under-$20K signs, so far',
   '/linkrundown: how linked wallets did in the last 2 days (also posted every 2 days)',
   '/linksweep: linked wallets that are hitting (also posted daily), to add to the tracked list',
   '/sells on|off: show or hide sell alerts (admins)',
@@ -262,6 +273,7 @@ async function commandText(cmd, arg) {
   if (cmd === 'scouts') return scoutsCard();
   if (cmd === 'stats') return arg ? stats.walletCard(arg) : stats.leaderboard() || 'Not enough data yet: wallets need 3 buys followed for 24h. Try /top.';
   if (cmd === 'links') return links ? links.summary() : 'Linked-wallet tracking is off (LINK_WATCH=0).';
+  if (cmd === 'signs') return signs ? signs.summary() : 'The signs test is off (SIGNS=0).';
   if (cmd === 'linkrundown') return links ? linkRundown() : 'Linked-wallet tracking is off (LINK_WATCH=0).';
   if (cmd === 'linksweep') return links ? links.sweep({ peakFor: stats.peakFor }) || '🔗 No linked wallet is hitting yet (last 7d): needs 3+ buys with half hitting 2x, or one 10x.' : 'Linked-wallet tracking is off (LINK_WATCH=0).';
   if (cmd === 'watching' || cmd === 'watch') return watchingText();
@@ -421,6 +433,11 @@ async function onBuy(buy) {
     else if (spentUsd && buy.amount > 0) stats.recordBuy(buy, spentUsd / buy.amount, spentUsd);
     muted.set('linked', (muted.get('linked') || 0) + 1);
     return;
+  }
+
+  // Muted buys count here too: the test covers every buy, not only the ones that alert.
+  if (signs && buy.side === 'buy' && buy.chain === 'solana' && spentUsd && buy.amount > 0) {
+    signs.note({ token: buy.token, person: personKey(buy.name), price: spentUsd / buy.amount });
   }
 
   let nth = 0;
