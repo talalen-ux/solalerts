@@ -263,10 +263,13 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
     const row = (s, i) => `${i + 1}. ${esc(s.who)}: ${s.h2}/${s.n} hit 2x (${pct(s)}%)${s.h10 ? ` · ${s.h10}× 10x+` : ''} · best ${fmtX(s.best)} $${esc(s.bestSym)}`;
     const ranked = all.filter((s) => s.n >= minCalls).sort((a, b) => b.h2 / b.n - a.h2 / a.n || b.n - a.n).slice(0, 12);
     const runners = all.filter((s) => s.best >= 10).sort((a, b) => b.best - a.best).slice(0, 10);
+    // Too few calls to rank and under 10x: they would show up nowhere.
+    const few = all.filter((s) => s.n < minCalls && s.best >= 2 && s.best < 10).sort((a, b) => b.best - a.best);
     const noisy = all.filter((s) => s.n >= Math.max(minCalls, 5) && s.h2 / s.n <= 0.1).sort((a, b) => b.n - a.n).slice(0, 10);
     const lines = [`<b>🏆 Top performers, ${span}</b>`, `${total} calls from ${all.length} wallets · a call counts for the wallet that bought first`, ''];
     lines.push(`<b>Best hit rate</b> (${minCalls}+ calls)`, ...(ranked.length ? ranked.map(row) : ['none yet']), '');
     if (runners.length) lines.push('<b>🌕 Found 10x+ runners</b>', ...runners.map((s) => `${esc(s.who)}: ${fmtX(s.best)} $${esc(s.bestSym)}${s.h10 > 1 ? ` (+${s.h10 - 1} more 10x+)` : ''}`), '');
+    if (few.length) lines.push(`<b>Hit 2x+ with under ${minCalls} calls</b>`, ...few.slice(0, 15).map((s) => `${esc(s.who)}: ${s.h2}/${s.n} hit 2x · best ${fmtX(s.best)} $${esc(s.bestSym)}`), ...(few.length > 15 ? [`and ${few.length - 15} more`] : []), '');
     if (noisy.length) lines.push('<b>💤 Many calls, few hits</b> (10% or less hit 2x)', ...noisy.map((s) => `${esc(s.who)}: ${s.h2}/${s.n} hit 2x · best ${fmtX(s.best)}`));
     return lines.join('\n').trim();
   }
