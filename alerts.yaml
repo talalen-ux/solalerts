@@ -9528,3 +9528,16 @@ alert2:
 #     two parallel backtests at c198 (rule: sequential) - corrected since. token_history still
 #     needs the user's pre-approval, so calibration stays blocked. candidates.py returned [] for
 #     10 cycles: the only live idea is the cap, which is the user's call.
+
+# STRATEGY AGENT CYCLE 206 (2026-12-27 10:48 UTC): HEALTH (206 % 3 = 2) + ROLLBACK CHECK on 152,
+#   no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 65, 154 0, 155 30.
+#   152 72h n=97, 2x+ 45.4%, 10x+ 1, median 1.94x; scalp_2 ev -0.104 / ev_lcb -0.204 -> ALARM 2
+#     (ROLLBACK advice).
+#   155 72h n=53, 2x+ 69.8%, 5x+ 11, median 2.74x; scalp_2 ev +0.199 / ev_lcb +0.061 -> OK.
+#   ROLLBACK CHECK (same 72h, 1 backtest): target (4x) n=99, 2x+ 46.5% vs live n=97, 2x+ 45.4% ->
+#     2 more tokens, within noise; the target also failed the 30-day bar at c202 (720h ladder_3_10
+#     lcb -0.063 < -0.01). Not a valid better target -> SKIPPED. As at c205, the alarm comes from
+#     the $45-100k band, which a rollback does not touch; the cap does.
+#   candidates.py: [] (11th cycle in a row).
+#   RH backtests: 3 this run (sequential); 12-27 total 11.
