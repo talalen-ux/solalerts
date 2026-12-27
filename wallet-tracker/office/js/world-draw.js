@@ -81,17 +81,27 @@ export function drawFloor({ ctx: c, w, h }, depth) {
   for (let i = 0; i <= ROOM.w; i += T) { c.beginPath(); c.moveTo(i * S, 0); c.lineTo(i * S, h); c.stroke(); }
   for (let j = 0; j <= depth; j += T) { c.beginPath(); c.moveTo(0, j * S); c.lineTo(w, j * S); c.stroke(); }
   // Centre aisle with chevrons that lead to the big screen.
-  const g = c.createLinearGradient(0, pz(-13), 0, pz(15));
+  const g = c.createLinearGradient(0, pz(3 - ROOM.d / 2 - 1), 0, pz(ROOM.d / 2));
   g.addColorStop(0, '#a44bff'); g.addColorStop(.5, '#5a5cff'); g.addColorStop(1, '#22b8ff');
-  c.fillStyle = '#2f2482'; rr(c, px(-2.5), pz(-12.6), 5 * S, 31 * S, .7 * S); c.fill();
-  c.fillStyle = g; rr(c, px(-2.3), pz(-12.4), 4.6 * S, 31 * S, .55 * S); c.fill();
-  c.save(); rr(c, px(-2.3), pz(-12.4), 4.6 * S, 31 * S, .55 * S); c.clip();
+  c.fillStyle = '#2f2482'; rr(c, px(-2.5), pz(2.4 - ROOM.d / 2), 5 * S, (ROOM.d + 1) * S, .7 * S); c.fill();
+  c.fillStyle = g; rr(c, px(-2.3), pz(2.6 - ROOM.d / 2), 4.6 * S, (ROOM.d + 1) * S, .55 * S); c.fill();
+  c.save(); rr(c, px(-2.3), pz(2.6 - ROOM.d / 2), 4.6 * S, (ROOM.d + 1) * S, .55 * S); c.clip();
   c.lineJoin = 'round'; c.lineCap = 'round';
-  for (let z = -11; z < 17; z += 2.5) {
+  for (let z = 4 - ROOM.d / 2; z < ROOM.d / 2 + 2; z += 2.5) {
     c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = .42 * S;
     c.beginPath(); c.moveTo(px(-1.25), pz(z + .6)); c.lineTo(px(0), pz(z - .3)); c.lineTo(px(1.25), pz(z + .6)); c.stroke();
   }
   c.restore();
+  // The Hyperliquid pit: its own dark-teal carpet, named on the floor.
+  const pit = DESKS.filter((_, i) => TRADERS[i].venue === 'hl').map(d => d.z);
+  if (pit.length) {
+    const z0 = Math.min(...pit) - 2.4, z1 = Math.max(...pit) + 2.2;
+    for (const x of [-10.8, 3]) {
+      c.fillStyle = '#0c5a5c'; rr(c, px(x), pz(z0), 7.8 * S, (z1 - z0) * S, .8 * S); c.fill();
+      c.strokeStyle = '#5ff0cf'; c.lineWidth = .1 * S; c.stroke();
+      text(c, 'HYPERLIQUID', px(x + 3.9), pz(z1 - .55), 6 * S, .8 * S, 'rgba(151,252,228,.9)', 'center');
+    }
+  }
   // A pad in the trader's colour under every desk, and a ring where a visitor stands.
   DESKS.forEach((d, i) => {
     const a = TRADERS[i].look.accent;
@@ -116,7 +126,7 @@ export function drawFloor({ ctx: c, w, h }, depth) {
 // ---------------------------------------------------------------- holo board above a trader
 /** What the board shows, as a string: redraw only when this changes. */
 export function boardKey(v) {
-  return [usd(v.equity), pct(v.pnlPct), signed(v.pnl), v.wins, v.losses, v.rank, (v.open || []).length, (v.open || []).slice(0, 1).map(o => o.symbol + num(o.x).toFixed(1))].join('|');
+  return [v.gen, v.out, usd(v.equity), pct(v.pnlPct), signed(v.pnl), v.wins, v.losses, v.rank, (v.open || []).length, (v.open || []).slice(0, 1).map(o => (o.perp ? o.side : '') + o.symbol + num(o.x).toFixed(1))].join('|');
 }
 export function drawBoard({ ctx: c, w, h }, trader, v) {
   const a = trader.look.accent;
@@ -150,13 +160,16 @@ export function drawBoard({ ctx: c, w, h }, trader, v) {
   text(c, pct(p), moved ? 150 : 48, 218, w - 200, 136, moved ? tone(p) : FLAT);
   text(c, usd(v.equity), 50, 338, w * .46, 64, '#fff');
   text(c, signed(v.pnl), w - 50, 338, w * .42, 64, tone(v.pnl), 'right');
+  if (v.out) { text(c, 'Broke. Reviewing every trade', 50, 424, w - 100, 44, '#ffd23f'); return; }
   const open = (v.open || []).length;
   text(c, `${num(v.wins)}W  ${num(v.losses)}L`, 50, 424, w * .4, 44, '#c9c3ff');
-  text(c, open ? `${open} open` : 'No open trades', w - 50, 424, w * .5, 44, '#c9c3ff', 'right');
+  const p0 = (v.open || [])[0];
+  const now = p0?.perp ? `${p0.side > 0 ? 'Long' : 'Short'} ${p0.symbol} ${p0.lev}x${open > 1 ? ` +${open - 1}` : ''}` : open ? `${open} open` : 'No open trades';
+  text(c, now, w - 50, 424, w * .56, 44, p0?.perp ? '#5ff0cf' : '#c9c3ff', 'right');
 }
 
 // ---------------------------------------------------------------- monitors (cells of one atlas)
-export function monitorKey(v) { return (v.open || []).slice(0, 4).map(o => o.symbol + num(o.x).toFixed(1)).join('|') + '|' + (num(v.pnl) >= 0) + '|' + num(v.wins) + '|' + num(v.losses); }
+export function monitorKey(v) { return v.gen + '|' + v.out + '|' + (v.open || []).slice(0, 4).map(o => (o.perp ? o.side : '') + o.symbol + num(o.x).toFixed(1)).join('|') + '|' + (num(v.pnl) >= 0) + '|' + num(v.wins) + '|' + num(v.losses); }
 export function drawMonitors(c, x, y, w, h, i, trader, v) {
   const a = trader.look.accent, rnd = seeded(97 + i * 13 + num(v?.wins) * 7 + num(v?.losses) * 3);
   const up = num(v?.pnl) >= 0;
@@ -175,11 +188,11 @@ export function drawMonitors(c, x, y, w, h, i, trader, v) {
   }
   c.fillStyle = a; c.fillRect(x, y, w, 8); c.fillRect(x + w, y, w, 8);
   const open = (v?.open || []).slice(0, 4);
-  if (!open.length) text(c, 'Waiting for alerts', x + w * 1.5, y + h / 2, w - 24, 24, '#c9c3ff', 'center');
+  if (!open.length) text(c, v?.out ? 'Broke' : trader.venue ? 'Watching the charts' : 'Waiting for alerts', x + w * 1.5, y + h / 2, w - 24, 24, '#c9c3ff', 'center');
   open.forEach((o, k) => {
     const yy = y + 34 + k * 34;
     c.fillStyle = 'rgba(255,255,255,.09)'; rr(c, x + w + 10, yy - 14, w - 20, 28, 8); c.fill();
-    text(c, o.symbol, x + w + 20, yy + 1, w * .5, 20, '#fff');
+    text(c, o.perp ? `${o.side > 0 ? 'L' : 'S'} ${o.symbol}` : o.symbol, x + w + 20, yy + 1, w * .5, 20, '#fff');
     text(c, `${num(o.x).toFixed(1)}x`, x + w * 2 - 20, yy + 1, w * .3, 20, num(o.x) >= 1 ? UP : DOWN, 'right');
   });
   c.restore();
@@ -201,7 +214,7 @@ export function drawSign({ ctx: c, w, h }) {
   c.fillStyle = '#35e4ff'; slant(c, 0, 14, w, h - 14, 60); c.fill();
   c.fillStyle = '#2c2366'; slant(c, 14, 0, w - 28, h - 14, 60); c.fill();
   text(c, 'PAPER TRADING FLOOR', w / 2, h * .36, w - 170, 96, '#ffd23f', 'center');
-  text(c, 'Real alerts, pretend money', w / 2, h * .71, w - 190, 50, '#ffffff', 'center');
+  text(c, 'Real prices, pretend money', w / 2, h * .71, w - 190, 50, '#ffffff', 'center');
 }
 
 // ---------------------------------------------------------------- wall screen
@@ -240,16 +253,17 @@ export function drawWall({ ctx: c, w, h }, alerts, views) {
   });
   const list = views.map((v, i) => ({ v, t: TRADERS[i] })).filter(o => o.v)
     .sort((a, b) => (num(a.v.rank) || 99) - (num(b.v.rank) || 99) || num(b.v.equity) - num(a.v.equity));
-  const lh = 73;
+  const lh = list.length > 8 ? 49.5 : 73, k = lh / 73;
   list.forEach(({ v, t }, i) => {
-    const y = top + i * lh, x = L + 40, ww = w - L - 76, m = y + 33;
+    const y = top + i * lh, x = L + 40, ww = w - L - 76, m = y + 33 * k;
     c.fillStyle = i ? 'rgba(255,255,255,.08)' : 'rgba(255,210,63,.25)';
     rr(c, x, y, ww, lh - 9, 18); c.fill();
-    text(c, String(i + 1), x + 40, m, 50, 42, i ? '#b9b2ff' : '#ffd23f', 'center');
-    c.fillStyle = t.look.accent; rr(c, x + 78, y + 12, 14, lh - 33, 7); c.fill();
-    text(c, t.name, x + 112, m, 210, 46, '#fff');
-    text(c, usd(v.equity), x + 520, m, 200, 40, '#d9d5ff', 'right');
-    text(c, pct(v.pnlPct), x + ww - 24, m, 200, 46, tone(v.pnlPct), 'right');
+    text(c, String(i + 1), x + 40, m, 50, 42 * k ** .7, i ? '#b9b2ff' : '#ffd23f', 'center');
+    c.fillStyle = t.look.accent; rr(c, x + 78, y + 12 * k, 14, lh - 9 - 24 * k, 7); c.fill();
+    text(c, t.name, x + 112, m, 210, 46 * k ** .7, '#fff');
+    if (t.venue) { c.fillStyle = '#5ff0cf'; rr(c, x + 236, y + 9, 60, lh - 27, 8); c.fill(); text(c, 'HL', x + 266, m, 54, 28, INK, 'center'); }
+    text(c, usd(v.equity), x + 520, m, 200, 40 * k ** .7, '#d9d5ff', 'right');
+    text(c, pct(v.pnlPct), x + ww - 24, m, 200, 46 * k ** .7, tone(v.pnlPct), 'right');
   });
 }
 

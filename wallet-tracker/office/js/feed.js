@@ -1,16 +1,32 @@
 // Where the numbers come from: the live server when there is one, otherwise a replay of real past alerts.
 // The replay runs the same paper-trading desk (desk.js) in the browser, on compressed time. No trading code here.
 import { createDesk } from './desk.js';
-import { TRADERS } from './layout.js';
+import { createPerps, rankAll, COIN_LIST, BAR } from './perps.js';
+import { namesOf, recruitNow, review } from './careers.js';
+import { COIN_TRADERS, PERP_TRADERS } from './layout.js';
 
 export const BASE_SPEED = 120;       // replay seconds per real second at speed 1
 const BEAT = 2 * 60_000;             // held coins get their last known price again this often (replay time)
 const SNAP_MS = 400;                 // at most this often to the page
 const KEY = 'officeKey';
 
-/** Turns demo.json into one list ordered by time: real alerts and real price points, nothing in between is made up. */
-export function buildTimeline(demo) {
+/** perps.json -> closed 5-minute bars and hourly funding, each at the moment it became known. */
+function perpEvents(perps) {
   const out = [];
+  if (!perps?.coins) return out;
+  const n = Math.max(...COIN_LIST.map((c) => perps.coins[c]?.bars.length || 0));
+  for (let i = 0; i < n; i++) {
+    const t = perps.from + i * BAR, bars = {};
+    for (const coin of COIN_LIST) { const b = perps.coins[coin]?.bars[i]; if (b) bars[coin] = [{ t, o: b[0], h: b[1], l: b[2], c: b[3] }]; }
+    out.push({ t: t + BAR, bars });
+  }
+  for (const coin of COIN_LIST) for (const [t, rate] of perps.coins[coin]?.funding || []) out.push({ t, coin, rate });
+  return out;
+}
+
+/** Turns the demo files into one list ordered by time: real alerts and real price points, nothing in between is made up. */
+export function buildTimeline(demo, perps = null) {
+  const out = perpEvents(perps);
   for (const { path, ...alert } of demo.alerts || []) {
     if (!alert.token || !Number.isFinite(alert.at)) continue;
     if (alert.price > 0) out.push({ t: alert.at, token: alert.token, price: alert.price });
@@ -21,17 +37,37 @@ export function buildTimeline(demo) {
 }
 
 /** Deterministic replay. advance(to) plays everything up to that moment; reset(to) starts over silently at it. */
-export function createReplay(demo, { traders = TRADERS, make = createDesk } = {}) {
-  const line = buildTimeline(demo);
-  const from = Number.isFinite(demo.from) ? demo.from : line[0]?.t ?? 0;
+export function createReplay(demo, { traders = COIN_TRADERS, make = createDesk, perps = null } = {}) {
+  const all = buildTimeline(demo, perps);
+  const from = Number.isFinite(demo.from) ? demo.from : all[0]?.t ?? 0;
+  // Two days of older bars fill the charts first, so the pit can judge a 24h high from the first minute.
+  const older = all.filter((e) => e.bars && e.t <= from), line = all.filter((e) => e.t > from || !(e.bars || e.coin));
   const to = Math.max(from + 60_000, Number.isFinite(demo.to) ? demo.to : line.at(-1)?.t ?? 0);
-  let desk, clock, next, beat, last, quiet, listener = null;
+  let trades, desk, pit, clock, next, beat, last, quiet, listener = null;
 
   function begin() {
     clock = from; next = 0; beat = from + BEAT; last = new Map(); quiet = false;
     desk = make({ traders, now: () => clock });
     desk.on((e) => { if (!quiet) listener?.(e); });
+    pit = perps ? createPerps({ traders: PERP_TRADERS }) : null;
+    pit?.on((e) => { if (!quiet) listener?.(e); });
+    trades = new Map();
+    for (const m of [desk, pit]) m?.on((e) => { if (e.type === 'sell') { const k = `${e.traderId}:${e.gen}`; if (!trades.has(k)) trades.set(k, []); trades.get(k).push(e); } });
+    for (const e of older) pit?.bars(e.bars, { from });
   }
+  /** Someone is out of money: review the trades, test replacements on what has happened so far, and hire. */
+  function hire(m, past) {
+    for (const t of m?.broke?.() || []) {
+      const report = review(trades.get(`${t.id}:${t.gen}`) || [], { name: t.name, since: t.since, until: t.out });
+      m.replace(t.id, t.gen, recruitNow({ trader: t, report, data: past(), taken: namesOf(api.snapshot().traders) }), clock);
+    }
+  }
+  const barsSoFar = () => {
+    const out = Object.fromEntries(COIN_LIST.map((c) => [c, []]));
+    for (const e of all) if (e.bars && e.t <= clock) for (const c of COIN_LIST) if (e.bars[c]) out[c].push(...e.bars[c]);
+    return out;
+  };
+  const tapeSoFar = () => all.filter((e) => !e.bars && !e.coin && e.t <= clock);
   const price = () => {
     const map = {};
     for (const token of desk.held()) if (last.has(token)) map[token] = last.get(token);
@@ -46,28 +82,30 @@ export function createReplay(demo, { traders = TRADERS, make = createDesk } = {}
       let changed = false;
       while (next < line.length && line[next].t === t) {
         const e = line[next++];
-        if (e.alert) { if (changed) { price(); changed = false; } desk.alert(e.alert); } else { last.set(e.token, e.price); changed = true; }
+        if (e.bars) pit?.bars(e.bars);
+        else if (e.coin) pit?.funding(e.coin, e.rate, e.t);
+        else if (e.alert) { if (changed) { price(); changed = false; } desk.alert(e.alert); } else { last.set(e.token, e.price); changed = true; }
       }
       if (t >= beat) { beat = t + BEAT; changed = true; }
       if (changed) price();
+      hire(desk, tapeSoFar); hire(pit, barsSoFar);
     }
     clock = Math.max(clock, until);
   }
-  begin();
   const api = {
     from, to, advance,
     get clock() { return clock; },
     get done() { return clock >= to; },
-    snapshot: () => desk.snapshot(),
+    snapshot() { const s = desk.snapshot(); return pit ? { ...s, traders: rankAll([...s.traders, ...pit.traders()]) } : s; },
     onEvent(fn) { listener = fn; },
     reset(at = from) { begin(); quiet = true; advance(at); quiet = false; },
     /** Plays the whole thing once, silently, and picks a moment with open positions and plenty about to happen. */
     lively(ahead = 3 * 3600_000) {
       const events = [], open = [], keep = listener;
       begin();
-      listener = (e) => events.push({ t: e.at, w: e.type === 'buy' ? 0.3 : e.pnl > 30 ? 3 : 1 });
+      listener = (e) => (e.type === 'buy' || e.type === 'sell') && !e.perp && events.push({ t: e.at, w: e.type === 'buy' ? 0.3 : e.pnl > 30 ? 3 : 1 });
       const step = 30 * 60_000, a = from + (to - from) * 0.2, b = from + (to - from) * 0.75;
-      for (let t = from; t <= to; t += step) { advance(t); open.push({ t, n: desk.snapshot().traders.reduce((s, x) => s + (x.open.length > 0), 0) }); }
+      for (let t = from; t <= to; t += step) { advance(t); open.push({ t, n: desk.snapshot().traders.reduce((s, x) => s + (!x.venue && x.open.length > 0), 0) }); }
       listener = keep;
       let best = a, score = -1;
       for (const o of open) {
@@ -80,6 +118,7 @@ export function createReplay(demo, { traders = TRADERS, make = createDesk } = {}
       return first ? Math.max(best, first.t - 4000 * BASE_SPEED) : best;
     },
   };
+  begin();
   return api;
 }
 
@@ -97,7 +136,7 @@ function readKey() {
 const isSnapshot = (s) => !!s && Array.isArray(s.traders) && s.traders.length > 0;
 
 /** createFeed().start({ onSnapshot, onEvent, onStatus, onProgress }) */
-export function createFeed({ base = '', demoUrl = 'demo.json' } = {}) {
+export function createFeed({ base = '', demoUrl = 'demo.json', perpsUrl = 'perps.json' } = {}) {
   let cb = {}, mode = null, speed = 1, stopped = false, status = { mode: 'replay', clock: Date.now(), speed: 1 };
   let replay = null, startAt = 0, timer = 0, lastTick = 0, lastSnap = 0;
   let es = null, retry = 0, retryTimer = 0, seenAt = 0, watchdog = 0, joining = false;
@@ -127,7 +166,7 @@ export function createFeed({ base = '', demoUrl = 'demo.json' } = {}) {
     else if (isSnapshot(d?.snapshot)) snap(d.snapshot);
     else {
       const e = d?.event && typeof d.event === 'object' ? d.event : d;
-      if (e?.type === 'buy' || e?.type === 'sell') { if (!hidden()) cb.onEvent?.(e); }
+      if (['buy', 'sell', 'broke', 'hire'].includes(e?.type)) { if (!hidden()) cb.onEvent?.(e); }
     }
   }
   function stream() {
@@ -173,9 +212,12 @@ export function createFeed({ base = '', demoUrl = 'demo.json' } = {}) {
     if (replay.done) { replay.reset(startAt); cb.onRestart?.(); sendReplay(true); } else sendReplay(silent);
   }
   async function startReplay() {
-    const res = await fetch(demoUrl);
-    if (!res.ok) throw new Error(`Could not load the replay (${res.status})`);
-    replay = createReplay(await res.json());
+    const [demo, perps] = await Promise.all([demoUrl, perpsUrl].map(async (u) => {
+      const res = await fetch(u);
+      if (!res.ok) throw new Error(`Could not load the replay (${res.status})`);
+      return res.json();
+    }));
+    replay = createReplay(demo, { perps });
     if (stopped) return;
     startAt = replay.lively();
     replay.reset(startAt);

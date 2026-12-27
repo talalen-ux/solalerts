@@ -187,8 +187,9 @@ export function createControls({ dom, colliders = [], reduced = false, headY = (
     if (e.code === 'Escape') { c.leave(); return; }
     const button = e.target?.closest?.('button, a, [role="button"], summary');
     if (e.code === 'KeyE' || ((e.code === 'Enter' || e.code === 'NumpadEnter') && !button)) { c.interact(); return; }
-    const n = /^(?:Digit|Numpad)([1-8])$/.exec(e.code);
-    if (n) c.goTo(+n[1] - 1);
+    // The number row in order: 1-9, 0, then the two keys after it.
+    const n = /^(?:Digit|Numpad)(\d)$/.exec(e.code), i = n ? (+n[1] + 9) % 10 : { Minus: 10, Equal: 11 }[e.code];
+    if (i < DESKS.length && !e.ctrlKey && !e.metaKey) c.goTo(i);
   });
   on(window, 'keyup', (e) => {
     shift = e.shiftKey; held.delete(e.code);

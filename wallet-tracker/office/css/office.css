@@ -98,10 +98,13 @@ kbd { font: 900 15px/1 var(--body); display: inline-grid; place-items: center; m
 .boardbtn:hover { --bg: var(--blue); }
 .boardbtn .icon { color: var(--yellow); }
 .boardbtn .lead { display: none; }
-.board ol { margin-top: 5px; display: grid; gap: 3px; }
+.board ol { margin-top: 5px; display: grid; gap: 3px; max-height: calc(100vh - 150px); overflow-y: auto; scrollbar-width: none; pointer-events: auto; }
+.board li .hl b::after { content: 'HL'; margin-left: 7px; padding: 0 5px 1px; border-radius: 4px; background: #5ff0cf; color: var(--ink); font: 900 12px/1.3 var(--body); vertical-align: 3px; }
+.l .sym[data-side=Long] { color: #7dffb8; }
+.l .sym[data-side=Short] { color: #ff9fb0; }
 .board[data-open=false] ol { display: none; }
 .board[data-open=false] .lead { display: inline; margin-left: auto; font: 700 15px/1 var(--body); }
-.board li button { display: grid; grid-template-columns: 18px 32px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 3px 8px; text-align: left; background: #170d4ed9; border-radius: 6px; }
+.board li button { display: grid; grid-template-columns: 18px 32px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 2px 8px; text-align: left; background: #170d4ed9; border-radius: 6px; }
 .board li button:hover { background: var(--violet); }
 .board .pos { font: italic 1000 20px/1 var(--display); text-align: center; }
 .board li:first-child .pos { color: var(--yellow); }
@@ -176,6 +179,11 @@ kbd { font: 900 15px/1 var(--body); display: inline-grid; place-items: center; m
 .r b { font-weight: 900; font-size: 17px; line-height: 1.15; }
 .l .sub, .r .sub { font-size: 14px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .r .sub:empty { display: none; }
+.past li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 12px; background: #2d1b95; border-radius: 9px; }
+.past li + li { margin-top: 4px; }
+.past p { grid-column: 1 / -1; font-size: 15px; line-height: 1.35; color: var(--soft); }
+.past p b { color: #fff; }
+.past .money { font-weight: 900; color: #ff9fb0; }
 .x { font: italic 1000 25px/1 var(--display); text-align: center; padding: 4px 0 5px; border-radius: 6px; background: var(--ink); }
 .side { font-weight: 900; font-size: 14px; text-align: center; padding: 3px 0 4px; border-radius: 6px; background: var(--ink); color: var(--sky); }
 .side[data-side=sell] { color: var(--yellow); }

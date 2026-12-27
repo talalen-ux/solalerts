@@ -5,8 +5,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFil
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createDesk, FEE, MAX_OPEN } from '../office/js/desk.js';
-import { TRADERS } from '../office/js/layout.js';
-import { createOffice } from '../src/office.js';
+import { COIN_TRADERS as TRADERS, PERP_TRADERS } from '../office/js/layout.js';
+import { createOffice, hyperliquid } from '../src/office.js';
 
 const MIN = 60_000, H = 60 * MIN, T0 = 1_800_000_000_000;
 const near = (a, b, tol = 0.02) => assert.ok(Math.abs(a - b) <= tol, `${a} is not close to ${b}`);
@@ -238,7 +238,7 @@ async function open(t, over = {}) {
   symlinkSync(join(base, 'outside.json'), join(webDir, 'link.json'));
   const s = { dataDir, webDir, prices: {}, asked: 0 };
   s.start = async () => {
-    s.office = createOffice({ dataDir, webDir, port: 0, key: KEY, pollMs: 1e6, getMarket: async (chain, ts) => (s.asked++, new Map(ts.filter((k) => s.prices[k]).map((k) => [k, s.prices[k]]))), ...over });
+    s.office = createOffice({ dataDir, webDir, port: 0, key: KEY, pollMs: 1e6, perps: null, getMarket: async (chain, ts) => (s.asked++, new Map(ts.filter((k) => s.prices[k]).map((k) => [k, s.prices[k]]))), ...over });
     assert.equal(await s.office.ready, true);
     s.url = `http://127.0.0.1:${s.office.port}`;
   };
@@ -277,7 +277,7 @@ test('the API needs the key, and nothing can be written', async (t) => {
   assert.equal((await s.get('/api/state', { headers: { authorization: `Bearer ${KEY}` } })).status, 200);
   const ok = await s.get(`/api/state?key=${KEY}`);
   assert.equal(ok.headers.get('cache-control'), 'no-store');
-  assert.equal((await ok.json()).traders.length, 8);
+  assert.equal((await ok.json()).traders.length, 12);
   assert.equal((await s.get(`/api/nope?key=${KEY}`)).status, 404);
   for (const method of ['POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS']) assert.equal((await s.get(`/api/state?key=${KEY}`, { method })).status, 405);
   const head = await s.get(`/api/state?key=${KEY}`, { method: 'HEAD' });
@@ -381,4 +381,75 @@ test('nothing the alert path passes can throw, and a taken port only turns the p
   other.alert({ token: 'X', price: 1, person: 'p' });
   await other.close();
   assert.equal((await s.get('/')).status, 200);
+});
+
+test('the Hyperliquid pit trades live bars, survives a restart, and an outage never stops the office', async (t) => {
+  const BAR = 5 * 60_000;
+  let clock = 1_800_000_000_000, broken = false, price = 100;
+  const asked = [];
+  const perps = {
+    async bars(coin, from, to) {
+      if (broken) throw new Error('Hyperliquid answered 429');
+      asked.push(coin);
+      const out = [];
+      for (let x = Math.ceil(from / BAR) * BAR; x + BAR <= to; x += BAR) { const c = x + BAR > 1_800_000_000_000 ? price : 100; out.push({ t: x, o: 100, h: Math.max(100, c), l: Math.min(100, c), c }); }
+      return out;
+    },
+    funding: async () => [], mids: async () => ({ BTC: price }),
+  };
+  const s = await open(t, { perps, now: () => clock });
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(asked.length, 4);
+  assert.ok((await s.state()).traders.filter((x) => x.venue === 'hl').every((x) => x.open.length === 0));
+  price = 102; clock += BAR + 4000;
+  await s.office.pollPit();
+  const max = (await s.state()).traders.find((x) => x.id === 'akira');
+  assert.equal(max.open.length, 2);
+  assert.equal(max.open[0].side, 1);
+  await s.office.pollPit(); // the bar is known: nothing is asked again
+  assert.equal(asked.length, 8);
+  await s.office.close();
+  await s.start();
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal((await s.state()).traders.find((x) => x.id === 'akira').open.length, 2);
+  broken = true; clock += 2 * BAR;
+  await s.office.pollPit();
+  assert.equal((await s.get('/')).status, 200);
+});
+
+test('Hyperliquid answers are read as numbers, and a bar still running is left out', async () => {
+  const sent = [];
+  const hl = hyperliquid({ fetcher: async (url, o) => (sent.push([url, JSON.parse(o.body)]), { ok: true, json: async () => [{ t: 0, o: '1', h: '3', l: '0.5', c: '2' }, { t: 300_000, o: '2', h: '2', l: '2', c: '2' }] }) });
+  assert.deepEqual(await hl.bars('BTC', 0, 400_000), [{ t: 0, o: 1, h: 3, l: 0.5, c: 2 }]);
+  assert.deepEqual(sent[0][1], { type: 'candleSnapshot', req: { coin: 'BTC', interval: '5m', startTime: 0, endTime: 400_000 } });
+  await assert.rejects(hyperliquid({ fetcher: async () => ({ ok: false, status: 429 }) }).mids(), /429/);
+  assert.equal(PERP_TRADERS.length, 4);
+});
+
+test('live: a trader who goes broke is reviewed from the full trade log and replaced', async (t) => {
+  let clock = 1_800_000_000_000;
+  const s = await open(t, { now: () => clock });
+  // Start almost broke, so one bad coin does it.
+  await s.office.close();
+  const file = join(s.dataDir, 'office.json'), saved = JSON.parse(readFileSync(file, 'utf8'));
+  const ryu = saved.desk.traders.find((x) => x.id === 'ryu');
+  ryu.cash = 1050;
+  writeFileSync(file, JSON.stringify(saved));
+  await s.start();
+  await s.alert({ mcap: 10_000 });
+  for (const p of [0.3, 0.3, 0.05, 0.05]) { s.prices.Tok1 = { price: p, liquidity: 50_000, mcap: 10_000 }; clock += 60_000; await s.office.poll(); }
+  await s.office.hire();
+  const v = (await s.state()).traders.find((x) => x.id === 'ryu');
+  assert.equal(v.gen, 2);
+  assert.equal(v.equity, 10_000);
+  assert.equal(v.past[0].name, 'Ryu');
+  assert.equal(v.past[0].trades, 1);
+  await s.office.close();
+  const log = readFileSync(join(s.dataDir, 'trades.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.ok(log.some((e) => e.type === 'broke' && e.traderId === 'ryu') && log.some((e) => e.type === 'hire'));
+  const tape = readFileSync(join(s.dataDir, 'tape.jsonl'), 'utf8');
+  assert.doesNotMatch(tape, /zed the whale/);
+  assert.ok(tape.trim().split('\n').length >= 3);
+  await s.start();
+  assert.equal((await s.state()).traders.find((x) => x.id === 'ryu').name, v.name);
 });

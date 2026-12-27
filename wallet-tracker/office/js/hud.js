@@ -86,6 +86,9 @@ function ago(at, now) {
   return Math.floor(m / 1440) + 'd ago';
 }
 
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];   // jump keys, in desk order
+const long = (x) => (x.side > 0 ? 'Long' : 'Short');
+const at = (v) => (num(v) == null ? '' : '$' + v.toLocaleString('en-US', { maximumFractionDigits: v >= 1000 ? 0 : v >= 100 ? 1 : 2 }));
 const sym = (x) => '$' + (String(x ?? '').trim().replace(/^\$+/, '') || 'unnamed');
 const dir = (v) => (num(v) == null || Math.abs(v) < 0.005 ? 'flat' : v > 0 ? 'up' : 'down');
 const plain = (r) => { const t = String(r ?? '').trim(); return t && t[0].toUpperCase() + t.slice(1); };
@@ -95,6 +98,7 @@ function coinLink(x) {
   try {
     if (x.link) { const u = new URL(x.link); if (u.protocol === 'https:') return u.href; }
   } catch { /* fall through */ }
+  if (x.perp) return 'https://app.hyperliquid.xyz/trade/' + encodeURIComponent(x.token);
   return x.token ? 'https://dexscreener.com/solana/' + encodeURIComponent(x.token) : null;
 }
 
@@ -223,7 +227,7 @@ function portrait(look, mood = 'flat', { crop = false } = {}) {
 // ---------- the HUD ----------
 
 export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {}) {
-  const cast = new Map(TRADERS.map((t, i) => [t.id, { ...t, index: i }]));
+  const cast = new Map(TRADERS.map((t, i) => [t.id, Object.assign(t, { index: i })]));
   let snap = null;
   let status = { mode: 'replay' };
   let openId = null;
@@ -266,7 +270,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
     board.dataset.open = String(open);
     boardBtn.setAttribute('aria-expanded', String(open));
   }
-  setBoard(matchMedia('(min-width: 1000px) and (min-height: 560px)').matches);
+  setBoard(matchMedia('(min-width: 1000px) and (min-height: 640px)').matches);
 
   // ----- talk prompt -----
   const promptName = h('b');
@@ -282,7 +286,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
       h('div', {}, h('dt', {}, arrows()), h('dd', {}, 'Walk')),
       h('div', {}, h('dt', {}, key('Shift')), h('dd', {}, 'Run')),
       h('div', {}, h('dt', {}, key('E')), h('dd', {}, 'Talk')),
-      h('div', {}, h('dt', {}, key('1'), ' to ', key('8')), h('dd', {}, 'Jump to a trader')),
+      h('div', {}, h('dt', {}, key('1'), ' to ', key('=')), h('dd', {}, 'Jump to a trader')),
       h('div', {}, h('dt', {}, key('Esc')), h('dd', {}, 'Leave'))),
     h('dl.touch', {},
       h('div', {}, h('dt', {}, 'Drag the stick'), h('dd', {}, 'Walk')),
@@ -297,7 +301,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
     art: h('div.art', { 'aria-hidden': 'true' }), rank: h('span.rank'), name: h('h2'), role: h('p.role'), bio: h('p.bio'),
     pnl: h('strong'), pct: h('span.pct'), equity: h('dd'), cash: h('dd'), rate: h('dd'), record: h('small'),
     open: h('ul.coins'), openCount: h('span.count'), openNone: h('p.none', {}, 'Nothing open. Waiting for the right alert.'),
-    recent: h('ul.trades'), recentNone: h('p.none', {}, 'No trades yet.'),
+    recent: h('ul.trades'), pastTitle: h('h3', { hidden: true }, 'Who had this desk before'), past: h('ul.past'), recentNone: h('p.none', {}, 'No trades yet.'),
   };
   c.score = h('div.score', {}, h('span.lab', {}, 'Profit and loss'), c.pnl, c.pct);
   const step = (n) => { if (openId) onTalk?.((indexOf(openId) + n + TRADERS.length) % TRADERS.length); };
@@ -308,7 +312,8 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
       h('div', {}, h('dt', {}, 'Cash'), c.cash),
       h('div', {}, h('dt', {}, 'Win rate'), c.rate, c.record)),
     h('h3', {}, 'Open positions', c.openCount), c.open, c.openNone,
-    h('h3', {}, 'Recent trades'), c.recent, c.recentNone);
+    h('h3', {}, 'Recent trades'), c.recent, c.recentNone,
+    c.pastTitle, c.past);
   const card = h('section.card', { role: 'dialog', 'aria-label': 'Trader', tabindex: '-1', hidden: true },
     h('div.head', {}, c.art, h('div.who', {}, c.rank, c.name, c.role)),
     h('div.tools', {},
@@ -336,7 +341,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
   const start = h('section.start', { 'aria-label': 'Start' },
     h('div.poster', {},
       h('h1', {}, h('span', {}, 'Alert'), h('span', {}, 'office')),
-      h('p.pitch', {}, 'Eight traders, one feed of real Solana coin alerts, eight ways to trade it. Walk up and see who is winning.'),
+      h('p.pitch', {}, 'Eight traders chase real Solana coin alerts. Four trade Hyperliquid with leverage. Walk up and see who is winning.'),
       h('p.paper', {}, 'Paper trading · pretend money'),
       play,
       controls(),
@@ -376,7 +381,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
     if (e.key === 'Escape' && !helpPop.hidden) { setHelp(false); e.stopImmediatePropagation(); return; }
     if (started) return;
     if (e.key === 'Enter' && !(t instanceof HTMLElement && t.closest('button, summary, a'))) { e.preventDefault(); if (!e.repeat) begin(); }
-    if (/^([1-8e]|Enter|Escape)$/i.test(e.key)) e.stopPropagation();
+    if (/^([0-9e=-]|Enter|Escape)$/i.test(e.key)) e.stopPropagation();
   }, true);
   // Enter or Space on a focused HUD control presses that control and does not also reach the game.
   hud.addEventListener('keydown', (e) => {
@@ -412,10 +417,11 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
   function drawBoard() {
     const list = [...(snap?.traders || [])].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99) || (b.equity || 0) - (a.equity || 0));
     board.hidden = !list.length;
-    sync(rows, list, (t) => t.id, (t) => {
+    sync(rows, list, (t) => t.id + ':' + (t.gen || 1), (t) => {
       const base = cast.get(t.id);
       const btn = h('button', { type: 'button', onclick: () => { if (matchMedia('(max-width: 999px)').matches) setBoard(false); onJump?.(indexOf(t.id)); } },
-        h('span.pos'), h('span.face', {}, base ? portrait(base.look, 'flat', { crop: true }) : ''), h('b'), h('span.money'), h('kbd.keys', { 'aria-hidden': 'true' }, String(indexOf(t.id) + 1)));
+        h('span.pos'), h('span.face', {}, base ? portrait(base.look, 'flat', { crop: true }) : ''), h('b'), h('span.money'), h('kbd.keys', { 'aria-hidden': 'true' }, KEYS[indexOf(t.id)]));
+      if (base?.venue) btn.classList.add('hl');
       if (base) btn.style.setProperty('--c', base.look.hairColor);
       return h('li', {}, btn);
     }, (li, t, i) => {
@@ -439,7 +445,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
     const base = cast.get(t.id) || {};
     const look = base.look || TRADERS[0].look;
     const mood = t.mood || dir(t.pnl);
-    const artKey = t.id + mood;
+    const artKey = t.id + ':' + (t.gen || 1) + mood;
     if (c.art.dataset.key !== artKey) {
       c.art.dataset.key = artKey;
       c.art.replaceChildren(portrait(look, mood));
@@ -451,7 +457,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
     c.rank.classList.toggle('first', t.rank === 1);
     text(c.name, t.name || base.name || '');
     text(c.role, t.role || base.role || '');
-    text(c.bio, t.bio || base.bio || '');
+    text(c.bio, t.out ? 'Out of money. Every trade is being reviewed and a replacement is being tested.' : t.bio || base.bio || '');
     c.score.dataset.dir = dir(t.pnl);
     text(c.pnl, usd(t.pnl, { sign: true }));
     text(c.pct, pct(t.pnlPct));
@@ -461,16 +467,19 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
     text(c.rate, closed ? Math.round((t.wins / closed) * 100) + '%' : '–');
     text(c.record, closed ? `${t.wins} won, ${t.losses} lost` : 'none closed yet');
 
+    drawPast(t.past);
     const now = nowMs();
     const open = t.open || [];
     text(c.openCount, open.length ? String(open.length) : '');
     c.openNone.hidden = open.length > 0;
+    text(c.openNone, t.out ? 'The desk is closed.' : base.venue ? 'Nothing open. Watching the charts.' : 'Nothing open. Waiting for the right alert.');
     sync(c.open, open, (o) => o.token + ':' + o.at, coinRow, (li, o) => {
       const a = li.firstChild, [l, r, x] = a.children;
       const link = coinLink(o);
       if (link && a.getAttribute('href') !== link) a.href = link;
-      text(l.children[0], sym(o.symbol));
-      text(l.children[1], [num(o.mcap) == null ? '' : `in at ${usd(o.mcap, { compact: true })} cap`, ago(o.at, now)].filter(Boolean).join(' · '));
+      text(l.children[0], o.perp ? `${long(o)} ${o.symbol} ${o.lev}x` : sym(o.symbol));
+      l.children[0].dataset.side = o.perp ? long(o) : '';
+      text(l.children[1], o.perp ? `in at ${at(o.entry)} · liquidated at ${at(o.liq)}` : [num(o.mcap) == null ? '' : `in at ${usd(o.mcap, { compact: true })} cap`, ago(o.at, now)].filter(Boolean).join(' · '));
       text(r.children[0], usd(o.value, { compact: true }));
       text(r.children[1], `from ${usd(o.cost, { compact: true })}`);
       text(x, times(o.x));
@@ -491,13 +500,22 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
       const link = coinLink(e);
       if (link && a.getAttribute('href') !== link) a.href = link;
       side.dataset.side = sell ? 'sell' : 'buy';
-      text(side, sell ? 'Sold' : 'Bought');
-      text(l.children[0], sym(e.symbol));
+      text(side, e.wiped ? 'Wiped' : e.perp ? (sell ? 'Closed' : 'Opened') : sell ? 'Sold' : 'Bought');
+      text(l.children[0], e.perp ? `${long(e)} ${e.symbol} ${e.lev}x` : sym(e.symbol));
       text(l.children[1], [plain(e.reason), ago(e.at, now)].filter(Boolean).join(' · '));
       text(r.children[0], sell && num(e.pnl) != null ? usd(e.pnl, { sign: true, compact: true }) : usd(e.usd, { compact: true }));
       r.children[0].dataset.dir = sell ? dir(e.pnl) : 'flat';
       text(r.children[1], sell && num(e.x) != null ? times(e.x) : '');
     });
+  }
+
+  /** The reviews of the traders who went broke at this desk, newest first. */
+  function drawPast(past = []) {
+    c.pastTitle.hidden = !past.length;
+    sync(c.past, past, (p) => p.name + p.at, (p) => h('li', {},
+      h('b', {}, `${p.name} went broke`), h('span.money', { 'data-dir': 'down' }, usd(p.pnl, { sign: true, compact: true })),
+      h('p', {}, `${p.days == null ? '' : `Lasted ${p.days < 1 ? 'less than a day' : Math.round(p.days) + (Math.round(p.days) === 1 ? ' day' : ' days')}. `}${p.notes.join(' ')}`),
+      h('p', {}, h('b', {}, `Why ${p.next}: `), p.why)), () => {});
   }
 
   const find = (id) => (snap?.traders || []).find((t) => t.id === id);
@@ -528,8 +546,16 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
       if (!e || !started) return;
       const base = cast.get(e.traderId);
       const who = base?.name || 'A trader';
+      if (e.type === 'broke' || e.type === 'hire') {
+        const el = h('div.toast', { 'data-dir': e.type === 'hire' ? 'buy' : 'down' }, h('span.msg', {}, h('b', {}, e.name), e.type === 'hire' ? ` takes over ${e.old}'s desk` : ' is out of money'));
+        toasts.append(el);
+        while (toasts.children.length > 4) toasts.firstElementChild.remove();
+        arm(el);
+        return;
+      }
       const last = toasts.lastElementChild;
-      if (e.type === 'buy' && last?._buy?.token === e.token) {
+      const deal = e.perp ? `${long(e).toLowerCase()} ${e.symbol} ${e.lev}x` : e.token;
+      if (e.type === 'buy' && last?._buy?.deal === deal) {
         last._buy.names.add(who);
         text(last._who, last._buy.names.size === 2 ? [...last._buy.names].join(' and ') : `${last._buy.names.size} traders`);
         arm(last);
@@ -539,11 +565,11 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
       const whoEl = h('b', {}, who);
       const el = h('div.toast', { 'data-dir': sell ? dir(e.pnl) : 'buy' },
         h('span.face', {}, base ? portrait(base.look, sell ? dir(e.pnl) : 'flat', { crop: true }) : ''),
-        h('span.msg', {}, whoEl, sell ? ' sold ' : ' bought ', h('span.sym', {}, sym(e.symbol))),
+        h('span.msg', {}, whoEl, e.wiped ? ' got liquidated on ' : e.perp ? (sell ? ' closed ' : ' went ') : sell ? ' sold ' : ' bought ', h('span.sym', {}, e.perp ? deal : sym(e.symbol))),
         sell && num(e.pnl) != null ? h('strong', {}, usd(e.pnl, { sign: true, compact: true })) : null);
       if (base) el.style.setProperty('--c', base.look.hairColor);
       el._who = whoEl;
-      if (!sell) el._buy = { token: e.token, names: new Set([who]) };
+      if (!sell) el._buy = { deal, names: new Set([who]) };
       toasts.append(el);
       while (toasts.children.length > 4) toasts.firstElementChild.remove();
       arm(el);

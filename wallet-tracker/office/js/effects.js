@@ -91,9 +91,10 @@ export function createDirector(show, { each = 2.2, all = 0.35, stale = 6 } = {})
   let t = 0, free = 0;
   return {
     push(i, e) {
-      const b = box.get(i) || { at: t, pnl: 0, sells: 0, buys: 0, usd: 0, symbol: '' };
+      const b = box.get(i) || { at: t, pnl: 0, sells: 0, buys: 0, usd: 0, symbol: '', label: '', wiped: false };
       if (e.type === 'sell') { b.sells++; b.pnl += e.pnl || 0; } else { b.buys++; b.usd += e.usd || 0; }
-      if (e.type === 'sell' || !b.sells) b.symbol = e.symbol || '';
+      if (e.type === 'sell' || !b.sells) { b.symbol = e.symbol || ''; b.label = e.perp ? `${e.side > 0 ? 'LONG' : 'SHORT'} ${e.symbol} ${e.lev}x` : ''; }
+      if (e.wiped) b.wiped = true;
       box.set(i, b);
     },
     update(dt) {
@@ -109,7 +110,7 @@ export function createDirector(show, { each = 2.2, all = 0.35, stale = 6 } = {})
       if (pick < 0) return;
       const b = box.get(pick); box.delete(pick);
       ready.set(pick, t + each); free = t + all;
-      show(pick, b.sells ? { kind: b.pnl >= 0 ? 'win' : 'lose', usd: b.pnl, symbol: b.symbol, big: b.pnl >= 200 } : { kind: 'buy', usd: b.usd, symbol: b.symbol, big: false });
+      show(pick, b.sells ? { kind: b.pnl >= 0 ? 'win' : 'lose', usd: b.pnl, symbol: b.symbol, big: b.pnl >= 200, wiped: b.wiped } : { kind: 'buy', usd: b.usd, symbol: b.symbol, label: b.label, big: false });
     },
     clear() { box.clear(); },
     get waiting() { return box.size; },
