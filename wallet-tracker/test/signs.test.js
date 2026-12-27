@@ -74,7 +74,7 @@ test('posts once after the week, survives a restart, and stops recording', async
   await s.signs.poll();
   await s.signs.poll();
   assert.equal(s.posts.length, 1);
-  assert.match(s.posts[0], /7-day result[\s\S]*1 tokens followed[\s\S]*too few to tell/);
+  assert.match(s.posts[0], /7-day result[\s\S]*1 tokens followed[\s\S]*too few[\s\S]*Nothing beats luck/);
   await s.signs.note({ token: 'Latepump', person: 'zinc', price: 0.000005 });
   assert.equal(s.signs.tokens.Latepump, undefined);
 });
@@ -90,20 +90,36 @@ test('a failed post is retried', async () => {
   assert.equal(n, 2);
 });
 
-test('the verdict needs 20 on each side and a gap bigger than luck', async () => {
-  const s = setup();
-  for (let i = 0; i < 50; i++) {
+test('every cutoff is tested, and only a gap bigger than luck is called', async () => {
+  let made = 0;
+  const s = setup({ facts: async () => ({ launchAt: null, devLaunches: made, devDay: 1 }) });
+  for (let i = 0; i < 60; i++) {
     const token = `T${i}pump`;
+    made = i < 30 ? 1 : 400;
     await s.signs.note({ token, person: 'a', price: 0.000005 });
-    if (i < 25) await s.signs.note({ token, person: 'b', price: 0.000005 });
-    s.prices[token] = { price: i < 15 || i === 30 ? 0.00002 : 0.000004 };
+    s.prices[token] = { price: i < 24 || i === 40 ? 0.00002 : 0.000004 };
   }
   await s.signs.poll();
   await s.signs.poll();
   s.t += 25 * H;
   const text = s.signs.summary();
-  assert.match(text, /2nd wallet within 60 min<\/b>: holds up\nYes: 15\/25 \(60%\) hit 2x · 15 hit 4x\nNo: 1\/25 \(4%\)/);
-  assert.match(text, /3\+ hours old<\/b>: too few to tell/);
+  assert.match(text, /\n300\+: 3% vs 80% \(30\/30\) · <b>worse<\/b>\n1000\+: – vs 42% \(0\/60\) · too few/);
+  assert.match(text, /Beats luck across 23 tests: Dev launches 2\+: worse/);
+});
+
+test('the 2nd wallet is judged from its own price, not the first buyer\'s', async () => {
+  const s = setup();
+  for (let i = 0; i < 25; i++) {
+    const token = `T${i}pump`;
+    await s.signs.note({ token, person: 'a', price: 0.000002 });
+    s.t += 60_000;
+    await s.signs.note({ token, person: 'b', price: 0.00001 }); // joins after a 5x
+    s.prices[token] = { price: 0.00001 };
+  }
+  await s.signs.poll();
+  await s.signs.poll();
+  s.t += 25 * H;
+  assert.match(s.signs.summary(), /All: 100% hit 2x[\s\S]*0-5 min later: 0% vs 100%/);
 });
 
 test('launchFacts finds the dev behind a fee-share account, and refuses a dev that does not own the coin', async () => {
@@ -116,9 +132,9 @@ test('launchFacts finds the dev behind a fee-share account, and refuses a dev th
     return u.includes('/FeeAcc?') ? { count: 0, coins: [] } : { count: 12, coins: [{ mint: 'M', created_timestamp: 5 }] };
   };
   const rpc = async (_, m) => (m === 'getAccountInfo' ? { value: { owner: 'pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ', data: [acc.toString('base64')] } } : []);
-  assert.deepEqual(await launchFacts('x', 'M', { rpc, get }), { launchAt: 5, devLaunches: 12 });
+  assert.deepEqual(await launchFacts('x', 'M', { rpc, get }), { launchAt: 5, devLaunches: 12, devDay: 0 });
   assert.match(asked[1], /\/US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\?/);
   const mass = async (u) => (u.includes('rugcheck') ? { creator: 'Mass' } : { count: 900, coins: [{ mint: 'newer' }] });
-  assert.deepEqual(await launchFacts('x', 'M', { rpc, get: mass }), { launchAt: null, devLaunches: 900 });
-  assert.deepEqual(await launchFacts('x', 'Other', { rpc, get }), { launchAt: Date.parse('2026-12-27T00:00:00Z'), devLaunches: null });
+  assert.deepEqual(await launchFacts('x', 'M', { rpc, get: mass }), { launchAt: null, devLaunches: 900, devDay: 0 });
+  assert.deepEqual(await launchFacts('x', 'Other', { rpc, get }), { launchAt: Date.parse('2026-12-27T00:00:00Z'), devLaunches: null, devDay: null });
 });
