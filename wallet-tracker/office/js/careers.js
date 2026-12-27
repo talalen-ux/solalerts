@@ -1,7 +1,7 @@
 // What happens when a PAPER trader goes broke: every trade it made is reviewed, replacements are tested on
 // real past prices, and the best one takes the desk with a fresh $10,000. Pure logic, no DOM or Node imports.
 import { createDesk, STYLES } from './desk.js';
-import { BAR, COIN_LIST, COINS, createPerps, PLAYS } from './perps.js';
+import { COIN_LIST, createPerps, PLAYS, SLOW, weights } from './perps.js';
 import { TRADERS } from './layout.js';
 
 const DAY = 86400_000;
@@ -51,18 +51,12 @@ export function review(trades, { name, since = null, until = null } = {}) {
 export function candidates(venue) {
   const out = [];
   if (venue === 'hl') {
-    for (const lev of [2, 3, 5]) for (const every of [8, 24]) out.push({ style: 'pair', tweak: { lev, every: every * 3600_000 } });
-    for (const lev of [2, 3, 5, 10]) for (const style of ['breakout', 'fade']) for (const wide of [1, 2]) {
-      const p = PLAYS[style];
-      out.push({ style, tweak: { lev, stop: p.stop * wide, ...(p.trail ? { trail: p.trail * wide } : {}) } });
-    }
-    for (const lev of [3, 5, 10]) for (const take of [0.02, 0.04]) out.push({ style: 'max', tweak: { lev, take, stop: 0.02 } });
+    for (const lev of [2, 3]) for (const risk of [0.2, 0.4]) for (const style of Object.keys(PLAYS)) out.push({ style, tweak: { lev, risk } });
     return out;
   }
-  for (const part of [0.5, 1]) for (const [style, s] of Object.entries(STYLES)) {
-    const size = s.usd ? { usd: s.usd * part } : { size: s.size * part };
-    out.push({ style, tweak: size });
-    if (s.stop !== 0.7) out.push({ style, tweak: { ...size, stop: 0.7 } });
+  for (const part of [0.5, 1]) for (const t of TRADERS.filter((x) => !x.venue)) for (const hold of [3, 24]) {
+    const s = STYLES[t.style], size = s.usd ? { usd: s.usd * part } : { size: s.size * part };
+    out.push({ style: t.style, tweak: { ...t.tweak, ...size, hold: hold * 3600_000 } });
   }
   return out;
 }
@@ -70,22 +64,98 @@ export function candidates(venue) {
 const asTraders = (list) => list.map((c, i) => ({ id: String(i), name: String(i), style: c.style, tweak: c.tweak }));
 const results = (traders) => traders.map((t) => ({ pct: t.pnlPct, n: t.wins + t.losses, bad: !!t.liquidated || !!t.out }));
 
-/** Leveraged rules on real candles, { BTC: [{t,o,h,l,c}] }: the two halves are separate accounts. Yields so a server can breathe. */
-function* testPerps(list, bars) {
-  const all = COIN_LIST.map((c) => bars[c] || []), first = Math.max(...all.map((b) => b[0]?.t ?? Infinity)), end = Math.min(...all.map((b) => b.at(-1)?.t ?? 0)) + BAR;
-  const start = first + DAY + BAR, mid = start + Math.floor((end - start) / 2 / BAR) * BAR, halves = [];
-  if (!(end - start >= DAY)) return null;
-  for (const [a, b] of [[start, mid], [mid, end]]) {
-    const pit = createPerps({ traders: asTraders(list) });
-    for (let t = a - DAY - 2 * BAR; t < b; t += 36 * BAR) {
-      const part = {};
-      for (const c of COIN_LIST) part[c] = bars[c].filter((x) => x.t >= t && x.t < Math.min(t + 36 * BAR, b));
-      pit.bars(part, { from: a });
-      yield;
+const WARM = 420 * SLOW, MONTH = 30 * DAY;
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+/** Steadiness: average monthly result against how much it jumps around. */
+const steady = (r) => { const m = mean(r), sd = Math.sqrt(mean(r.map((x) => (x - m) ** 2))); return sd > 0 ? m / sd : 0; };
+
+/** The span every coin but the youngest covers, less the weeks the charts need to fill. */
+function span(bars) {
+  const first = COIN_LIST.map((c) => bars[c]?.[0]?.t ?? Infinity).sort((a, b) => a - b), end = Math.min(...COIN_LIST.map((c) => bars[c]?.at(-1)?.t ?? 0)) + SLOW;
+  return { start: first[first.length - 2] + WARM, end };
+}
+
+/** Runs rule sets on closed 4-hour bars, { BTC: [{t,o,h,l,c}] }, with the same engine that trades live. Yields so a server can breathe. */
+function* run(list, bars, a, b) {
+  const pit = createPerps({ traders: asTraders(list), step: SLOW }), months = list.map(() => []), at = {};
+  let last = null, n = 0;
+  for (const c of COIN_LIST) at[c] = Math.max(0, bars[c].findIndex((x) => x.t >= a - WARM));
+  for (let t = a - WARM; t < b; t += SLOW) {
+    const part = {};
+    for (const c of COIN_LIST) { while (bars[c][at[c]]?.t < t) at[c]++; if (bars[c][at[c]]?.t === t) part[c] = [bars[c][at[c]]]; }
+    pit.bars(part); pit.slow(part, { from: a });
+    // The usual funding rate, 0.01% every 8 hours: the real history would be thousands of requests.
+    if (t >= a && (t / SLOW) % 2 === 0) for (const c of COIN_LIST) pit.funding(c, 0.0001, t + SLOW + 1);
+    if (t >= a && Math.floor((t - a) / MONTH) !== Math.floor((t + SLOW - a) / MONTH)) {
+      const eq = pit.traders().map((x) => x.equity);
+      eq.forEach((e, i) => months[i].push(e / (last ? last[i] : 10_000) - 1)); last = eq;
     }
-    halves.push(results(pit.traders()));
+    if (++n % 60 === 0) yield;
   }
+  return results(pit.traders()).map((r, i) => ({ ...r, steady: months[i].length > 2 ? steady(months[i]) : 0, months: months[i] }));
+}
+
+function* testPerps(list, bars) {
+  const { start, end } = span(bars);
+  if (!(end - start >= 120 * DAY)) return null;
+  const mid = start + Math.floor((end - start) / 2 / SLOW) * SLOW, halves = [];
+  for (const [a, b] of [[start, mid], [mid, end]]) halves.push(yield* run(list, bars, a, b));
   return { halves, days: (end - start) / DAY };
+}
+
+const ruleName = { trend: ([a, b]) => `${a * 4 / 24} against ${b * 4 / 24} days`, momentum: (d) => `${d}-day move`, breakout: (d) => `${d}-day range`, pair: (d) => `${d}-day ranking` };
+
+/**
+ * Training for the leveraged traders. Every rule on a trader's panel is run alone over the whole price history, and
+ * rules with a steadier record get more say. The step is small on purpose: in tests, chasing the best recent rule
+ * turned gains into losses, while small steps on the full record did no harm.
+ */
+export function* trainPerps(seats, bars) {
+  const { start, end } = span(bars), lessons = [];
+  if (!(end - start >= 365 * DAY)) return lessons;
+  for (const t of seats) {
+    const play = { ...PLAYS[t.style], ...t.tweak }, n = play.rules.length;
+    const alone = play.rules.map((_, k) => ({ style: t.style, tweak: { ...t.tweak, w: play.rules.map((_, j) => +(j === k)) } }));
+    const r = yield* run(alone, bars, start, end);
+    const raw = r.map((x) => Math.exp(0.5 * Math.max(-2, Math.min(2, x.steady * Math.sqrt(x.months.length))))), sum = raw.reduce((a, b) => a + b, 0);
+    const w = raw.map((x) => Math.round((x / sum) * 1000) / 1000), old = weights(play);
+    if (Math.max(...w.map((x, i) => Math.abs(x - old[i]))) < 0.02) { lessons.push({ id: t.id, gen: t.gen, kept: true, note: `Checked ${n} rules on ${Math.round((end - start) / DAY)} days of prices. Nothing new: the rules stay.` }); continue; }
+    const [a, b] = yield* run([{ style: t.style, tweak: t.tweak }, { style: t.style, tweak: { ...t.tweak, w } }], bars, start, end);
+    if (b.bad || b.steady < a.steady) { lessons.push({ id: t.id, gen: t.gen, kept: true, note: `Checked ${n} rules on ${Math.round((end - start) / DAY)} days of prices. Shifting their say made the monthly results less steady, so the rules stay (${pct(a.pct)} over that time).` }); continue; }
+    const name = ruleName[t.style], top = w.indexOf(Math.max(...w)), low = w.indexOf(Math.min(...w));
+    lessons.push({ id: t.id, gen: t.gen, tweak: { w }, note: `Checked ${n} rules on ${Math.round((end - start) / DAY)} days of prices. Most say: ${name(play.rules[top])} (${Math.round(w[top] * 100)}%), least: ${name(play.rules[low])} (${Math.round(w[low] * 100)}%). Same test before and after: ${pct(a.pct)}, ${pct(b.pct)}.` });
+  }
+  return lessons;
+}
+
+/** Single changes a coin trader can learn. Bet size is left out: betting less always looks better when losing. */
+function drills(t) {
+  const r = { ...STYLES[t.style], ...t.tweak }, k = (n) => `$${n / 1000}K`, out = [];
+  for (const m of [20_000, 50_000, 100_000]) if (m !== (r.minMcap || 0)) out.push([{ minMcap: m }, `skips coins under ${k(m)}`]);
+  if (r.minMcap) out.push([{ minMcap: 0 }, 'buys coins of any size again']);
+  for (const g of [1, 2, 4, 6]) if (g !== (r.goal || 1)) out.push([{ goal: g }, g < (r.goal || 1) ? 'takes profit sooner' : 'aims for bigger wins']);
+  for (const s of [0.4, 0.6, 0.75]) if (s !== r.stop) out.push([{ stop: s }, `sells when a coin is down ${Math.round((1 - s) * 100)}%`]);
+  for (const h of [3, 6, 24, 48]) if (h * 3600_000 !== r.hold) out.push([{ hold: h * 3600_000 }, `never holds longer than ${h} hours`]);
+  return out;
+}
+
+/**
+ * Training for the coin traders, on the alerts and prices really seen. One change at a time, and only if it earned
+ * clearly more per dollar in BOTH halves of the record: with this few alerts, anything less is luck.
+ */
+export function* trainCoins(seats, tape) {
+  const lessons = [];
+  for (const t of seats) {
+    const list = drills(t), r = yield* testCoins([{ style: t.style, tweak: t.tweak }, ...list.map(([tweak]) => ({ style: t.style, tweak: { ...t.tweak, ...tweak } }))], tape);
+    if (!r) return lessons;
+    const [a, b] = r.halves, cents = (x) => `${x < 0 ? '-' : '+'}${Math.abs(Math.round(x * 100))}¢`, days = Math.max(1, Math.round(r.days)), base = [a[0].per, b[0].per];
+    const lift = (i) => Math.min(a[i].per - base[0], b[i].per - base[1]);
+    const best = list.map((_, i) => i + 1).filter((i) => a[i].n >= 15 && b[i].n >= 15 && lift(i) > 0.03).sort((x, y) => lift(y) - lift(x))[0];
+    const head = `Tried ${list.length} changes on ${r.alerts} real alerts from ${days} days.`;
+    if (!best) lessons.push({ id: t.id, gen: t.gen, kept: true, note: `${head} None was better in both halves, so the rules stay.` });
+    else lessons.push({ id: t.id, gen: t.gen, tweak: list[best - 1][0], note: `${head} Now ${list[best - 1][1]}. Result per dollar in the two halves: ${base.map(cents).join(', ')} before, ${cents(a[best].per)}, ${cents(b[best].per)} after.` });
+  }
+  return lessons;
 }
 
 /** Coin rules on the alerts and prices really seen: [{ t, alert }] and [{ t, token, price }] (price null: no market). */
@@ -95,7 +165,9 @@ function* testCoins(list, tape) {
   const mid = calls[Math.floor(calls.length / 2)].t, end = tape.at(-1).t, halves = [];
   for (const [a, b] of [[calls[0].t, mid], [mid, end + 1]]) {
     let clock = a, n = 0;
+    const spent = list.map(() => 0), made = list.map(() => 0);
     const desk = createDesk({ traders: asTraders(list), now: () => clock }), last = new Map();
+    desk.on((e) => { if (e.type === 'buy') spent[+e.traderId] += e.usd; else if (e.type === 'sell') made[+e.traderId] += e.pnl; });
     const price = () => { const map = {}; for (const k of desk.held()) if (last.has(k)) map[k] = last.get(k); desk.prices(map, clock); };
     let due = a;
     for (const e of tape) {
@@ -105,9 +177,10 @@ function* testCoins(list, tape) {
       if (e.alert) { if (e.t < b) desk.alert(e.alert); } else if (e.price > 0) last.set(e.token, e.price); else last.delete(e.token);
     }
     price();
-    halves.push(results(desk.snapshot().traders));
+    const all = desk.snapshot().traders;
+    halves.push(results(all).map((r, i) => ({ ...r, per: spent[i] ? (made[i] + all[i].open.reduce((s, o) => s + o.value - o.cost, 0)) / spent[i] : 0 })));
   }
-  return { halves, days: (end - calls[0].t) / DAY };
+  return { halves, days: (end - calls[0].t) / DAY, alerts: calls.length };
 }
 
 const same = (a, b) => a.style === b.style && JSON.stringify(rules(a)) === JSON.stringify(rules(b));
@@ -116,11 +189,11 @@ const rules = (c) => ({ ...(STYLES[c.style] || PLAYS[c.style]), ...c.tweak });
 function describe(c, venue) {
   const base = TRADERS.find((t) => t.style === c.style), r = rules(c);
   if (venue === 'hl') {
-    const what = { breakout: 'Buys new 24h highs, shorts new lows.', fade: 'Bets against moves that went too far, too fast.', max: `Follows fast moves, out at ${(r.take * 100).toFixed(0)}%.`, pair: `Long the strongest coin, short the weakest. Checks every ${r.every / 3600_000}h.` }[c.style];
-    return { role: base.role === 'The Maxer' ? 'The Chaser' : base.role, bio: `Hyperliquid, ${r.lev}x. ${what}${r.stop ? ` Stop at ${(r.stop * 100).toFixed(1)}%.` : ''}` };
+    const what = { breakout: 'Long at the top of the range, short at the bottom.', trend: 'Stays on the side of the trend.', momentum: 'Rides big moves until they fade.', pair: 'Long the strongest coin, short the weakest.' }[c.style];
+    return { role: base.role, bio: `Hyperliquid, ${r.lev}x. ${what}${r.risk < 0.4 ? ' Careful size.' : ''}` };
   }
   const half = r.usd ? r.usd < STYLES[c.style].usd : r.size < STYLES[c.style].size;
-  return { role: base.role, bio: `${base.bio}${half ? ' Half-size bets.' : ''}${c.tweak.stop ? ` Sells if a coin drops ${Math.round((1 - c.tweak.stop) * 100)}%.` : ''}` };
+  return { role: base.role, bio: `${base.bio}${half ? ' Half-size bets.' : ''}` };
 }
 
 /**

@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { appendFile, readFile, realpath, rename, stat, writeFile } from 'node:fs/promises';
 import { extname, join, sep } from 'node:path';
 import { createDesk } from '../office/js/desk.js';
-import { BAR, COIN_LIST, createPerps, rankAll } from '../office/js/perps.js';
-import { namesOf, recruit, review } from '../office/js/careers.js';
+import { BAR, COIN_LIST, createPerps, rankAll, SLOW } from '../office/js/perps.js';
+import { namesOf, recruit, review, trainCoins, trainPerps } from '../office/js/careers.js';
 import { COIN_TRADERS, PERP_TRADERS } from '../office/js/layout.js';
 import { log } from './util.js';
 
@@ -26,7 +26,8 @@ const CSP = (scripts) => [
   "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: blob:", "connect-src 'self' https://cdn.jsdelivr.net", "worker-src 'self' blob:",
   "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
 ].join('; ');
-const TAPE_DAYS = 14;
+const TAPE_DAYS = 28;
+const TRAIN_EVERY = 7 * 86400_000;
 const MAX_BUFFER = 1_000_000; // a viewer this far behind is dropped
 
 const digest = (s) => createHash('sha256').update(String(s)).digest();
@@ -39,10 +40,10 @@ export function hyperliquid({ fetcher = fetch, url = 'https://api.hyperliquid.xy
     return res.json();
   }
   return {
-    /** Bars that have closed by `to`. */
-    async bars(coin, from, to) {
-      const list = await ask({ type: 'candleSnapshot', req: { coin, interval: '5m', startTime: from, endTime: to } });
-      return list.filter((x) => x.t + BAR <= to).map((x) => ({ t: x.t, o: +x.o, h: +x.h, l: +x.l, c: +x.c }));
+    /** Bars that have closed by `to`: 5-minute ones, or 4-hour ones with slow. At most 5000 a call. */
+    async bars(coin, from, to, slow = false) {
+      const list = await ask({ type: 'candleSnapshot', req: { coin, interval: slow ? '4h' : '5m', startTime: from, endTime: to } });
+      return list.filter((x) => x.t + (slow ? SLOW : BAR) <= to).map((x) => ({ t: x.t, o: +x.o, h: +x.h, l: +x.l, c: +x.c }));
     },
     funding: async (coin, from) => (await ask({ type: 'fundingHistory', coin, startTime: from })).map((x) => ({ t: x.time, rate: +x.fundingRate })),
     async mids() { const m = await ask({ type: 'allMids' }); return Object.fromEntries(COIN_LIST.map((c) => [c, +m[c]])); },
@@ -77,6 +78,7 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
   const desk = createDesk({ traders: COIN_TRADERS, saved: saved?.desk, now });
   const pit = createPerps({ traders: PERP_TRADERS, saved: saved?.pit });
   const opened = now();
+  let trainedAt = saved?.trainedAt > 0 ? saved.trainedAt : 0;
   const snapshot = () => { const s = desk.snapshot(); return { ...s, traders: rankAll([...s.traders, ...pit.traders()]) }; };
 
   // --- saving: async, one write at a time, at most one per second
@@ -87,7 +89,7 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
     saveTimer = null;
     writing = writing.then(async () => {
       mkdirSync(dataDir, { recursive: true });
-      await writeFile(file + '.tmp', JSON.stringify({ people: [...numbers], desk: desk.serialize(), pit: pit.serialize() }), { mode: 0o600 });
+      await writeFile(file + '.tmp', JSON.stringify({ people: [...numbers], desk: desk.serialize(), pit: pit.serialize(), trainedAt }), { mode: 0o600 });
       await rename(file + '.tmp', file);
     }).catch((e) => log(`[office] save failed: ${e.code || 'error'}`));
     return writing;
@@ -205,15 +207,19 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
     pitBusy = true;
     try {
       const to = now(), day = to - 25 * 3600_000;
+      // 4-hour bars first in line but acted on last, so a decision fills at the newest price.
+      const slowDue = COIN_LIST.filter((c) => to >= (pit.lastSlow(c) || -Infinity) + SLOW + 3000), slow = {};
+      for (const c of slowDue) slow[c] = await perps.bars(c, (pit.lastSlow(c) || to - 420 * SLOW), to, true);
       // Three seconds' grace, so the exchange has finished the bar.
       const due = COIN_LIST.filter((c) => to >= (pit.lastBar(c) || -Infinity) + 2 * BAR + 3000);
       if (due.length) {
         const map = {};
-        // After a restart the charts are filled again, and anything still open is followed through the gap (up to 4 days).
-        const since = Math.max(to - 4 * 86400_000, Math.min(day, (pit.lastDone() || to) - 25 * 3600_000));
+        // After a restart anything still open is followed through the gap (up to 4 days).
+        const since = Math.max(to - 4 * 86400_000, (pit.lastDone() || to) - 4 * BAR);
         for (const c of due) map[c] = await perps.bars(c, pit.lastBar(c) ? pit.lastBar(c) + 1 : since, to);
-        pit.bars(map, { from: opened });
+        pit.bars(map);
       }
+      if (slowDue.length) pit.slow(slow, { from: opened - SLOW });
       if (Math.floor(to / 3600_000) !== hour && to % 3600_000 > 30_000) {
         for (const c of COIN_LIST) for (const f of await perps.funding(c, hour ? to - 2 * 3600_000 : day)) pit.funding(c, f.rate, f.t);
         hour = Math.floor(to / 3600_000);
@@ -224,6 +230,7 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
       broadcast('snapshot', snapshot());
       save();
       hire();
+      train();
     } catch (e) {
       if (!fails++) log(`[office] Hyperliquid: ${String(e?.message).slice(0, 60)}`);
       pitWait = now() + Math.min(300_000, 15_000 * 2 ** Math.min(fails, 5));
@@ -246,7 +253,7 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
         let data = tape;
         if (m === pit) {
           data = {};
-          for (const c of COIN_LIST) data[c] = await perps.bars(c, now() - TAPE_DAYS * 86400_000, now());
+          for (const c of COIN_LIST) data[c] = await perps.bars(c, now() - 5000 * SLOW, now(), true);
         }
         const work = recruit({ trader: t, report, data: m === desk ? [...tape] : data, taken: namesOf(snapshot().traders) });
         let step = work.next();
@@ -257,6 +264,26 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
         save();
       }
     })().catch((e) => { hireWait = now() + 300_000; log(`[office] hiring: ${String(e?.message).slice(0, 60)}`); }).finally(() => { hiring = null; });
+  }
+
+  // --- training: once a week, on the full price history. trainedAt is saved, so restarts don't repeat it.
+  let training = null, trainWait = 0;
+  function train() {
+    if (training || hiring || now() < Math.max(trainWait, trainedAt + TRAIN_EVERY)) return training;
+    return training = (async () => {
+      const data = {};
+      if (perps) for (const c of COIN_LIST) data[c] = await perps.bars(c, now() - 5000 * SLOW, now(), true);
+      let changed = 0, total = 0;
+      for (const [m, work] of [[desk, trainCoins(desk.seats(), [...tape])], ...(perps ? [[pit, trainPerps(pit.seats(), data)]] : [])]) {
+        let step = work.next();
+        while (!step.done) { await new Promise((r) => setImmediate(r)); step = work.next(); }
+        for (const l of step.value) { total++; changed += m.learn(l.id, l.gen, l, now()); }
+      }
+      trainedAt = now();
+      log(`[office] training done: ${changed} of ${total} traders changed their rules`);
+      broadcast('snapshot', snapshot());
+      save();
+    })().catch((e) => { trainWait = now() + 3600_000; log(`[office] training: ${String(e?.message).slice(0, 60)}`); }).finally(() => { training = null; });
   }
 
   // --- web server
@@ -339,6 +366,7 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
     poll,
     pollPit,
     hire,
+    train,
     ready,
     get port() { return server.address()?.port ?? null; },
     async close() {
@@ -349,6 +377,7 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
       server.close();
       server.closeAllConnections();
       await hiring;
+      await training;
       await write();
       await appending;
     },

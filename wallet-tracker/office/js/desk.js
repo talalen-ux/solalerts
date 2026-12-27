@@ -1,6 +1,6 @@
 // The trading desk: eight PAPER traders reacting to real alerts. Pretend money only.
 // Pure logic (no DOM, three.js or Node imports): the server runs it live, the browser runs it for the replay.
-import { BUST, savedSeat, seat, seatView, takeSeat } from './seats.js';
+import { BUST, learnt, savedSeat, seat, seatView, takeSeat } from './seats.js';
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 export const FEE = 0.015; // charged on every fill, each way
@@ -20,12 +20,13 @@ const KEEP_ALERTS = 12, KEEP_RECENT = 8;
  *  steps: take-profits in order, { x, part } sells that part of the ORIGINAL position ('cost' = just enough
  *         to get the money back, 'rest' = everything left)
  *  stop: sell everything at or below this multiple · stopAfter: the stop once the first step filled (null = none)
+ *  minMcap, maxMcap: leave smaller or bigger coins alone · goal: stretches every target (2 turns 3x into 5x)
  *  trail: after the last step, sell when the price falls to this share of its high · hold: time stop
  */
 export const STYLES = {
   scalp: { size: 0.08, want: () => true, steps: [{ x: 1.5, part: 'rest' }], stop: 0.75, hold: 4 * HOUR },
   patient: { size: 0.05, want: () => true, steps: [{ x: 5, part: 'rest' }], stop: null, hold: MAX_HOLD },
-  degen: { size: 0.12, want: (a) => a.mcap != null && a.mcap < 20_000, steps: [{ x: 3, part: 1 / 2 }, { x: 10, part: 'rest' }], stop: 0.4, stopAfter: 1, hold: 24 * HOUR },
+  degen: { size: 0.12, want: () => true, maxMcap: 20_000, steps: [{ x: 3, part: 1 / 2 }, { x: 10, part: 'rest' }], stop: 0.4, stopAfter: 1, hold: 24 * HOUR },
   cluster: { size: 0.08, want: (a) => a.people >= 2, steps: [{ x: 2, part: 1 / 2 }, { x: 4, part: 'rest' }], stop: 0.6, stopAfter: 1, hold: 24 * HOUR },
   safe: { size: 0.03, want: (a) => a.mcap != null && a.mcap >= 30_000, steps: [{ x: 1.4, part: 'rest' }], stop: 0.85, hold: 12 * HOUR },
   ladder: { size: 0.07, want: () => true, steps: [{ x: 2, part: 1 / 3 }, { x: 4, part: 1 / 3 }], stop: 0.5, stopAfter: 1, trail: 0.5, hold: MAX_HOLD },
@@ -78,7 +79,10 @@ export function createDesk({ traders, saved = null, now = Date.now, cash = 10_00
       recent: ok && Array.isArray(s.recent) ? copy(s.recent).slice(0, KEEP_RECENT) : [],
     };
   });
-  const setStyle = (b) => { b.style = { ...(STYLES[b.t.style] || STYLES.every), ...b.t.tweak }; };
+  const setStyle = (b) => {
+    const s = b.style = { ...(STYLES[b.t.style] || STYLES.every), ...b.t.tweak };
+    if (s.goal) s.steps = s.steps.map((o) => ({ ...o, x: mult(1 + (o.x - 1) * s.goal) }));
+  };
   books.forEach(setStyle);
   const listeners = new Set();
   const tell = (e) => { for (const fn of listeners) { try { fn({ ...e }); } catch { /* a broken listener must not stop the desk */ } } };
@@ -103,7 +107,7 @@ export function createDesk({ traders, saved = null, now = Date.now, cash = 10_00
   function buy(b, a) {
     const { style } = b;
     let p = b.open.find((o) => o.token === a.token);
-    if (b.out || !style.want(a) || (p && !style.add)) return;
+    if (b.out || !style.want(a) || (style.minMcap && !(a.mcap >= style.minMcap)) || (style.maxMcap && !(a.mcap > 0 && a.mcap < style.maxMcap)) || (p && !style.add)) return;
     if (p) {
       sample(p, a.price);
       if (p.pend) return; // alert and market disagree wildly: don't add on a price in doubt
@@ -240,6 +244,16 @@ export function createDesk({ traders, saved = null, now = Date.now, cash = 10_00
     serialize: () => copy({ v: 1, start, stats, alerts, traders: books.map((b) => ({ id: b.t.id, cash: b.cash, wins: b.wins, losses: b.losses, open: b.open, recent: b.recent, ...savedSeat(b) })) }),
     /** Traders who are out of money and wait for a replacement. */
     broke: () => books.filter((b) => b.out).map((b) => ({ ...b.t, gen: b.gen, since: b.since, out: b.out })),
+    /** Training: new settings for the same rules. The account and open trades stay as they are. */
+    learn(id, gen, lesson, at) {
+      const b = books.find((x) => x.t.id === id);
+      if (!b || b.out || b.gen !== gen) return false;
+      if (!learnt(b, lesson, equity(b), at)) return false;
+      setStyle(b);
+      tell({ type: 'learn', traderId: id, gen, name: b.t.name, level: b.skill.level, at });
+      return true;
+    },
+    seats: () => books.map((b) => ({ ...b.t, gen: b.gen, level: b.skill.level })),
     /** The replacement takes the desk. gen guards against replacing the same trader twice. */
     replace(id, gen, hire, at) {
       const i = books.findIndex((b) => b.t.id === id), b = books[i];
