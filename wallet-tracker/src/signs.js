@@ -30,11 +30,9 @@ export async function launchFacts(rpcUrl, mint, { rpc = rpcHttp, get = fetchJson
     tried.add(dev);
     const made = await coins(dev);
     const coin = made?.coins?.find((c) => c.mint === mint);
-    // Mass launchers push a coin off the first page within hours: a longer list is accepted as theirs.
+    // The list isn't in date order, so on a longer one the coin may be on another page: accepted as theirs.
     if (!coin && !(made?.count > 50)) return null;
-    // The list is newest first; 50 means "50 or more" launches in the last day.
-    const devDay = made.coins.filter((c) => c.created_timestamp > Date.now() - DAY).length;
-    return { launchAt: coin?.created_timestamp || launchAt, devLaunches: made.count, devDay };
+    return { launchAt: coin?.created_timestamp || launchAt, devLaunches: made.count };
   };
   const direct = await check(report?.creator);
   if (direct) return direct;
@@ -53,18 +51,20 @@ export async function launchFacts(rpcUrl, mint, { rpc = rpcHttp, get = fetchJson
     const viaTx = await check(tx?.transaction?.message?.accountKeys?.find((k) => k.signer)?.pubkey);
     if (viaTx) return viaTx;
   }
-  return { launchAt, devLaunches: null, devDay: null };
+  return { launchAt, devLaunches: null };
 }
 
 /**
  * Quiet one-week test (2026-12-27): does anything known at the buy predict what runs next?
- * Every token a tracked person buys under maxMcap is recorded raw and followed for 24h. Nothing
- * assumes a cutoff: the result tests them all side by side and says which gaps beat luck.
- * Background: on 687 past buys no dev-launch cutoff mattered, and the 2nd-wallet edge vanished once
- * measured from the 2nd wallet's own price. Alerts are unchanged. One result post at the end; /signs any time.
+ * Every token a tracked person buys under maxMcap is recorded and followed for 24h, measured from
+ * the price a follower gets (first market price a minute or more after the buy), not the wallet's own.
+ * All cutoffs are tested side by side, with a bar that allows for how many there are. Three leads from
+ * the study of 2,539 past alerts are tested on their own: they were fixed before this data existed.
+ * Alerts are unchanged. One result post at the end; /signs any time.
  */
-export function createSigns({ dataDir, getMarket, facts, post, maxMcap = 20_000, days = 7, followMs = DAY, joinMs = HOUR, pollMs = 120_000, now = Date.now }) {
+export function createSigns({ dataDir, getMarket, facts, post, minMcap = 1500, maxMcap = 20_000, days = 7, followMs = DAY, pollMs = 60_000, now = Date.now }) {
   const file = join(dataDir, 'signs.json');
+  const LATE = 10 * 60_000; // no market price within 10 min of when it was due: not measurable
   let state = { start: now(), reported: false, tokens: {} };
   try {
     if (existsSync(file)) state = { ...state, ...JSON.parse(readFileSync(file, 'utf8')) };
@@ -90,22 +90,23 @@ export function createSigns({ dataDir, getMarket, facts, post, maxMcap = 20_000,
     if (!(price > 0) || now() >= endsAt()) return queue;
     const t = state.tokens[token];
     if (t) {
-      if (!t.second && person !== t.who && now() - t.at <= joinMs) {
-        t.second = { who: person, at: now(), price, peakX: 1, lastX: 1 };
+      if (!t.second && person !== t.who && now() - t.at <= DAY) {
+        t.second = { who: person, at: now(), price };
         save();
       }
       return queue;
     }
     // Launchpad tokens have 1B supply, so the price alone gives the market cap.
     const mcap = /(pump|bonk)$/.test(token) ? price * 1e9 : null;
-    if (mcap >= maxMcap) return queue;
-    const e = (state.tokens[token] = { who: person, at: now(), price, mcap, peakX: 1, lastX: 1, second: null, launchAt: null, devLaunches: null, devDay: null });
+    // Under minMcap is a misread price (an untouched launch is already above it): such rows faked 4x wins in the past data.
+    if (mcap != null && (mcap < minMcap || mcap >= maxMcap)) return queue;
+    const e = (state.tokens[token] = { who: person, at: now(), price, mcap, second: null, launchAt: null, devLaunches: null });
     queue = queue.then(async () => {
       if (e.mcap == null) {
         const m = (await getMarket('solana', [token])).get(token);
         e.mcap = m?.mcap && m.price ? (m.mcap / m.price) * price : null;
         // Too big, or unknown size: not part of the test.
-        if (e.mcap == null || e.mcap >= maxMcap) return void delete state.tokens[token];
+        if (e.mcap == null || e.mcap < minMcap || e.mcap >= maxMcap) return void delete state.tokens[token];
       }
       Object.assign(e, await facts(token));
     }).catch((err) => {
@@ -115,22 +116,31 @@ export function createSigns({ dataDir, getMarket, facts, post, maxMcap = 20_000,
     return queue;
   }
 
-  // A high must hold on two samples in a row, so one bad price never counts.
-  const sample = (o, price) => {
-    const x = price / o.price;
-    o.peakX = Math.max(o.peakX, Math.min(x, o.lastX));
-    o.lastX = x;
-  };
+  /**
+   * Follow one entry (`o[key]`): it opens at the first market price once `due`, and a high must hold
+   * on two samples in a row, so one bad price never counts.
+   */
+  function follow(o, key, due, price) {
+    const e = o[key];
+    if (!e) {
+      if (now() >= due && now() - due <= LATE) o[key] = { at: now(), price, peakX: 1, lastX: 1 };
+    } else if (now() - e.at < followMs) {
+      const x = price / e.price;
+      e.peakX = Math.max(e.peakX, Math.min(x, e.lastX));
+      e.lastX = x;
+    }
+  }
 
   async function poll() {
-    const live = Object.entries(state.tokens).filter(([, t]) => now() - t.at < followMs + joinMs);
+    const live = Object.entries(state.tokens).filter(([, t]) => now() - Math.max(t.at, t.second?.at || 0) < followMs + 2 * LATE);
     if (live.length) {
       const m = await getMarket('solana', live.map(([k]) => k));
       for (const [k, t] of live) {
         const s = m.get(k);
         if (!(s?.price > 0) || (s.liquidity > 0 && s.mcap > s.liquidity * 200)) continue;
-        if (now() - t.at < followMs) sample(t, s.price);
-        if (t.second && now() - t.second.at < followMs) sample(t.second, s.price);
+        follow(t, 'entry', t.at + 60_000, s.price);
+        follow(t, 'entry5', t.at + 5 * 60_000, s.price);
+        if (t.second) follow(t.second, 'entry', t.second.at + 60_000, s.price);
       }
       save();
     }
@@ -140,58 +150,77 @@ export function createSigns({ dataDir, getMarket, facts, post, maxMcap = 20_000,
     }
   }
 
-  const hits = (l, x) => l.filter((t) => t.peakX >= x).length;
+  const finished = (e) => e && now() - e.at >= followMs;
+  const hits = (l, x) => l.filter((e) => e.peakX >= x).length;
   const pct = (l, x) => (l.length ? `${Math.round((100 * hits(l, x)) / l.length)}%` : '–');
   const age = (t) => (t.launchAt ? Math.max(0, t.at - t.launchAt) / 60_000 : null);
   const CUTS = [
     ['Token age', age, [[1, '1 min'], [5, '5 min'], [30, '30 min'], [180, '3h'], [1440, '1 day']]],
     ['Dev launches', (t) => t.devLaunches ?? null, [2, 5, 10, 30, 100, 300, 1000, 5000]],
-    ['Dev launches in 24h', (t) => t.devDay ?? null, [2, 5, 10, 30]],
     ['Market cap', (t) => t.mcap, [[3000, '$3K'], [5000, '$5K'], [10_000, '$10K']]],
   ];
-  const BANDS = [[0, 5], [5, 15], [15, 60]];
-  const TESTS = CUTS.reduce((n, [, , c]) => n + c.length, BANDS.length);
+  const BANDS = [[0, 5, '0-5 min later'], [5, 15, '5-15 min later'], [15, 60, '15-60 min later'], [60, 1440, '1-24h later']];
+  const TESTS = 2 * CUTS.reduce((n, [, , c]) => n + c.length, BANDS.length); // each at 2x and at 4x
 
-  /** Is the gap in "hit 2x" bigger than luck, given how many cutoffs are tried at once? */
-  function verdict(yes, no) {
-    if (Math.min(yes.length, no.length) < 20) return 'few';
-    const a = hits(yes, 2), b = hits(no, 2), p = (a + b) / (yes.length + no.length);
-    const z = (a / yes.length - b / no.length) / Math.sqrt(p * (1 - p) * (1 / yes.length + 1 / no.length) || 1);
-    // |z| 3.1 is about 1 in 500 for a single test, so roughly 1 in 20 over all of them.
-    return z >= 3.1 ? 'better' : z <= -3.1 ? 'worse' : '';
+  /** z-score of the gap in "hit x", or null when there is too little to compare. */
+  function gap(yes, no, x) {
+    const a = hits(yes, x), b = hits(no, x);
+    if (Math.min(yes.length, no.length) < 20 || a + b < 8) return null;
+    const p = (a + b) / (yes.length + no.length);
+    return (a / yes.length - b / no.length) / Math.sqrt(p * (1 - p) * (1 / yes.length + 1 / no.length) || 1);
   }
 
   function summary() {
     // Only finished 24h follow-ups count, so late buys can't look like flops.
-    const all = Object.values(state.tokens);
-    const done = all.filter((t) => t.mcap != null && now() - t.at >= followMs);
+    const all = Object.values(state.tokens).filter((t) => t.mcap != null);
+    const old = all.filter((t) => now() - t.at >= followMs + 2 * LATE);
+    const done = old.filter((t) => finished(t.entry));
     const day = Math.min(days, Math.floor((now() - state.start) / DAY) + 1);
     const over = now() >= endsAt();
-    const lines = [`<b>🔬 Under-$${maxMcap / 1000}K test, ${over ? `${days}-day result` : `day ${day} of ${days}`}</b>`, `${done.length} tokens followed for 24h${over ? '' : ` · ${all.length - done.length} still running`}`];
+    const lines = [`<b>🔬 Under-$${maxMcap / 1000}K test, ${over ? `${days}-day result` : `day ${day} of ${days}`}</b>`, `${done.length} tokens followed for 24h${over ? '' : ` · ${all.length - old.length} still running`}${old.length > done.length ? ` · ${old.length - done.length} never got a price` : ''}`];
     if (!done.length) return [...lines, 'Nothing finished yet.'].join('\n');
-    lines.push(`All: ${pct(done, 2)} hit 2x · ${pct(done, 4)} hit 4x`, '', 'Share that hit 2x, at or above each cutoff vs below it:');
+    const entries = (l) => l.map((t) => t.entry);
+    const base = entries(done);
+    lines.push(`Buying about a minute after the wallet: ${pct(base, 2)} hit 2x · ${pct(base, 4)} hit 4x`);
+
+    // The leads, fixed in advance: three tests, so |z| 2.4 is 1 in 20 over all of them.
+    const lead = (label, yes, no, x) => {
+      const z = gap(yes, no, x);
+      return `${label}: ${pct(yes, x)} vs ${pct(no, x)} hit ${x}x (${yes.length}/${no.length}) · <b>${z == null ? 'too few' : z >= 2.4 ? 'confirmed' : z <= -2.4 ? 'the opposite is true' : 'not confirmed'}</b>`;
+    };
+    const devs = done.filter((t) => t.devLaunches);
+    const midDev = (t) => t.devLaunches >= 200 && t.devLaunches < 5000;
+    const at5 = done.filter((t) => finished(t.entry5));
+    const steady = (t) => Math.abs(t.entry5.price / t.price - 1) <= 0.15;
+    const joins = (a, b) => done.filter((t) => t.second && finished(t.second.entry) && t.second.at - t.at >= a * 60_000 && t.second.at - t.at < b * 60_000).map((t) => t.second.entry);
+    lines.push('', '<b>Leads from the past data</b>',
+      lead('Dev with 200-4,999 launches', entries(devs.filter(midDev)), entries(devs.filter((t) => !midDev(t))), 4),
+      lead('Price within 15% after 5 min', at5.filter(steady).map((t) => t.entry5), at5.filter((t) => !steady(t)).map((t) => t.entry5), 2),
+      lead('Another wallet joins 1-24h later', joins(60, 1440), base, 2));
+
     const found = [];
     const row = (sign, label, yes, no) => {
-      const v = verdict(yes, no);
-      if (v === 'better' || v === 'worse') found.push(`${sign} ${label}: ${v}`);
-      return `${label}: ${pct(yes, 2)} vs ${pct(no, 2)} (${yes.length}/${no.length})${v === 'few' ? ' · too few' : v ? ` · <b>${v}</b>` : ''}`;
+      const said = [2, 4].map((x) => {
+        const z = gap(yes, no, x);
+        // |z| 3.3 is 1 in 1,000 for a single test, so about 1 in 20 over all of them.
+        const v = z >= 3.3 ? 'better' : z <= -3.3 ? 'worse' : null;
+        if (v) found.push(`${sign} ${label} is ${v} at ${x}x`);
+        return `${pct(yes, x)} vs ${pct(no, x)}`;
+      });
+      return `${label}: ${said.join(' · ')} (${yes.length}/${no.length})`;
     };
+    lines.push('', '<b>Every cutoff</b>: at or above vs below, hit 2x · hit 4x');
     for (const [sign, of, cuts] of CUTS) {
       const known = done.filter((t) => of(t) != null);
       lines.push('', `<b>${sign}</b>`);
       for (const c of cuts) {
         const [min, label] = Array.isArray(c) ? c : [c, String(c)];
-        lines.push(row(sign, `${label}+`, known.filter((t) => of(t) >= min), known.filter((t) => of(t) < min)));
+        lines.push(row(sign, `${label}+`, entries(known.filter((t) => of(t) >= min)), entries(known.filter((t) => of(t) < min))));
       }
     }
-    // From the 2nd wallet's own price, against an ordinary first buy: it often joins because the price already rose.
-    lines.push('', '<b>2nd wallet joins</b> (from its own price, vs a first buy)');
-    for (const [a, b] of BANDS) {
-      const gap = (t) => (t.second.at - t.at) / 60_000;
-      const join = done.filter((t) => t.second && now() - t.second.at >= followMs && gap(t) >= a && (gap(t) < b || b === 60)).map((t) => t.second);
-      lines.push(row('2nd wallet', `${a}-${b} min later`, join, done));
-    }
-    lines.push('', found.length ? `Beats luck across ${TESTS} tests: ${found.join(' · ')}` : `Nothing beats luck across ${TESTS} tests${over ? '.' : ' yet.'}`);
+    lines.push('', '<b>2nd wallet joins</b> (a minute after it, vs a first buy)');
+    for (const [a, b, label] of BANDS) lines.push(row('2nd wallet', label, joins(a, b), base));
+    lines.push('', found.length ? `Beats luck across ${TESTS} tests: ${found.join(' · ')}` : `None of the ${TESTS} cutoff tests beats luck${over ? '.' : ' yet.'}`);
     return lines.join('\n');
   }
 
