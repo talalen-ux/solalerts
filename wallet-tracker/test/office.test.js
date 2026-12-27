@@ -5,16 +5,19 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFil
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createDesk, FEE, MAX_OPEN } from '../office/js/desk.js';
-import { COIN_TRADERS as TRADERS, PERP_TRADERS } from '../office/js/layout.js';
+import { COIN_TRADERS, COIN_TRADERS as TRADERS, PERP_TRADERS } from '../office/js/layout.js';
 import { createOffice, hyperliquid } from '../src/office.js';
 
 const MIN = 60_000, H = 60 * MIN, T0 = 1_800_000_000_000;
 const near = (a, b, tol = 0.02) => assert.ok(Math.abs(a - b) <= tol, `${a} is not close to ${b}`);
 
+// The plain play styles, without what each trader has been taught: the engine is what is tested here.
+const PLAIN = TRADERS.map(({ tweak, ...t }) => t);
+
 function setup(over = {}) {
   const s = { t: T0, events: [], n: 0 };
   s.make = (saved) => {
-    s.desk = createDesk({ traders: TRADERS, saved, now: () => s.t, ...over });
+    s.desk = createDesk({ traders: PLAIN, saved, now: () => s.t, ...over });
     s.desk.on((e) => s.events.push(e));
   };
   s.make();
@@ -118,6 +121,31 @@ test('Jin buys every alert at the same size, adding and making room as needed', 
   assert.equal(buys.length, 60);
   assert.ok(buys.every((e) => e.usd === 250));
   assert.ok(s.sells('jin').some((e) => e.reason === 'Making room'));
+});
+
+test('what a trader has been taught is used: coin size, targets, stop, and it survives a restart', () => {
+  const s = setup({ traders: PLAIN.filter((t) => t.id === 'kaze' || t.id === 'ryu') });
+  const teach = (id, tweak) => s.desk.learn(id, 1, { tweak, note: 'x' }, s.t);
+  assert.equal(teach('kaze', { minMcap: 50_000, goal: 4, stop: 0.6 }), true);
+  assert.equal(teach('ryu', { minMcap: 50_000, maxMcap: null }), true);
+  s.make(JSON.parse(JSON.stringify(s.desk.serialize())));
+  s.alert('A', { mcap: 49_999 });
+  s.alert('B', { mcap: null });
+  assert.deepEqual(s.buyers(), []);
+  s.alert('C', { mcap: 50_000 });
+  assert.deepEqual(s.buyers(), ['kaze', 'ryu']);
+  s.tick('C', 2.9, 2.9);
+  assert.equal(s.sells('kaze').length, 0);
+  s.tick('C', 3.1, 3.1);
+  assert.equal(s.sells('kaze')[0].x, 3); // 1.5x became 3x
+  assert.equal(s.who('kaze').level, 2);
+});
+
+test('the coin traders keep to their own rules, and every rule is one the engine knows', () => {
+  for (const t of COIN_TRADERS) {
+    assert.ok(Object.keys(t.tweak).every((k) => ['minMcap', 'maxMcap', 'goal', 'stop', 'hold'].includes(k)), t.id);
+    assert.ok(t.tweak.stop > 0 && t.tweak.stop < 1 && t.tweak.hold > 0 && t.tweak.goal > 0, t.id);
+  }
 });
 
 test('a flat round trip costs exactly the two fees', () => {
@@ -356,7 +384,7 @@ test('prices are only fetched while something is held; a failed or drained looku
   await s.office.poll();
   assert.equal(s.asked, 0);
   await s.alert();
-  s.prices.Tok1 = { price: 1.6, liquidity: 30_000, mcap: 80_000 };
+  s.prices.Tok1 = { price: 3.2, liquidity: 30_000, mcap: 80_000 };
   await s.office.poll();
   await s.office.poll();
   assert.equal(s.asked, 2);
@@ -365,7 +393,7 @@ test('prices are only fetched while something is held; a failed or drained looku
   s.prices.Tok1 = { price: 0.01, liquidity: 5, mcap: 5000 }; // drained pool
   await s.office.poll();
   await s.office.poll();
-  assert.equal((await s.state()).traders.find((k) => k.id === 'yuki').open[0].x, 1.6);
+  assert.equal((await s.state()).traders.find((k) => k.id === 'yuki').open[0].x, 3.2);
   const broken = await open(t, { getMarket: async () => { if (fail) throw new Error('down'); return new Map(); } });
   await broken.alert();
   fail = true;
@@ -384,34 +412,36 @@ test('nothing the alert path passes can throw, and a taken port only turns the p
 });
 
 test('the Hyperliquid pit trades live bars, survives a restart, and an outage never stops the office', async (t) => {
-  const BAR = 5 * 60_000;
-  let clock = 1_800_000_000_000, broken = false, price = 100;
+  const BAR = 5 * 60_000, SLOW = 48 * BAR, T0 = 1_800_000_000_000 - (1_800_000_000_000 % SLOW);
+  let clock = T0 + 10_000, broken = false;
   const asked = [];
   const perps = {
-    async bars(coin, from, to) {
+    async bars(coin, from, to, slow = false) {
       if (broken) throw new Error('Hyperliquid answered 429');
-      asked.push(coin);
-      const out = [];
-      for (let x = Math.ceil(from / BAR) * BAR; x + BAR <= to; x += BAR) { const c = x + BAR > 1_800_000_000_000 ? price : 100; out.push({ t: x, o: 100, h: Math.max(100, c), l: Math.min(100, c), c }); }
-      return out;
+      asked.push(slow ? 'slow' : 'fast');
+      const len = slow ? SLOW : BAR, out = [];
+      for (let x = Math.ceil(from / len) * len; x + len <= to; x += len) { const c = 100 * 1.001 ** ((x - T0) / SLOW) * ((x / len) % 2 ? 1.02 : 1); out.push({ t: x, o: c, h: c, l: c, c }); }
+      return out.slice(-5000);
     },
-    funding: async () => [], mids: async () => ({ BTC: price }),
+    funding: async () => [], mids: async () => ({ BTC: 100 }),
   };
   const s = await open(t, { perps, now: () => clock });
-  await new Promise((r) => setTimeout(r, 30));
-  assert.equal(asked.length, 4);
-  assert.ok((await s.state()).traders.filter((x) => x.venue === 'hl').every((x) => x.open.length === 0));
-  price = 102; clock += BAR + 4000;
-  await s.office.pollPit();
-  const max = (await s.state()).traders.find((x) => x.id === 'akira');
-  assert.equal(max.open.length, 2);
-  assert.equal(max.open[0].side, 1);
-  await s.office.pollPit(); // the bar is known: nothing is asked again
-  assert.equal(asked.length, 8);
+  await s.office.pollPit(); await new Promise((r) => setTimeout(r, 50));
+  await s.office.train();
+  const kuro = async () => (await s.state()).traders.find((x) => x.id === 'kuro');
+  assert.equal((await kuro()).open.length, 4); // decides on the last 4-hour close at once
+  assert.ok((await s.state()).traders.filter((x) => x.venue === 'hl').every((x) => x.level > 1 || x.checked));
+  const n = asked.length;
+  await s.office.pollPit(); await s.office.train(); // the bars are known and training is weekly: nothing is asked again
+  assert.equal(asked.length, n);
   await s.office.close();
   await s.start();
-  await new Promise((r) => setTimeout(r, 30));
-  assert.equal((await s.state()).traders.find((x) => x.id === 'akira').open.length, 2);
+  await s.office.pollPit(); await new Promise((r) => setTimeout(r, 50));
+  assert.equal((await kuro()).open.length, 4);
+  assert.equal(asked.length, n + 8); // charts only: no second training
+  clock += SLOW;
+  await s.office.pollPit();
+  assert.equal(asked.length, n + 16);
   broken = true; clock += 2 * BAR;
   await s.office.pollPit();
   assert.equal((await s.get('/')).status, 200);
@@ -436,7 +466,7 @@ test('live: a trader who goes broke is reviewed from the full trade log and repl
   ryu.cash = 1050;
   writeFileSync(file, JSON.stringify(saved));
   await s.start();
-  await s.alert({ mcap: 10_000 });
+  await s.alert({ mcap: 60_000 });
   for (const p of [0.3, 0.3, 0.05, 0.05]) { s.prices.Tok1 = { price: p, liquidity: 50_000, mcap: 10_000 }; clock += 60_000; await s.office.poll(); }
   await s.office.hire();
   const v = (await s.state()).traders.find((x) => x.id === 'ryu');

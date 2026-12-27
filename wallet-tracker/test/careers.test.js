@@ -2,16 +2,26 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createDesk, STYLES } from '../office/js/desk.js';
-import { BAR, COIN_LIST, createPerps, PLAYS } from '../office/js/perps.js';
-import { candidates, RECRUITS, recruitNow, review } from '../office/js/careers.js';
+import { COIN_LIST, createPerps, PLAYS, SLOW, weights } from '../office/js/perps.js';
+import { candidates, RECRUITS, recruitNow, review, trainPerps } from '../office/js/careers.js';
 import { buildTimeline } from '../office/js/feed.js';
 import { TRADERS } from '../office/js/layout.js';
 
 const T = 1_800_000_000_000;
 const load = (f) => JSON.parse(readFileSync(new URL(`../office/${f}`, import.meta.url)));
 const tape = buildTimeline(load('demo.json'));
-const perps = load('perps.json');
-const bars = Object.fromEntries(COIN_LIST.map((c) => [c, perps.coins[c].bars.map((b, i) => ({ t: perps.from + i * BAR, o: b[0], h: b[1], l: b[2], c: b[3] }))]));
+/** Three made-up years: long waves plus noise, always the same. */
+const bars = (() => {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+  return Object.fromEntries(COIN_LIST.map((c, k) => {
+    let p = 100;
+    return [c, Array.from({ length: 3600 }, (_, i) => {
+      const o = p; p *= 1 + 0.004 * Math.sin(i / (90 + 25 * k)) + 0.02 * rnd();
+      return { t: T - (3600 - i) * SLOW, o, h: Math.max(o, p) * 1.002, l: Math.min(o, p) * 0.998, c: p };
+    })];
+  }));
+})();
 const who = (id) => TRADERS.find((t) => t.id === id);
 
 /** A desk where one trader loses nearly everything on coins that go to zero. */
@@ -59,11 +69,11 @@ test('broke, reviewed, replaced: the new trader starts fresh and the old record 
   if (size) assert.ok(Math.abs(size - Math.min(2500, rule.usd || 10_000 * rule.size)) < 1);
 });
 
-test('a leveraged trader who is wiped out is replaced by rules that survived both halves of the test', () => {
-  const trader = { ...who('akira'), tweak: { size: 0.95 } }, pit = createPerps({ traders: [trader] }), events = [];
+test('a leveraged trader who is wiped out is replaced by rules tested on both halves of the history', () => {
+  const trader = { ...who('akira'), tweak: { lev: 20, size: 0.95, enter: 0.01 } }, pit = createPerps({ traders: [trader] }), events = [];
   pit.on((e) => events.push(e));
-  const feed = [...new Array(13).fill([100, 100, 100, 100]), [100, 102, 100, 102], [102, 102, 50, 50]];
-  feed.forEach(([o, h, l, c], i) => pit.bars({ BTC: [{ t: T + i * BAR, o, h, l, c }] }));
+  pit.slow({ BTC: Array.from({ length: 400 }, (_, i) => { const c = 100 * 1.002 ** i * (i % 2 ? 1.001 : 1); return { t: T + i * SLOW, o: c, h: c, l: c, c }; }) }, { from: T + 400 * SLOW });
+  pit.bars({ BTC: [{ t: T + 400 * SLOW, o: 200, h: 200, l: 50, c: 50 }] });
   const [out] = pit.broke();
   assert.equal(out.id, 'akira');
   const report = review(events, { name: 'Akira' });
@@ -90,6 +100,22 @@ test('names never clash, and every rule set is valid', () => {
   const all = RECRUITS.map((r) => r.name);
   assert.equal(new Set([...all, ...TRADERS.map((t) => t.name)]).size, all.length + TRADERS.length);
   assert.equal(recruitNow({ trader: who('kaze'), report: {}, data: [], taken: all }).name, 'Ren 2');
-  for (const c of candidates('hl')) assert.ok(PLAYS[c.style] && c.tweak.lev <= 10);
+  for (const c of candidates('hl')) assert.ok(PLAYS[c.style] && c.tweak.lev <= 3);
   for (const c of candidates()) assert.ok(STYLES[c.style]);
+});
+
+test('training moves the say of each rule by small steps and explains itself', () => {
+  const seats = TRADERS.filter((t) => t.venue === 'hl').map((t) => ({ ...t, gen: 1 }));
+  const go = (data) => { const g = trainPerps(seats, data); let r; do r = g.next(); while (!r.done); return r.value; };
+  const lessons = go(bars);
+  assert.equal(lessons.length, 4);
+  for (const l of lessons) {
+    assert.match(l.note, /^Checked \d rules on \d+ days/);
+    if (l.kept) { assert.equal(l.tweak, undefined); continue; }
+    const w = weights({ rules: l.tweak.w, w: l.tweak.w });
+    assert.ok(Math.max(...w) / Math.min(...w) < 7.5); // no rule is ever silenced
+  }
+  assert.ok(lessons.some((l) => !l.kept));
+  assert.deepEqual(go(bars), lessons);
+  assert.deepEqual(go(Object.fromEntries(COIN_LIST.map((c) => [c, bars[c].slice(-900)]))), []); // too little history: hands off
 });

@@ -301,7 +301,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
     art: h('div.art', { 'aria-hidden': 'true' }), rank: h('span.rank'), name: h('h2'), role: h('p.role'), bio: h('p.bio'),
     pnl: h('strong'), pct: h('span.pct'), equity: h('dd'), cash: h('dd'), rate: h('dd'), record: h('small'),
     open: h('ul.coins'), openCount: h('span.count'), openNone: h('p.none', {}, 'Nothing open. Waiting for the right alert.'),
-    recent: h('ul.trades'), pastTitle: h('h3', { hidden: true }, 'Who had this desk before'), past: h('ul.past'), recentNone: h('p.none', {}, 'No trades yet.'),
+    recent: h('ul.trades'), trainTitle: h('h3', { hidden: true }, 'Training'), train: h('ul.past'), pastTitle: h('h3', { hidden: true }, 'Who had this desk before'), past: h('ul.past'), recentNone: h('p.none', {}, 'No trades yet.'),
   };
   c.score = h('div.score', {}, h('span.lab', {}, 'Profit and loss'), c.pnl, c.pct);
   const step = (n) => { if (openId) onTalk?.((indexOf(openId) + n + TRADERS.length) % TRADERS.length); };
@@ -313,7 +313,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
       h('div', {}, h('dt', {}, 'Win rate'), c.rate, c.record)),
     h('h3', {}, 'Open positions', c.openCount), c.open, c.openNone,
     h('h3', {}, 'Recent trades'), c.recent, c.recentNone,
-    c.pastTitle, c.past);
+    c.trainTitle, c.train, c.pastTitle, c.past);
   const card = h('section.card', { role: 'dialog', 'aria-label': 'Trader', tabindex: '-1', hidden: true },
     h('div.head', {}, c.art, h('div.who', {}, c.rank, c.name, c.role)),
     h('div.tools', {},
@@ -456,7 +456,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
     text(c.rank, !(num(t.rank) >= 1) ? 'New' : `No. ${t.rank}`);
     c.rank.classList.toggle('first', t.rank === 1);
     text(c.name, t.name || base.name || '');
-    text(c.role, t.role || base.role || '');
+    text(c.role, (t.role || base.role || '') + (t.level > 1 ? ` · Level ${t.level}` : ''));
     text(c.bio, t.out ? 'Out of money. Every trade is being reviewed and a replacement is being tested.' : t.bio || base.bio || '');
     c.score.dataset.dir = dir(t.pnl);
     text(c.pnl, usd(t.pnl, { sign: true }));
@@ -467,6 +467,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
     text(c.rate, closed ? Math.round((t.wins / closed) * 100) + '%' : '–');
     text(c.record, closed ? `${t.wins} won, ${t.losses} lost` : 'none closed yet');
 
+    drawTraining(t);
     drawPast(t.past);
     const now = nowMs();
     const open = t.open || [];
@@ -479,7 +480,7 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
       if (link && a.getAttribute('href') !== link) a.href = link;
       text(l.children[0], o.perp ? `${long(o)} ${o.symbol} ${o.lev}x` : sym(o.symbol));
       l.children[0].dataset.side = o.perp ? long(o) : '';
-      text(l.children[1], o.perp ? `in at ${at(o.entry)} · liquidated at ${at(o.liq)}` : [num(o.mcap) == null ? '' : `in at ${usd(o.mcap, { compact: true })} cap`, ago(o.at, now)].filter(Boolean).join(' · '));
+      text(l.children[1], o.perp ? `in at ${at(o.entry)} · liq. ${at(o.liq)}` : [num(o.mcap) == null ? '' : `in at ${usd(o.mcap, { compact: true })} cap`, ago(o.at, now)].filter(Boolean).join(' · '));
       text(r.children[0], usd(o.value, { compact: true }));
       text(r.children[1], `from ${usd(o.cost, { compact: true })}`);
       text(x, times(o.x));
@@ -507,6 +508,14 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
       r.children[0].dataset.dir = sell ? dir(e.pnl) : 'flat';
       text(r.children[1], sell && num(e.x) != null ? times(e.x) : '');
     });
+  }
+
+  /** What each training session changed, newest first, and the last check that changed nothing. */
+  function drawTraining(t) {
+    const list = [...(t.checked ? [{ ...t.checked, level: 0 }] : []), ...(t.training || [])];
+    c.trainTitle.hidden = !list.length;
+    sync(c.train, list, (p) => p.level + ':' + p.at, (p) => h('li', {}, h('b', {}, p.level ? `Level ${p.level}` : 'Latest check'), h('span', {}, new Date(p.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })),
+      h('p', {}, p.note, p.level ? ` Account then: ${usd(p.equity)}.` : '')), () => {});
   }
 
   /** The reviews of the traders who went broke at this desk, newest first. */
@@ -546,8 +555,8 @@ export function createHud(root, { onTalk, onLeave, onJump, onSpeed, onPlay } = {
       if (!e || !started) return;
       const base = cast.get(e.traderId);
       const who = base?.name || 'A trader';
-      if (e.type === 'broke' || e.type === 'hire') {
-        const el = h('div.toast', { 'data-dir': e.type === 'hire' ? 'buy' : 'down' }, h('span.msg', {}, h('b', {}, e.name), e.type === 'hire' ? ` takes over ${e.old}'s desk` : ' is out of money'));
+      if (['broke', 'hire', 'learn'].includes(e.type)) {
+        const el = h('div.toast', { 'data-dir': e.type === 'broke' ? 'down' : 'buy' }, h('span.msg', {}, h('b', {}, e.name), e.type === 'learn' ? ` trained up to level ${e.level}` : e.type === 'hire' ? ` takes over ${e.old}'s desk` : ' is out of money'));
         toasts.append(el);
         while (toasts.children.length > 4) toasts.firstElementChild.remove();
         arm(el);

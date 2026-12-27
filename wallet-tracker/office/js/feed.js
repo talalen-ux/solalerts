@@ -1,7 +1,7 @@
 // Where the numbers come from: the live server when there is one, otherwise a replay of real past alerts.
 // The replay runs the same paper-trading desk (desk.js) in the browser, on compressed time. No trading code here.
 import { createDesk } from './desk.js';
-import { createPerps, rankAll, COIN_LIST, BAR } from './perps.js';
+import { createPerps, rankAll, COIN_LIST, BAR, SLOW } from './perps.js';
 import { namesOf, recruitNow, review } from './careers.js';
 import { COIN_TRADERS, PERP_TRADERS } from './layout.js';
 
@@ -14,6 +14,7 @@ const KEY = 'officeKey';
 function perpEvents(perps) {
   const out = [];
   if (!perps?.coins) return out;
+  for (const coin of COIN_LIST) for (const [t, o, h, l, c] of perps.coins[coin]?.slow || []) out.push({ t: t + SLOW, slow: { [coin]: [{ t, o, h, l, c }] } });
   const n = Math.max(...COIN_LIST.map((c) => perps.coins[c]?.bars.length || 0));
   for (let i = 0; i < n; i++) {
     const t = perps.from + i * BAR, bars = {};
@@ -40,8 +41,8 @@ export function buildTimeline(demo, perps = null) {
 export function createReplay(demo, { traders = COIN_TRADERS, make = createDesk, perps = null } = {}) {
   const all = buildTimeline(demo, perps);
   const from = Number.isFinite(demo.from) ? demo.from : all[0]?.t ?? 0;
-  // Two days of older bars fill the charts first, so the pit can judge a 24h high from the first minute.
-  const older = all.filter((e) => e.bars && e.t <= from), line = all.filter((e) => e.t > from || !(e.bars || e.coin));
+  // Ten weeks of older 4-hour bars fill the charts first, so the pit can judge from the first minute.
+  const older = all.filter((e) => e.slow && e.t <= from), line = all.filter((e) => e.t > from || !(e.bars || e.slow || e.coin));
   const to = Math.max(from + 60_000, Number.isFinite(demo.to) ? demo.to : line.at(-1)?.t ?? 0);
   let trades, desk, pit, clock, next, beat, last, quiet, listener = null;
 
@@ -53,7 +54,7 @@ export function createReplay(demo, { traders = COIN_TRADERS, make = createDesk, 
     pit?.on((e) => { if (!quiet) listener?.(e); });
     trades = new Map();
     for (const m of [desk, pit]) m?.on((e) => { if (e.type === 'sell') { const k = `${e.traderId}:${e.gen}`; if (!trades.has(k)) trades.set(k, []); trades.get(k).push(e); } });
-    for (const e of older) pit?.bars(e.bars, { from });
+    pit?.slow(group(older), { from: from - SLOW });
   }
   /** Someone is out of money: review the trades, test replacements on what has happened so far, and hire. */
   function hire(m, past) {
@@ -62,12 +63,13 @@ export function createReplay(demo, { traders = COIN_TRADERS, make = createDesk, 
       m.replace(t.id, t.gen, recruitNow({ trader: t, report, data: past(), taken: namesOf(api.snapshot().traders) }), clock);
     }
   }
-  const barsSoFar = () => {
+  const group = (events) => {
     const out = Object.fromEntries(COIN_LIST.map((c) => [c, []]));
-    for (const e of all) if (e.bars && e.t <= clock) for (const c of COIN_LIST) if (e.bars[c]) out[c].push(...e.bars[c]);
+    for (const e of events) for (const c of COIN_LIST) if (e.slow?.[c]) out[c].push(...e.slow[c]);
     return out;
   };
-  const tapeSoFar = () => all.filter((e) => !e.bars && !e.coin && e.t <= clock);
+  const barsSoFar = () => group(all.filter((e) => e.t <= clock));
+  const tapeSoFar = () => all.filter((e) => !e.bars && !e.slow && !e.coin && e.t <= clock);
   const price = () => {
     const map = {};
     for (const token of desk.held()) if (last.has(token)) map[token] = last.get(token);
@@ -80,12 +82,15 @@ export function createReplay(demo, { traders = COIN_TRADERS, make = createDesk, 
       if (t > until) break;
       clock = t;
       let changed = false;
+      const slow = [];
       while (next < line.length && line[next].t === t) {
         const e = line[next++];
         if (e.bars) pit?.bars(e.bars);
+        else if (e.slow) slow.push(e);
         else if (e.coin) pit?.funding(e.coin, e.rate, e.t);
         else if (e.alert) { if (changed) { price(); changed = false; } desk.alert(e.alert); } else { last.set(e.token, e.price); changed = true; }
       }
+      if (slow.length) pit?.slow(group(slow));   // after the 5-minute bars of the same moment
       if (t >= beat) { beat = t + BEAT; changed = true; }
       if (changed) price();
       hire(desk, tapeSoFar); hire(pit, barsSoFar);
@@ -166,7 +171,7 @@ export function createFeed({ base = '', demoUrl = 'demo.json', perpsUrl = 'perps
     else if (isSnapshot(d?.snapshot)) snap(d.snapshot);
     else {
       const e = d?.event && typeof d.event === 'object' ? d.event : d;
-      if (['buy', 'sell', 'broke', 'hire'].includes(e?.type)) { if (!hidden()) cb.onEvent?.(e); }
+      if (['buy', 'sell', 'broke', 'hire', 'learn'].includes(e?.type)) { if (!hidden()) cb.onEvent?.(e); }
     }
   }
   function stream() {

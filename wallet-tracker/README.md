@@ -21,7 +21,11 @@ To change wallets, edit `wallets.csv` and push. Railway redeploys on its own.
 
 Twelve paper traders with $10,000 of pretend money each: eight react to the posted alerts, four trade BTC, ETH, SOL and HYPE on Hyperliquid prices with leverage (real fees, funding and liquidations). It never holds a wallet, a key or order code.
 
-A trader who falls to 10% of the starting money is broke: every trade is reviewed, about 30 rule sets are tested on the last 14 days of real prices in two separate halves, and the one with the best worse half takes the desk. Accounts are kept in `office.json`, every trade ever made in `trades.jsonl` and the recent alerts and prices in `tape.jsonl`, all in the data folder, so it needs a permanent volume. Off by default.
+**Rules.** The Hyperliquid four decide once per closed 4-hour bar. Each is a panel of simple rules over several time spans that vote on direction; wild coins get smaller positions. The coin traders skip coins under $50K, aim for far targets, cut at -40% and never hold past 3 hours. These rules were picked on 503 alerts and checked on 304 others (prices 5 minutes after the wallet bought): the loss per dollar fell by 40% or more for Ryu, Hana, Mika, Sora and Jin, by about 30% for Kaze and not at all for Yuki and Taro. None of them made money there.
+
+**Training.** Soon after the start and then weekly, every trader is retrained. Hyperliquid: the say of each rule moves a small step towards what worked over the whole price history (up to 5,000 bars of 4 hours), and only if the monthly results do not get less steady. Coins: single changes are tried on the recorded alerts and one is kept only if it was clearly better in both halves. Often nothing changes; following the latest winner lost money in tests. The panel in the game shows each trader's level and what was learnt.
+
+**Going broke.** A trader who falls to 10% of the starting money is broke: every trade is reviewed, other rule sets are tested on real prices in two separate halves, and the one with the best worse half takes the desk. Accounts are kept in `office.json`, every trade ever made in `trades.jsonl` and the recent alerts and prices (28 days) in `tape.jsonl`, all in the data folder, so it needs a permanent volume. Off by default.
 
 1. In Railway, add the variable `OFFICE_KEY`: 16 or more random characters that you make up.
 2. In Railway, open the service's Settings, then Networking, and generate a public domain.
