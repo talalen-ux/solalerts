@@ -678,7 +678,8 @@
   "[2026-12-27] c207 baseline: 152 alarm 3 (72h lcb -0.196), 168h -0.055 FAIL19; 155 PASS +0.124. Rollback 4x slightly better on 72h, fails 720h -> skipped. cap45 gate: 168h lcb +0.098 vs -0.054, removed n=107 2x+ 35.5% -> DEPLOY ADVICE, not deployed, needs user.",
   "[2026-12-28] c208 health: 152 alarm 4 (72h n=99 lcb -0.226); rollback 4x n=104 2x+ 45.2% vs 43.4%, fails 720h -> skipped. Alarm loop cannot self-resolve; cap/keep/pause is user's call. 155 OK (+0.094). FOBO 8.3x.",
   "[2026-12-28] d1228: ratio-5 blocked 5 template tokens (2.2-7.1x from entry before draining); ratio-3 168h n=271 lcb -0.056 vs live -0.054 -> no gain, ratio-5 stays. Hooked rtb<0.1 + many sellers: 8 tokens in 2 days. cap45 day 8: kept 2x+ 61.5% vs removed 11.1%; 8d kept lcb +0.069 vs removed -0.321.",
-  "[2026-12-28] c209 health: 152 alarm 5 (72h lcb -0.209); rollback 4x slightly better on 72h, fails 720h -> skipped. Candidate c1-dbbefc (155 top<30): 168h lcb +0.140, 72h +0.124 vs live +0.121 -> NO DEPLOYMENT (below champion 0.1735; removed slice ~12/wk)."
+  "[2026-12-28] c209 health: 152 alarm 5 (72h lcb -0.209); rollback 4x slightly better on 72h, fails 720h -> skipped. Candidate c1-dbbefc (155 top<30): 168h lcb +0.140, 72h +0.124 vs live +0.121 -> NO DEPLOYMENT (below champion 0.1735; removed slice ~12/wk).",
+  "[2026-12-28] c210 baseline+SI: 152 alarm 6, 168h lcb -0.169 FAIL20 (worst yet); 155 PASS +0.121. Rollback slightly better 72h, fails 720h -> skipped. 3 loosening 155 candidates below champion 0.1735; lead c3 buyers>=20 168h lcb +0.159. Slip: 3 parallel backtests. SI: no retirements, 96 cols, tests OK."
  ],
  "held": [
   "f442cb1e1265",
@@ -688,16 +689,16 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 5,
+   "alarms": 6,
    "baseline": {
-    "ev_lcb": -0.0545,
+    "ev_lcb": -0.1692,
     "hours": 168.0,
-    "n": 255,
-    "source": "2026-12-27T18:48:45Z"
+    "n": 236,
+    "source": "2026-12-28T18:48:57Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 19,
+   "failures": 20,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -729,10 +730,10 @@
   "155": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.1235,
+    "ev_lcb": 0.1213,
     "hours": 168.0,
-    "n": 102,
-    "source": "2026-12-27T18:48:45Z"
+    "n": 86,
+    "source": "2026-12-28T18:48:57Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
    "failures": 0,
@@ -1107,6 +1108,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-28T10:49:29Z",
+ "updated": "2026-12-28T18:50:01Z",
  "version": 1
 }

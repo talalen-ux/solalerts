@@ -9647,3 +9647,31 @@ alert2:
 
 # 6H REVIEW 2026-12-28 18:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 248th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 210 (2026-12-28 18:48 UTC): BASELINE (210 % 3 = 0) + SELF-IMPROVEMENT
+#   (210 % 7 = 0) + ROLLBACK CHECK on 152 + 3 candidate tests, no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Evening surge on 152: 43 sends in 24h (3 in the last
+#     hour); 154 0; 155 5.
+#   152 72h n=122, 2x+ 39.3%, 10x+ 1, median 1.90x; scalp_2 ev -0.178 / ev_lcb -0.265 -> ALARM 6.
+#   155 72h n=49, 2x+ 73.5%, 5x+ 10, median 2.79x; scalp_2 ev +0.244 / ev_lcb +0.103 -> OK.
+#   Baselines (168h): 152 n=236, 2x+ 45.3%, ev_lcb -0.169 FAIL (20) - its worst 7-day reading yet;
+#     "DISABLE or REPLACE", not actioned. 155 n=86, 2x+ 72.1%, ev_lcb +0.121 PASS (3rd in a row).
+#   ROLLBACK CHECK (same 72h, 1 backtest): target (4x) n=128, 2x+ 40.6%, scalp lcb -0.248 vs live
+#     -0.265 -> slightly better, fails the 30-day bar (c202) -> SKIPPED.
+#   candidates.py: 3 candidates, all loosening 155 (168h, 3 backtests):
+#     c1-d0600e mc > 10k (live 15k)   n=86, 2x+ 74.4%, scalp_2 lcb +0.152 (same tokens, earlier entry)
+#     c2-2ca6fd buy > 4x sell         n=87, 2x+ 72.4%, scalp_2 lcb +0.126
+#     c3-0549c5 buyers >= 20 (live 25) n=91, 2x+ 74.7%, 5x+ 23, scalp_2 lcb +0.159, ladder ev +0.003
+#     live 155                        n=86, 2x+ 72.1%, scalp_2 lcb +0.121
+#     All three sit below the 155 champion bar (ev_lcb 0.1735, as at c209), so none can pass eval;
+#     72h runs skipped to save budget. LEAD: c3 (buyers >= 20) is the best 155 variant seen in
+#     weeks (+5 tokens, all better) - worth a 720h test at the next baseline.
+#   PROCESS SLIP: the three candidate backtests were sent in parallel (rule: one at a time). All
+#     returned correctly; back to sequential.
+#   SELF-IMPROVEMENT:
+#     - Arms: max 6 tests (queue); plain_v4:top:down at 5. None reaches the >= 8-test retire bar.
+#     - Columns: list_parameters returns the same 96 columns as runs/columns_c154.json. No change.
+#     - Unit tests: 12 OK. No code changes.
+#     - Calibration: still blocked (token_history needs the user's pre-approval).
+#     - The candidate generator is producing again (1 at c209, 3 today), all on 155.
+#   RH backtests: 8 this run; 12-28 total 21.
