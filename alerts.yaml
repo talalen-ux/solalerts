@@ -9589,3 +9589,39 @@ alert2:
 
 # 6H REVIEW 2026-12-28 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 246th review in a row. No changes.
+
+# DAILY OPS 2026-12-28 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot unreachable (502 at 06:32; 246th review in a row).
+#   RH scorecard (24h) - flow back to normal after the burst:
+#   152 n=22, 2x+ 40.9%, 10x+ 1, median 1.65x; scalp_2 ev -0.159 / ev_lcb -0.348. Best: FOBO 0x0915
+#     $27.5k 10.1x (holding 13x), IRA 0x4009 $21.2k 7.6x, IRA 0xaecd $31.9k 4.7x, SI 0xa544 $37.3k
+#     4.2x, btc $20.3k 3.9x, RUSHPAD 0x4afd $45.8k 3.7x, 0XHILE 0x730a $21.6k 3.6x.
+#   155 n=6, 2x+ 66.7%; IRA 5.7x, SI 3.7x, btc 3.1x, 量子猫 2.8x.
+# 2) Top mooners (24h, buyers >= 100):
+#   HOOKED plain v4, missed by 154 (round_trip_back < 0.1 on all): BUCKO 0x0a2d 35x (25x now), HEDGY
+#     0x39fd 34x (0.5h old), Hedwig 0x7868 32x (9.6x), CHNKST 0x0ca4 25x (19x). Hedwig (1,484 buyers)
+#     and CHNKST (2,476) again have 150+ sellers taking out > 50% of buy volume - same pattern as
+#     12-27 (now 8 such tokens in 2 days).
+#   PLAIN v4, caught: FOBO 17x, IRA 0x4009 10x (both filters; back to launch), IRA 0xaecd 8.6x,
+#     0XHILE 5.0x, btc 4.9x, 量子猫 5.0x, RUSHPAD 4.2x (at $45.8k, just above the proposed cap).
+#   PLAIN template drains ($1,55x-1,607 floor, 104-111 buyers), all missed - blocked ONLY by
+#     ratio-5 (1 backtest, ratio clause removed): EA 0x8b19 (would have entered $16.9k -> 7.1x),
+#     SI 0x6d57 ($19.4k -> 5.6x), 호섭 0x6eb0 ($15.4k -> 5.5x), pengi 0xd888 ($15.3k -> 3.2x), Pilly
+#     0x171d ($39.9k -> 2.2x). Also missed (not tested): Hedwig 0x9624 5.1x, CUBS 4.2x, SI 0x0f15
+#     3.8x. Template count 34 -> 42.
+#   No plain non-drain mooner was missed.
+# 3) Watchlist (repeat names): SI x5 in 24h (0xa544 4.2x and 0x4bfb 1.8x alerted; 0x6d57 and 0x0f15
+#   template drains), IRA x3 (all caught or graduated), Hedwig x4 in 2 days (0x7868 hooked 32x, two
+#   template drains, 0xadbb alerted at $56k -> 1.3x), Pumba x3 (all alerted at $44.6-46.4k ->
+#   1.3-1.5x), RUSHPAD x2, 0XHILE x2, PYTHIA (0xabf6 $39.8k -> 1.7x). Copies keep doing little.
+# 4) EXPERIMENT - ratio-5 re-test (1 backtest), prompted by 7 template tokens in 2 days that ratio-5
+#   blocked and that all ran 2.2-9.7x from entry before draining:
+#     152 with buy > 3x sell, 168h: n=271, 2x+ 54.2%, 10x+ 4; scalp_2 ev +0.006 / lcb -0.056
+#     live 152 (c207, 168h, 12h earlier): n=255, 2x+ 54.5%; scalp_2 ev +0.009 / lcb -0.054
+#   Relaxing the ratio adds ~16 tokens at the same hit rate: no gain at 7 days (not the same
+#   window, so read it as "no clear change"). The template tokens it would add are a timing play
+#   (2x exit or a total loss), so ratio-5 stays. Not proposed.
+#   cap-45k tracking, day 8 (1 backtest): kept n=13, 2x+ 61.5% vs removed n=9, 2x+ 11.1% (1 of 9:
+#   RUSHPAD 3.7x). Eight days: kept n=171, 2x+ 65.5%, scalp lcb +0.069; removed n=128, 2x+ 34.4%,
+#   scalp lcb -0.321. Still waiting for the user's word.
+#   RH backtests: 5 this run; 12-28 total 8.

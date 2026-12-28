@@ -670,7 +670,8 @@
   "[2026-12-27] d1227 + weekly law review: cap45 forward week kept n=158 2x+ 65.8% scalp lcb +0.070 vs removed n=119 2x+ 36.1% lcb -0.303. Hooked sell-test law CHALLENGED (4 hooked mooners rtb<0.1 but 200+ sellers, sell vol > 50% buy vol). Ratio-5 cost JELLYT/Hedwig today; template count 34.",
   "[2026-12-27] c206 health: 152 alarm 2 (72h n=97 lcb -0.204) -> rollback check: 4x target n=99 2x+ 46.5% vs 45.4%, within noise, failed 720h bar at c202 -> skipped. 155 OK (lcb +0.061). candidates [] 11th.",
   "[2026-12-27] c207 baseline: 152 alarm 3 (72h lcb -0.196), 168h -0.055 FAIL19; 155 PASS +0.124. Rollback 4x slightly better on 72h, fails 720h -> skipped. cap45 gate: 168h lcb +0.098 vs -0.054, removed n=107 2x+ 35.5% -> DEPLOY ADVICE, not deployed, needs user.",
-  "[2026-12-28] c208 health: 152 alarm 4 (72h n=99 lcb -0.226); rollback 4x n=104 2x+ 45.2% vs 43.4%, fails 720h -> skipped. Alarm loop cannot self-resolve; cap/keep/pause is user's call. 155 OK (+0.094). FOBO 8.3x."
+  "[2026-12-28] c208 health: 152 alarm 4 (72h n=99 lcb -0.226); rollback 4x n=104 2x+ 45.2% vs 43.4%, fails 720h -> skipped. Alarm loop cannot self-resolve; cap/keep/pause is user's call. 155 OK (+0.094). FOBO 8.3x.",
+  "[2026-12-28] d1228: ratio-5 blocked 5 template tokens (2.2-7.1x from entry before draining); ratio-3 168h n=271 lcb -0.056 vs live -0.054 -> no gain, ratio-5 stays. Hooked rtb<0.1 + many sellers: 8 tokens in 2 days. cap45 day 8: kept 2x+ 61.5% vs removed 11.1%; 8d kept lcb +0.069 vs removed -0.321."
  ],
  "held": [
   "f442cb1e1265",
@@ -1099,6 +1100,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-28T02:48:54Z",
+ "updated": "2026-12-28T07:07:43Z",
  "version": 1
 }
