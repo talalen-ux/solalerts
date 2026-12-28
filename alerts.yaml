@@ -9625,3 +9625,19 @@ alert2:
 #   RUSHPAD 3.7x). Eight days: kept n=171, 2x+ 65.5%, scalp lcb +0.069; removed n=128, 2x+ 34.4%,
 #   scalp lcb -0.321. Still waiting for the user's word.
 #   RH backtests: 5 this run; 12-28 total 8.
+
+# STRATEGY AGENT CYCLE 209 (2026-12-28 10:48 UTC): HEALTH (209 % 3 = 2) + ROLLBACK CHECK on 152 +
+#   1 candidate test, no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 22, 154 0, 155 5.
+#   152 72h n=98, 2x+ 44.9%, 10x+ 1, median 1.94x; scalp_2 ev -0.110 / ev_lcb -0.209 -> ALARM 5.
+#   155 72h n=48, 2x+ 75.0%, 5x+ 10, median 2.81x; scalp_2 ev +0.263 / ev_lcb +0.121 -> OK.
+#   ROLLBACK CHECK (same 72h, 1 backtest): target (4x) n=103, 2x+ 46.6%, scalp lcb -0.186 vs live
+#     -0.209 -> 4 more 2x tokens, small; fails the 30-day bar (c202) -> SKIPPED.
+#   candidates.py: 1 candidate - the first in 14 cycles: c1-dbbefc, 155 with top_maker_pct < 30
+#     (live < 40), arm plain_v4:top:down. Tested (2 backtests, sequential):
+#     168h n=90, 2x+ 73.3%, scalp_2 lcb +0.140 (live 155 at c207: n=102, 2x+ 71.6%, lcb +0.123)
+#     72h  n=45, 2x+ 75.6%, scalp_2 lcb +0.124 (live 155 same window: n=48, 2x+ 75.0%, lcb +0.121)
+#     The tighter cap drops only ~12 tokens a week (3 in 72h, 2 of which reached 2x).
+#     ledger eval: NO DEPLOYMENT (ev_lcb 0.140 < champion 0.1735). Removed slice also far below the
+#     n >= 100 bar. Logged; the arm gets its test count.
+#   RH backtests: 5 this run (sequential); 12-28 total 13.
