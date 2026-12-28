@@ -9572,3 +9572,17 @@ alert2:
 
 # 6H REVIEW 2026-12-28 00:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 245th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 208 (2026-12-28 02:48 UTC): HEALTH (208 % 3 = 1) + ROLLBACK CHECK on 152,
+#   no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Burst over: sends 24h 152 20, 154 0, 155 5.
+#   152 72h n=99, 2x+ 43.4%, 5x+ 9, median 1.92x; scalp_2 ev -0.128 / ev_lcb -0.226 -> ALARM 4
+#     (ROLLBACK advice). New catch: FOBO 0x0915 at $27.5k -> 8.3x.
+#   155 72h n=48, 2x+ 72.9%, 5x+ 9, median 2.79x; scalp_2 ev +0.237 / ev_lcb +0.094 -> OK.
+#   ROLLBACK CHECK (same 72h, 1 backtest): target (4x) n=104, 2x+ 45.2% vs live 43.4% -> 4 more
+#     2x tokens, small; it failed the 30-day bar at c202 (720h ladder lcb -0.063) -> SKIPPED.
+#   152 has had alarms on 6 of the last 10 cycles. The rollback target never clears the 30-day
+#     bar, so this loop cannot end on its own: keeping, capping or pausing 152 is the user's call
+#     (PLAYBOOK). The cap is the only change that passes every gate (c207 DEPLOY ADVICE).
+#   candidates.py: [] (13th cycle in a row).
+#   RH backtests: 3 this run (sequential); 12-28 total 3.
