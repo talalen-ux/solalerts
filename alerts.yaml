@@ -9766,3 +9766,23 @@ alert2:
 
 # 6H REVIEW 2026-12-29 18:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 252nd review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 213 (2026-12-29 18:48 UTC): BASELINE (213 % 3 = 0) + ROLLBACK CHECK on 152 +
+#   cap-45k gate refresh, no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 60, 154 0, 155 10.
+#   152 72h n=139, 2x+ 24.5%, 10x+ 1, median 1.87x; scalp_2 ev -0.363 / ev_lcb -0.430 -> ALARM 9.
+#   155 72h n=24, 2x+ 54.2%, 5x+ 4, median 2.16x; scalp_2 ev +0.005 / ev_lcb -0.197 -> OK (no alarm
+#     at this n), but its 72h flow halved since 10:48 (44 -> 24) as the 12-26/27 batch aged out.
+#   Baselines (168h): 152 n=261, 2x+ 38.7%, ev_lcb -0.246 FAIL (21) - worst yet; "DISABLE or
+#     REPLACE", not actioned. 155 n=88, 2x+ 68.2%, ev_lcb +0.072 PASS (4th in a row, but lowest).
+#   ROLLBACK CHECK (same 72h, 1 backtest): target (4x) n=144, 2x+ 25.7%, scalp lcb -0.415 vs live
+#     -0.430 -> within noise; fails the 30-day bar (c202) -> SKIPPED.
+#   CAP-45k GATE REFRESH (168h + 72h, 2 backtests):
+#     cap45 168h n=145, 2x+ 55.9%, scalp_2 ev +0.026 / lcb -0.059 (c207: 2x+ 68.2%, lcb +0.098)
+#     cap45 72h  n=70,  2x+ 37.1%, scalp_2 ev -0.206 / lcb -0.315
+#     removed $45-100k: 168h n=116, 2x+ 17.2%, lcb -0.514; 72h n=69, 2x+ 11.6%, lcb -0.583
+#     ledger eval: NO DEPLOYMENT - cap45 ev_lcb -0.059 <= 0 and its recent half is negative. It still
+#     beats live 152 by +0.188 on 7 days, but it NO LONGER clears the deploy gate it passed at c204
+#     and c207. The whole plain-broad stream has weakened in the last 3 days, not just $45-100k.
+#   candidates.py: the same 3 loosening-155 candidates; not re-run (155 itself is at its weakest).
+#   RH backtests: 7 this run (sequential); 12-29 total 21.

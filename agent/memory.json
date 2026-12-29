@@ -149,8 +149,8 @@
    "wins": 0
   },
   "queue": {
-   "sum_delta": 0.7443,
-   "tests": 6,
+   "sum_delta": 0.9319,
+   "tests": 7,
    "wins": 6
   },
   "queue:155_top30_ratio4": {
@@ -538,6 +538,12 @@
    "passed": 0,
    "run": "runs/c209_eval.json",
    "tested": 1
+  },
+  {
+   "at": "2026-12-29T18:49:16Z",
+   "passed": 0,
+   "run": "runs/c213_eval.json",
+   "tested": 1
   }
  ],
  "facts": [
@@ -682,7 +688,8 @@
   "[2026-12-28] c210 baseline+SI: 152 alarm 6, 168h lcb -0.169 FAIL20 (worst yet); 155 PASS +0.121. Rollback slightly better 72h, fails 720h -> skipped. 3 loosening 155 candidates below champion 0.1735; lead c3 buyers>=20 168h lcb +0.159. Slip: 3 parallel backtests. SI: no retirements, 96 cols, tests OK.",
   "[2026-12-29] c211 health: 152 alarm 7 (72h n=147 lcb -0.280), rollback within noise, fails 720h -> skipped. 155 OK. Lead 155 buyers>=20 at 720h: scalp lcb +0.073 vs +0.045, ladder_2_5_20 +0.017 vs -0.011, n 496 vs 478. Not deployable by gates (168h below champion, slice small); needs 152 NOT clause change too. User's call.",
   "[2026-12-29] d1229: 152 24h n=59 2x+ 25%; 155 n=9 56%. Hooked crowd-proven stream 168h n=40 2x+ 82.5% scalp lcb +0.209 at normal exit, -0.277 at 45% hook tax - research only, needs test trade. cap45 fwd 9d kept 62.1% vs removed 30.7%. Template 50.",
-  "[2026-12-29] c212 health: 152 alarm 8, 72h n=150 2x+ 34% lcb -0.319 (record low). Rollback within noise, fails 720h -> skipped. 155 OK lcb +0.055. cap45 72h kept n=85 2x+ 50.6% vs removed n=65 2x+ 12.3%."
+  "[2026-12-29] c212 health: 152 alarm 8, 72h n=150 2x+ 34% lcb -0.319 (record low). Rollback within noise, fails 720h -> skipped. 155 OK lcb +0.055. cap45 72h kept n=85 2x+ 50.6% vs removed n=65 2x+ 12.3%.",
+  "[2026-12-29] c213 baseline: 152 alarm 9, 168h lcb -0.246 FAIL21. 155 PASS +0.072 (lowest). Rollback within noise, skipped. cap45 168h lcb -0.059 -> NO DEPLOYMENT; cap45 no longer clears the gate (was +0.098 at c207), still +0.188 better than live."
  ],
  "held": [
   "f442cb1e1265",
@@ -692,16 +699,16 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 8,
+   "alarms": 9,
    "baseline": {
-    "ev_lcb": -0.1692,
+    "ev_lcb": -0.2461,
     "hours": 168.0,
-    "n": 236,
-    "source": "2026-12-28T18:48:57Z"
+    "n": 261,
+    "source": "2026-12-29T18:48:51Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 20,
+   "failures": 21,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -733,10 +740,10 @@
   "155": {
    "alarms": 0,
    "baseline": {
-    "ev_lcb": 0.1213,
+    "ev_lcb": 0.072,
     "hours": 168.0,
-    "n": 86,
-    "source": "2026-12-28T18:48:57Z"
+    "n": 88,
+    "source": "2026-12-29T18:48:51Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
    "failures": 0,
@@ -886,10 +893,10 @@
   "64a4f9ae1b4b": {
    "arm": "queue",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 45000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
-   "date": "2026-12-27T18:49:07Z",
-   "ev_lcb": 0.0979,
-   "n": 148,
-   "pass": true,
+   "date": "2026-12-29T18:49:16Z",
+   "ev_lcb": -0.0585,
+   "n": 145,
+   "pass": false,
    "slot": "152"
   },
   "7575a953d1a3": {
@@ -1111,6 +1118,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-29T10:49:11Z",
+ "updated": "2026-12-29T18:49:31Z",
  "version": 1
 }
