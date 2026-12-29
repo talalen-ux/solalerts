@@ -9675,3 +9675,6 @@ alert2:
 #     - Calibration: still blocked (token_history needs the user's pre-approval).
 #     - The candidate generator is producing again (1 at c209, 3 today), all on 155.
 #   RH backtests: 8 this run; 12-28 total 21.
+
+# 6H REVIEW 2026-12-29 00:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
+#   attempts). 249th review in a row. No changes.
