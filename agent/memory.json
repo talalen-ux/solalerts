@@ -679,7 +679,8 @@
   "[2026-12-28] c208 health: 152 alarm 4 (72h n=99 lcb -0.226); rollback 4x n=104 2x+ 45.2% vs 43.4%, fails 720h -> skipped. Alarm loop cannot self-resolve; cap/keep/pause is user's call. 155 OK (+0.094). FOBO 8.3x.",
   "[2026-12-28] d1228: ratio-5 blocked 5 template tokens (2.2-7.1x from entry before draining); ratio-3 168h n=271 lcb -0.056 vs live -0.054 -> no gain, ratio-5 stays. Hooked rtb<0.1 + many sellers: 8 tokens in 2 days. cap45 day 8: kept 2x+ 61.5% vs removed 11.1%; 8d kept lcb +0.069 vs removed -0.321.",
   "[2026-12-28] c209 health: 152 alarm 5 (72h lcb -0.209); rollback 4x slightly better on 72h, fails 720h -> skipped. Candidate c1-dbbefc (155 top<30): 168h lcb +0.140, 72h +0.124 vs live +0.121 -> NO DEPLOYMENT (below champion 0.1735; removed slice ~12/wk).",
-  "[2026-12-28] c210 baseline+SI: 152 alarm 6, 168h lcb -0.169 FAIL20 (worst yet); 155 PASS +0.121. Rollback slightly better 72h, fails 720h -> skipped. 3 loosening 155 candidates below champion 0.1735; lead c3 buyers>=20 168h lcb +0.159. Slip: 3 parallel backtests. SI: no retirements, 96 cols, tests OK."
+  "[2026-12-28] c210 baseline+SI: 152 alarm 6, 168h lcb -0.169 FAIL20 (worst yet); 155 PASS +0.121. Rollback slightly better 72h, fails 720h -> skipped. 3 loosening 155 candidates below champion 0.1735; lead c3 buyers>=20 168h lcb +0.159. Slip: 3 parallel backtests. SI: no retirements, 96 cols, tests OK.",
+  "[2026-12-29] c211 health: 152 alarm 7 (72h n=147 lcb -0.280), rollback within noise, fails 720h -> skipped. 155 OK. Lead 155 buyers>=20 at 720h: scalp lcb +0.073 vs +0.045, ladder_2_5_20 +0.017 vs -0.011, n 496 vs 478. Not deployable by gates (168h below champion, slice small); needs 152 NOT clause change too. User's call."
  ],
  "held": [
   "f442cb1e1265",
@@ -689,7 +690,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 6,
+   "alarms": 7,
    "baseline": {
     "ev_lcb": -0.1692,
     "hours": 168.0,
@@ -1108,6 +1109,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-28T18:50:01Z",
+ "updated": "2026-12-29T02:49:27Z",
  "version": 1
 }
