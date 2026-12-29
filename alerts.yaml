@@ -9702,3 +9702,45 @@ alert2:
 
 # 6H REVIEW 2026-12-29 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 250th review in a row. No changes.
+
+# DAILY OPS 2026-12-29 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot unreachable (502 at 06:32; 250th review in a row).
+#   RH scorecard (24h) - weak day for 152:
+#   152 n=59, 2x+ 25.4%, 5x+ 1, median 1.87x; scalp_2 ev -0.351 / ev_lcb -0.451. Best: FIDEL 0xb412
+#     $22.0k 6.95x, SUPERCYCLE 0x7849 $30.8k 4.7x, HEYROBIN 0x6614 $54.0k 4.3x, HEYROBIN 0xeb24
+#     $61.8k 3.6x, YE $37.8k 3.2x, HEYROBIN 0x67ff $75.7k 2.9x, CLAWDE 0x140a $39.9k 2.8x, PANGEA 2.6x.
+#   155 n=9, 2x+ 55.6%; FIDEL 6.0x, SUPERCYCLE 3.9x, PANGEA 2.3x, WADDLES 2.3x, CHUBBY 2.1x.
+# 2) Top mooners (24h, buyers >= 100):
+#   HOOKED plain v4, all missed by 154 (0 hooked mooners with round_trip_back >= 0.9): ARAT 0x68ce
+#     88x (34x now), GOPINU 0x4a99 83x (1,900 buyers), BBYTE 0x54e0 78x, PALANTIUS 0xabcb 62x (60x
+#     now), HAGT 0x491c 50x (2.5h old), MEOWZILLA 39x (2.7x now), 2027 0xe2b0 38x, SKPCAT 33x,
+#     PAWFI 20x. Eight of them read round_trip_back < 0.1 with 150+ sellers taking out > 50% of
+#     buy volume - 16 such tokens in 3 days.
+#   PLAIN v4, caught: FIDEL 9.3x (both filters), SUPERCYCLE 0x7849 6.2x, HEYROBIN x3 3.5-4.9x (all
+#     by 152 in the $45-100k band), CLAWDE 0x140a 3.5x, PANGEA 2.9x.
+#   PLAIN template drains (launch ~$5.1k or $12-40k, floor $1,52x-1,58x, 105-111 buyers), all
+#     missed: MOLLOP 26x, TESSERN 21x, SUPERCYCLE 0xc350 7.3x and 0x7bae 3.9x, Fronke 5.9x, RUSHPAD
+#     0xae0f 5.8x, VIREN 4.7x, NIFE 3.6x. Template count 42 -> 50. Not tested today.
+#   No plain non-drain mooner was missed.
+# 3) Watchlist (repeat names): HEYROBIN x3 in 16h, all real (155-349 buyers, 3.5-4.9x, still near
+#   the high) - the first copy cluster in weeks where every copy ran. SUPERCYCLE x3 (one real, two
+#   template drains). RUSHPAD again (0xae0f drained after 5.8x; x3 in 2 days). CLAWDE reused (the
+#   658x name; 0x140a 3.5x). Hedwig, SI, IRA quiet today.
+# 4) EXPERIMENT - "crowd-proven" hooked entry (1 backtest, research only): wait until a hooked
+#   token with a failed sell test (round_trip_back < 0.1) has 100+ buyers, 50+ sellers and sells
+#   above 30% of buy volume, then enter at $15-150k.
+#     launchpad = 'uniswap_v4' AND hooked AND round_trip_back < 0.1 AND buyers >= 100 AND
+#     sellers >= 50 AND sell_volume_usd > 0.3 * buy_volume_usd AND mc > 15000 AND mc < 150000
+#     168h n=40, 2x+ 82.5%, 3x+ 67.5%, 5x+ 35%, 10x+ 2, median 4.31x, only 5 under 2x. Best: GOPINU
+#       13.4x from $41k, PLEDGY 13.3x, ERRB 8.9x, HEDGY 8.7x, ARAT 8.3x, CLANKER 7.6x, 2027 6.3x.
+#   Modelled (score.py): normal exit cost scalp_2 ev +0.356 / ev_lcb +0.209, ladder_3_10 +0.282 /
+#     +0.039 - the best stream measured on RH. With a hook sell tax it collapses: f_out 0.45 ->
+#     scalp lcb -0.277; f_out 0.67 -> -0.566. So the whole edge depends on the real sell tax.
+#   Reading: sellers do get out (hundreds of distinct wallets), which argues the sell simulation
+#     misreads these hooks - but how much they keep is unknown. n=40 is above the n >= 30 gate.
+#     Still research only: the hooked lint rule needs rtb >= 0.85, and the agent may not loosen
+#     it. The user's tiny test trade on one of these (e.g. GOPINU or ARAT) would settle it.
+#   cap-45k tracking, day 9 (1 backtest): kept n=24, 2x+ 37.5% vs removed n=35, 2x+ 17.1% (6 of 35,
+#   3 of them HEYROBIN at $54-76k - the cap would have cut those). Nine days: kept n=195, 2x+ 62.1%,
+#   scalp lcb +0.030; removed n=163, 2x+ 30.7%, scalp lcb -0.355. Still waiting for the user's word.
+#   RH backtests: 5 this run; 12-29 total 10.
