@@ -9760,3 +9760,6 @@ alert2:
 #     72h (kept lcb -0.148), but it removes the worst of it.
 #   candidates.py: the same 3 loosening-155 candidates (168h at c210, 720h lead at c211); not re-run.
 #   RH backtests: 4 this run (sequential); 12-29 total 14.
+
+# 6H REVIEW 2026-12-29 12:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
+#   attempts). 251st review in a row. No changes.
