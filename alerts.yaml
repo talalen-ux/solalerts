@@ -9744,3 +9744,19 @@ alert2:
 #   3 of them HEYROBIN at $54-76k - the cap would have cut those). Nine days: kept n=195, 2x+ 62.1%,
 #   scalp lcb +0.030; removed n=163, 2x+ 30.7%, scalp lcb -0.355. Still waiting for the user's word.
 #   RH backtests: 5 this run; 12-29 total 10.
+
+# STRATEGY AGENT CYCLE 212 (2026-12-29 10:48 UTC): HEALTH (212 % 3 = 2) + ROLLBACK CHECK on 152 +
+#   cap-45k refresh, no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 63 (3 in the last hour), 154 0,
+#     155 9.
+#   152 72h n=150, 2x+ 34.0%, 10x+ 1, median 1.89x; scalp_2 ev -0.245 / ev_lcb -0.319 -> ALARM 8.
+#     The lowest 72h hit rate on record for 152.
+#   155 72h n=44, 2x+ 70.5%, 5x+ 5, median 2.66x; scalp_2 ev +0.207 / ev_lcb +0.055 -> OK.
+#   ROLLBACK CHECK (same 72h, 1 backtest): target (4x) n=155, 2x+ 34.8%, scalp lcb -0.308 vs live
+#     -0.319 -> within noise; fails the 30-day bar (c202) -> SKIPPED.
+#   cap-45k refresh (same 72h, 1 backtest): kept n=85, 2x+ 50.6%, scalp lcb -0.148; removed $45-100k
+#     n=65, 2x+ 12.3% (8 of 65, 3 of them HEYROBIN), scalp lcb -0.578. The $45-100k band is now 43%
+#     of 152's alerts and almost all of its losses. The cap alone no longer makes 152 positive on
+#     72h (kept lcb -0.148), but it removes the worst of it.
+#   candidates.py: the same 3 loosening-155 candidates (168h at c210, 720h lead at c211); not re-run.
+#   RH backtests: 4 this run (sequential); 12-29 total 14.

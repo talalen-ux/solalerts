@@ -681,7 +681,8 @@
   "[2026-12-28] c209 health: 152 alarm 5 (72h lcb -0.209); rollback 4x slightly better on 72h, fails 720h -> skipped. Candidate c1-dbbefc (155 top<30): 168h lcb +0.140, 72h +0.124 vs live +0.121 -> NO DEPLOYMENT (below champion 0.1735; removed slice ~12/wk).",
   "[2026-12-28] c210 baseline+SI: 152 alarm 6, 168h lcb -0.169 FAIL20 (worst yet); 155 PASS +0.121. Rollback slightly better 72h, fails 720h -> skipped. 3 loosening 155 candidates below champion 0.1735; lead c3 buyers>=20 168h lcb +0.159. Slip: 3 parallel backtests. SI: no retirements, 96 cols, tests OK.",
   "[2026-12-29] c211 health: 152 alarm 7 (72h n=147 lcb -0.280), rollback within noise, fails 720h -> skipped. 155 OK. Lead 155 buyers>=20 at 720h: scalp lcb +0.073 vs +0.045, ladder_2_5_20 +0.017 vs -0.011, n 496 vs 478. Not deployable by gates (168h below champion, slice small); needs 152 NOT clause change too. User's call.",
-  "[2026-12-29] d1229: 152 24h n=59 2x+ 25%; 155 n=9 56%. Hooked crowd-proven stream 168h n=40 2x+ 82.5% scalp lcb +0.209 at normal exit, -0.277 at 45% hook tax - research only, needs test trade. cap45 fwd 9d kept 62.1% vs removed 30.7%. Template 50."
+  "[2026-12-29] d1229: 152 24h n=59 2x+ 25%; 155 n=9 56%. Hooked crowd-proven stream 168h n=40 2x+ 82.5% scalp lcb +0.209 at normal exit, -0.277 at 45% hook tax - research only, needs test trade. cap45 fwd 9d kept 62.1% vs removed 30.7%. Template 50.",
+  "[2026-12-29] c212 health: 152 alarm 8, 72h n=150 2x+ 34% lcb -0.319 (record low). Rollback within noise, fails 720h -> skipped. 155 OK lcb +0.055. cap45 72h kept n=85 2x+ 50.6% vs removed n=65 2x+ 12.3%."
  ],
  "held": [
   "f442cb1e1265",
@@ -691,7 +692,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 7,
+   "alarms": 8,
    "baseline": {
     "ev_lcb": -0.1692,
     "hours": 168.0,
@@ -1110,6 +1111,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-29T07:07:38Z",
+ "updated": "2026-12-29T10:49:11Z",
  "version": 1
 }
