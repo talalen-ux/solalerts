@@ -17,6 +17,10 @@ It needs an **always-on** host (VPS, Railway, Fly). Serverless hosts like Vercel
 
 To change wallets, edit `wallets.csv` and push. Railway redeploys on its own.
 
+## Reading the results without Telegram
+
+Set `DATA_KEY` (16 or more random characters, not the same as `OFFICE_KEY`) and give the Railway service a public domain. `/data/top?hours=24`, `/data/test`, `/data/calls`, `/data/buys` and `/data/signs` then answer requests that send `Authorization: Bearer <key>`. Read only; off without the key.
+
 ## Alert office (3D game page)
 
 Twelve paper traders with $10,000 of pretend money each: eight react to the posted alerts, four trade BTC, ETH, SOL and HYPE on Hyperliquid prices with leverage (real fees, funding and liquidations). It never holds a wallet, a key or order code.

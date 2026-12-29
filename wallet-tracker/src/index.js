@@ -13,6 +13,7 @@ import { createLinkWatch, usedBefore, isLinkedName, formatRundown } from './link
 import { formatBuy, formatCompact } from './format.js';
 import { createCalls } from './calls.js';
 import { createSigns, launchFacts } from './signs.js';
+import { createExport } from './export.js';
 import { createSettings } from './settings.js';
 import { focusCheck } from './focus.js';
 import { createScout } from './scout.js';
@@ -121,11 +122,23 @@ const signs = env.SIGNS === '0' ? null : createSigns({
 });
 signs?.start();
 
+// Read-only copy of the bot's records for analysis (src/export.js). Off unless DATA_KEY is set.
+const plain = (html) => String(html).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const data = createExport({
+  dataDir: resolve(root, env.DATA_DIR || 'data'),
+  key: env.DATA_KEY,
+  reports: {
+    top: (q) => plain(calls.performers(Math.min(720, Math.max(1, Number(q.get('hours')) || 24)))),
+    test: () => (signs ? plain(signs.summary()) : 'The signs test is off.'),
+  },
+});
+
 // Alert office (src/office.js): a read-only game page where paper traders react to the posted alerts.
 // Pretend money only. Off unless OFFICE_KEY is set; loaded on demand, so a fault in it can't stop the bot.
 const office = !env.OFFICE_KEY ? null : await import('./office.js')
-  .then((m) => m.createOffice({ dataDir: resolve(root, env.DATA_DIR || 'data'), getMarket: marketFor, port: env.PORT || 8080, key: env.OFFICE_KEY, webDir: resolve(root, 'office') }))
+  .then((m) => m.createOffice({ dataDir: resolve(root, env.DATA_DIR || 'data'), getMarket: marketFor, port: env.PORT || 8080, key: env.OFFICE_KEY, webDir: resolve(root, 'office'), data }))
   .catch((e) => (log(`[office] off: ${e.message}`), null));
+if (!office) data?.listen(env.PORT || 8080);
 
 // Daily wallet scout (src/scout.js): early-by-choice buyers of the day's runners, vetted, posted for a human.
 const SCOUT_HOUR = Number(env.SCOUT_HOUR ?? 13);
