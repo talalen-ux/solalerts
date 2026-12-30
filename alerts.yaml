@@ -9862,3 +9862,28 @@ alert2:
 
 # 6H REVIEW 2026-12-30 18:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 256th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 216 (2026-12-30 18:48 UTC): BASELINE (216 % 3 = 0) + ROLLBACK CHECKS on 152
+#   and 155, no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 65 (4 in the last hour), 154 0,
+#     155 11.
+#   152 72h n=168, 2x+ 20.2%, 10x+ 2, median 1.82x; scalp_2 ev -0.415 / ev_lcb -0.472 -> ALARM 12.
+#     Lowest 72h hit rate on record. Best: WORTHLESS 0x0ea8 15.0x from $19.2k, FOBO 10.1x, FIDEL 9.5x.
+#   155 72h n=26, 2x+ 38.5%, 10x+ 1, median 1.81x; scalp_2 ev -0.189 / ev_lcb -0.361 -> ALARM 2
+#     ("ROLLBACK via restore_filter"). Best: WORTHLESS 13.0x, FIDEL 8.2x, IRA 5.7x.
+#   Baselines (168h): 152 n=289, 2x+ 31.1%, ev_lcb -0.333 FAIL (22) - worst yet; "DISABLE or
+#     REPLACE". 155 n=88, 2x+ 60.2%, ev_lcb -0.028 FAIL (1) - its first baseline failure since the
+#     12-19 burst.
+#   ROLLBACK CHECKS:
+#     152 (same 72h, 1 backtest): target (4x) n=171, 2x+ 21.1%, scalp lcb about equal to live
+#       (-0.47) -> within noise; fails the 30-day bar (c202) -> SKIPPED.
+#     155: no valid rollback target (the only earlier revision, 3864, fails lint; memory holds no
+#       better 155 condition - same as c183). No backtest spent. SKIPPED.
+#   REPLACE-ME check (152 FAIL 22): no passing challenger exists - cap45 failed the gate at c213
+#     (ev_lcb -0.059), and the rollback target fails the 30-day bar. Nothing to promote.
+#   Reading: both plain feeds are now losing on 72h for the first time together. Plain runners
+#     are scarce (c214 mooner check) and the big moves are all hooked. This is the market, not a
+#     deployment (no edits in weeks). Keeping, capping or pausing 152 - and now 155 - is the
+#     user's call; the agent may not disable filters.
+#   candidates.py: the same 3 loosening-155 candidates; not run (loosening a losing feed).
+#   RH backtests: 5 this run (sequential); 12-30 total 15.
