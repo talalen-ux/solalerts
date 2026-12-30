@@ -9856,3 +9856,6 @@ alert2:
 #   candidates.py: the same 3 loosening-155 candidates; not run - loosening 155 while it is itself
 #     at alarm 1 would be chasing noise.
 #   RH backtests: 3 this run; 12-30 total 10.
+
+# 6H REVIEW 2026-12-30 12:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
+#   attempts). 255th review in a row. No changes.
