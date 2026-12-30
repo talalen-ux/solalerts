@@ -9807,3 +9807,39 @@ alert2:
 
 # 6H REVIEW 2026-12-30 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 254th review in a row. No changes.
+
+# DAILY OPS 2026-12-30 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot unreachable (502 at 06:32; 254th review in a row).
+#   RH scorecard (24h) - 152's worst day on record:
+#   152 n=54, 2x+ 16.7%, 5x+ 1, median 1.84x; scalp_2 ev -0.459 / ev_lcb -0.542. Best: PS3 0xbc2e
+#     $24.1k 6.2x, EA 0xab12 $67.6k 3.5x, QHEDGE 0xd074 $19.7k 2.5x, then five ~$42k entries at
+#     2.1-2.25x (LUNARCOIN, ZEC, SHORT, RETARDS, HEIST).
+#   155 n=6, 2x+ 33.3% (QHEDGE 2.2x, LUNARCOIN 2.2x); flow is the lowest on record.
+# 2) Top mooners (24h, buyers >= 100):
+#   HOOKED plain v4, all missed by 154 (0 with round_trip_back >= 0.9): WRAT 0x6e4a 117x (43x now),
+#     MBOT 0x5584 77x (30x), SCHIP 38x, WSCAT 0x5217 36x (20x), QUANT 0xa631 27x, Claudinator 0x1e51
+#     26x (1,406 buyers), Max 0xc56d 22x (1,322 buyers).
+#   PLAIN v4: caught PS3 9.7x, EA 3.8x, QHEDGE 0xd074; LUNARCOIN/ZEC/SHORT/RETARDS ~2.5x. Missed:
+#     MOONCOIN 0xe230 26x (launched at $3.1k, back to launch - never matched 152), QHEDGE 0xe763
+#     4.2x (a second QHEDGE, from $15.4k, back to launch). Template drains: AINN 3.7x, VEYR 3.0x,
+#     HEYROBIN 0xc37c (now 0) and 0xf5d2 - template count 50 -> 54.
+#   NEW CLUSTER: LUNARCOIN, ZEC, SHORT, RETARDS (and HEIST) all launched at $36.8-37.4k with
+#     160-169 buyers and peaked at $90-95k (2.5x). Same launch MC and same peak = one operator's
+#     template; 152 alerted all five at ~$42k and each topped out at 2.1-2.25x. Watch it.
+# 3) Watchlist (repeat names): HEYROBIN x5 in 2 days - the 3 real ones held (4.9x), the 2 newest
+#   drained to zero. QHEDGE x2, PS3 x2 (plain 9.7x, hooked 2.9x), EA again (0xab12 3.8x; earlier
+#   0x8b19 was a template drain). Copies of a working name are turning into drains within a day.
+# 4) EXPERIMENT - "crowd-proven" hooked stream over 30 days (1 backtest, research only), same
+#   condition as d1229:
+#     720h n=102, 2x+ 86.3%, 3x+ 64.7%, 5x+ 29.4%, 10x+ 7, median 4.01x, only 12 under 2x. Best: QFOX
+#       22.6x from $41.8k, CLWCAT 14.5x, GOPINU 13.4x, PLEDGY 13.3x, PGPAY 12.6x, CLANK 11.3x.
+#   Modelled (score.py, scalp_2 ev_lcb) by sell cost: normal (8%) +0.321; 25% +0.077; 45% -0.210;
+#     67% -0.526. Break-even sits near a 30% sell cost. It held up over a month (n=102, same hit
+#     rate as the 7-day run).
+#   Reading: the test trade now has a clear pass mark. If a ~$5 round trip on one of these gets
+#     back more than ~70% of what went in, this is the best stream on RH by a wide margin; under
+#     ~55%, it is a trap. Still research only (the agent may not loosen the hooked sell-test rule).
+#   cap-45k tracking, day 10 (1 backtest): kept n=30, 2x+ 26.7% vs removed n=24, 2x+ 4.2% (1 of 24).
+#   Ten days: kept n=225, 2x+ 57.3%, scalp lcb -0.024; removed n=187, 2x+ 27.3%, scalp lcb -0.390.
+#   The cap still cuts the worst of 152, but the kept part has slipped below zero too.
+#   RH backtests: 4 this run; 12-30 total 7.

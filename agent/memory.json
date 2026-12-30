@@ -690,7 +690,8 @@
   "[2026-12-29] d1229: 152 24h n=59 2x+ 25%; 155 n=9 56%. Hooked crowd-proven stream 168h n=40 2x+ 82.5% scalp lcb +0.209 at normal exit, -0.277 at 45% hook tax - research only, needs test trade. cap45 fwd 9d kept 62.1% vs removed 30.7%. Template 50.",
   "[2026-12-29] c212 health: 152 alarm 8, 72h n=150 2x+ 34% lcb -0.319 (record low). Rollback within noise, fails 720h -> skipped. 155 OK lcb +0.055. cap45 72h kept n=85 2x+ 50.6% vs removed n=65 2x+ 12.3%.",
   "[2026-12-29] c213 baseline: 152 alarm 9, 168h lcb -0.246 FAIL21. 155 PASS +0.072 (lowest). Rollback within noise, skipped. cap45 168h lcb -0.059 -> NO DEPLOYMENT; cap45 no longer clears the gate (was +0.098 at c207), still +0.188 better than live.",
-  "[2026-12-30] c214 health: 152 alarm 10 (72h n=134 2x+ 24.6% lcb -0.430). Rollback within noise, skipped. 155 OK small n. Plain mooners scarce (6 over $100k in 24h, 2 template drains)."
+  "[2026-12-30] c214 health: 152 alarm 10 (72h n=134 2x+ 24.6% lcb -0.430). Rollback within noise, skipped. 155 OK small n. Plain mooners scarce (6 over $100k in 24h, 2 template drains).",
+  "[2026-12-30] d1230: 152 24h n=54 2x+ 16.7% (worst day). 155 n=6. Hooked crowd-proven 720h n=102 2x+ 86% scalp lcb +0.321 normal, break-even ~30% sell cost. New $36.9k-launch template cluster (5 tokens, 2.5x peaks). cap45 fwd 10d kept 57% vs removed 27%."
  ],
  "held": [
   "f442cb1e1265",
@@ -1119,6 +1120,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-30T02:49:04Z",
+ "updated": "2026-12-30T07:07:11Z",
  "version": 1
 }
