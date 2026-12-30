@@ -9789,3 +9789,18 @@ alert2:
 
 # 6H REVIEW 2026-12-30 00:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 253rd review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 214 (2026-12-30 02:48 UTC): HEALTH (214 % 3 = 1) + ROLLBACK CHECK on 152,
+#   no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 56, 154 0, 155 8.
+#   152 72h n=134, 2x+ 24.6%, 10x+ 1, median 1.85x; scalp_2 ev -0.361 / ev_lcb -0.430 -> ALARM 10.
+#   155 72h n=21, 2x+ 57.1%, 5x+ 3, median 2.18x; scalp_2 ev +0.042 / ev_lcb -0.175 -> OK (small n).
+#   ROLLBACK CHECK (same 72h, 1 backtest): target (4x) n=140, 2x+ 26.4%, scalp lcb about the same
+#     as live -> within noise; fails the 30-day bar (c202) -> SKIPPED.
+#   Mooners (free, 24h, plain v4, 100+ buyers, ATH > $100k): only 6 - MOLLOP 26x (template drain),
+#     FIDEL 12.7x (now back to 0.93x of launch), HEYROBIN 0x6614 4.9x, EA 0xab12 3.8x (launched at
+#     $61.6k, 0.9h old), HEYROBIN 0xf5d2 2.5x (drained to $1,562 - a HEYROBIN copy on the template),
+#     PYTHIA 0x853f 2.3x. Plain runners are scarce; the hooked class keeps all the big moves. 152's
+#     slump looks like a market with few plain runners plus more junk, not one broken clause.
+#   candidates.py: the same 3 loosening-155 candidates; not run (155 at its smallest flow).
+#   RH backtests: 3 this run; 12-30 total 3.
