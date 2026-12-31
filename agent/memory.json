@@ -133,8 +133,8 @@
    "wins": 0
   },
   "plain_v4:ratio:up": {
-   "sum_delta": 0.0079,
-   "tests": 4,
+   "sum_delta": -0.0037,
+   "tests": 5,
    "wins": 0
   },
   "plain_v4:top:down": {
@@ -555,6 +555,12 @@
    "passed": 0,
    "run": "runs/c218_eval.json",
    "tested": 1
+  },
+  {
+   "at": "2026-12-31T18:49:28Z",
+   "passed": 0,
+   "run": "runs/c219_eval.json",
+   "tested": 1
   }
  ],
  "facts": [
@@ -707,7 +713,8 @@
   "[2026-12-30] c216 baseline: 152 alarm 12, 168h lcb -0.333 FAIL22. 155 alarm 2 (72h n=26 2x+ 38.5% lcb -0.361), 168h lcb -0.028 FAIL1. 152 rollback within noise, skipped; 155 has no valid rollback target. No passing challenger. Both plain feeds negative - market, user's call.",
   "[2026-12-31] c217 health+SI: 152 alarm 13 (72h n=178 2x+ 20% lcb -0.471), 155 alarm 3 (n=30 2x+ 37% lcb -0.370). Rollbacks skipped (152 within noise; 155 no target). SI: no retirements, 96 cols, tests OK, calibration blocked.",
   "[2026-12-31] d1231: 152 launch_mc split 168h: >=30k n=243 2x+ 23.5% lcb -0.427; <30k n=64 2x+ 59.4% scalp ev +0.070 lcb -0.058, all 10x+. Queued q-d1231-152launch30. New 'back to launch' pattern (now_x=1.00 after 8-18x). Template 60.",
-  "[2026-12-31] c218: 152 alarm 14, 155 alarm 4, rollbacks skipped. q-d1231-152launch30 NO DEPLOYMENT (168h lcb -0.058). 30d: cand n=528 2x+ 62% ladder lcb +0.072 vs live n=1076 -0.224; removed 548 had 0 10x+. Offered to user."
+  "[2026-12-31] c218: 152 alarm 14, 155 alarm 4, rollbacks skipped. q-d1231-152launch30 NO DEPLOYMENT (168h lcb -0.058). 30d: cand n=528 2x+ 62% ladder lcb +0.072 vs live n=1076 -0.224; removed 548 had 0 10x+. Offered to user.",
+  "[2026-12-31] c219 baseline: 152 FAIL 23 (n=296 lcb -0.341), 155 FAIL 2 (n=89 lcb -0.036). Alarms 15/5. Rollbacks skipped. c3 ratio>6 on 155 NO DEPLOYMENT (lcb -0.048). Mooners: real runners launched <$30k."
  ],
  "held": [
   "f442cb1e1265",
@@ -717,16 +724,16 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 14,
+   "alarms": 15,
    "baseline": {
-    "ev_lcb": -0.3331,
+    "ev_lcb": -0.3411,
     "hours": 168.0,
-    "n": 289,
-    "source": "2026-12-30T18:48:47Z"
+    "n": 296,
+    "source": "2026-12-31T18:48:50Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000)",
    "deployed_at": "2026-10-28T10:54:00Z",
-   "failures": 22,
+   "failures": 23,
    "family": "plain_broad",
    "params": {},
    "preds": [],
@@ -756,15 +763,15 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 4,
+   "alarms": 5,
    "baseline": {
-    "ev_lcb": -0.0284,
+    "ev_lcb": -0.0362,
     "hours": 168.0,
-    "n": 88,
-    "source": "2026-12-30T18:48:47Z"
+    "n": 89,
+    "source": "2026-12-31T18:48:50Z"
    },
    "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "failures": 1,
+   "failures": 2,
    "family": "plain_v4",
    "params": {
     "buyers": 25,
@@ -828,9 +835,9 @@
   "36a4e5915a4f": {
    "arm": "plain_v4:ratio:up",
    "cond": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 25 AND buy_volume_usd > 6 * sell_volume_usd AND top_maker_pct < 40 AND mc > 15000 AND mc < 45000",
-   "date": "2026-12-17T10:49:01Z",
-   "ev_lcb": -0.0909,
-   "n": 83,
+   "date": "2026-12-31T18:49:28Z",
+   "ev_lcb": -0.0478,
+   "n": 85,
    "pass": false,
    "slot": "155"
   },
@@ -1145,6 +1152,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-31T10:50:14Z",
+ "updated": "2026-12-31T18:49:42Z",
  "version": 1
 }

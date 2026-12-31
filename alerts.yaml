@@ -9985,3 +9985,27 @@ alert2:
 
 # 6H REVIEW 2026-12-31 18:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 260th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 219 (2026-12-31 18:48 UTC): HEALTH + BASELINE (219 % 3 = 0) + ROLLBACK CHECK
+#   + 1 candidate. No restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 35, 154 0, 155 13.
+#   152 72h n=160, 2x+ 22.5%, 10x+ 1, median 1.85x; scalp_2 ev -0.387 / ev_lcb -0.448 -> ALARM 15.
+#   155 72h n=34, 2x+ 41.2%, 10x+ 1, median 1.82x; scalp_2 ev -0.156 / ev_lcb -0.313 -> ALARM 5.
+#   BASELINE (168h + recent 72h):
+#     152 n=296, 2x+ 30.4%, scalp lcb -0.341 -> FAIL 23 ("DISABLE or REPLACE": not actioned, the
+#       agent may not disable; no passing challenger).
+#     155 n=89, 2x+ 59.6%, median 2.55x, scalp ev +0.072 / lcb -0.036 -> FAIL 2 (recent half ev
+#       -0.156). REPLACE-ME rule: no passing challenger, and 155 has no valid restore target
+#       (rev 3864 fails lint) -> nothing to do.
+#   ROLLBACK CHECKS: 152 target (4x, same 72h) n=164, 2x+ 23.8%, scalp lcb -0.433 vs -0.448 ->
+#     within noise, fails the 30-day bar -> SKIPPED. 155: no valid target -> SKIPPED.
+#   LEARN (mooners 12h, plain v4, buyers >= 100): 2027 launch $23.8k 5.8x, ZOLO launch $24.6k 4.0x,
+#     Katniss launch $33.8k 2.5x. Template drains KESAIYA, faucet, AINN (floor ~$1,64x) -> 63.
+#     The two real runners launched under $30k, which fits the c218 launch-MC finding.
+#   CANDIDATE c219-c3-36a4e5 (155 with buy/sell > 6x; last tested 12-17, retest due):
+#     168h n=85, 2x+ 58.8%, scalp lcb -0.048; 72h n=32, 2x+ 40.6%, scalp ev -0.163.
+#     ledger eval: NO DEPLOYMENT (lcb -0.048 <= 0; recent ev <= 0; delta -0.012). It removes only 4
+#     tokens, so it is not a real lever.
+#   Open user decision (unchanged): 152 launch-under-$30k rule (c218: 30d n=528, ladder_3_10 lcb
+#     +0.072 vs live -0.224).
+#   RH backtests: 7 this run (sequential); 12-31 total 22.
