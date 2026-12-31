@@ -299,13 +299,14 @@ a.appicon{text-decoration:none}
   <!-- RESULTS -->
   <div class="screen" id="v-results" hidden>
     <div class="hero" id="rhero"></div>
-    <div id="rlatestsec" hidden><div class="section-h"><span>Latest results</span><span id="rlatestcount"></span></div>
-    <div class="group" id="rlatest"></div>
-    <div class="section-f">The most recent picks to be decided, newest match first, from the 70%+ wins, win-or-draw and value lists.</div></div>
     <div id="rslipsec"><div class="section-h"><span>Ready-made slips</span><span id="rwoncount"></span></div>
     <div class="seg" id="rslipseg" role="group" aria-label="Slips" style="margin:0 0 10px"></div>
     <div class="group" id="rwon"></div>
-    <div class="section-f">Every ready-made slip from earlier cards, newest first. Tap one to see each leg, the score and whether it came in. "Chance" is what the card predicted for the whole slip.</div></div>
+    <div class="section-f">"Latest" shows the newest card's slips: winners first, then those still alive (orange), then the ones already lost; the other buttons cover every ready-made slip from earlier cards, newest first. Tap one to see each leg, the score and whether it came in. "Chance" is what the card predicted for the whole slip.</div></div>
+    <div id="rlatestsec" hidden><div class="section-h"><span>Picks</span><span id="rlatestcount"></span></div>
+    <div class="seg" id="rlatestseg" role="group" aria-label="Picks" style="margin:0 0 10px"></div>
+    <div class="group" id="rlatest"></div>
+    <div class="section-f">The most recently decided picks from the 70%+ wins, win-or-draw and value lists, newest match first.</div></div>
     <div id="rvalsec"><div class="section-h"><span>Value picks</span><span id="rvalcount"></span></div>
     <div class="seg" id="rvalseg" role="group" aria-label="Value picks" style="margin:0 0 10px"></div>
     <div class="group" id="rval"></div>
@@ -743,25 +744,30 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
     <div class="legs"><div role="button" tabindex="0" data-go="slips:won" style="cursor:pointer"><span>Ready-made slips won ›</span><span class="num">${T.slips.w} of ${T.slips.n}</span></div><div role="button" tabindex="0" data-go="slips:all" style="cursor:pointer"><span>Slips predicted to win ›</span><span class="num">${Math.round(T.slips.pred)}</span></div>${T.value.n?`<div role="button" tabindex="0" data-go="value:won" style="cursor:pointer"><span>Value picks won ›</span><span class="num">${T.value.w} of ${T.value.n}</span></div>`:''}</div>`;
   $('rcount').textContent=`${R.cards.length} shown`;
   $('rcards').innerHTML=R.cards.slice().reverse().map(c=>`<div class="row"><div class="grow"><div class="t1">${rng(c)}${c.partial?' <span class="lg">still playing</span>':''}</div><div class="t2"><span>win picks ${c.win.w}/${c.win.n} (predicted ${Math.round(c.win.pred)})</span><span>·</span><span>slips ${c.slips.w}/${c.slips.n}</span>${c.value.n?`<span>·</span><span>value ${c.value.w}/${c.value.n}, ${pl(c.value.pl)}u</span>`:''}</div></div><span class="pill"${c.win.n&&c.win.w>=c.win.pred?'':' style="color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)"'}>${rate(c.win)}<small>wins</small></span></div>`).join('');
-  (function(){const LT=R.latest||[]; if(!LT.length) return; $('rlatestsec').hidden=false; let n=8;
+  (function(){const LT=R.latest||[]; if(!LT.length) return; $('rlatestsec').hidden=false; let n=8, f='latest';
     const tk=w=>`<span class="tick" style="background:${w?'var(--green)':'var(--red)'};border-color:transparent;color:#fff;font:700 13px/1 var(--font)">${w?'✓':'✕'}</span>`;
-    $('rlatestcount').textContent=`${LT.filter(x=>x.w).length} of last ${LT.length} won`;
+    const nW=LT.filter(x=>x.w).length;
+    $('rlatestcount').textContent=`${nW} of last ${LT.length} won`;
     function drawL(){let prev='';
-      $('rlatest').innerHTML=LT.slice(0,n).map(x=>{const head=x.d!==prev?`<div class="row" style="min-height:0;padding-top:8px;padding-bottom:4px"><span class="t2" style="margin:0;font-weight:600;text-transform:uppercase;letter-spacing:.03em">${day(x.d)}</span></div>`:'';prev=x.d;
+      const rows0=LT.filter(x=>f==='latest'||f==='all'||(f==='won')===x.w), rows=rows0.slice(0,f==='latest'?Math.min(n,8):n);
+      $('rlatestseg').innerHTML=[['latest','Latest'],['won',`Won · ${nW}`],['lost',`Lost · ${LT.length-nW}`],['all',`All · ${LT.length}`]].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===f}">${t}</button>`).join('');
+      $('rlatest').innerHTML=rows.map(x=>{const head=x.d!==prev?`<div class="row" style="min-height:0;padding-top:8px;padding-bottom:4px"><span class="t2" style="margin:0;font-weight:600;text-transform:uppercase;letter-spacing:.03em">${day(x.d)}</span></div>`:'';prev=x.d;
         return head+`<div class="row">${tk(x.w)}<div class="grow"><div class="t1">${esc(x.t)}${x.k==='value'?' <span class="lg">value</span>':''}</div><div class="t2">${lmark(x.l)}<span>${esc(x.m)} <b style="color:var(--label)">${x.s}</b></span></div></div><span class="num" style="font:600 15px/1 var(--font);text-align:right">${x.o?x.o.toFixed(2):pct(x.p)}<span style="display:block;font:400 12px/1.4 var(--font);color:var(--label2)">${x.o?pct(x.p):'no price'}</span></span></div>`}).join('')
-        +(LT.length>n?`<div class="row"><button class="morebtn" id="rlmore" type="button">Show ${Math.min(10,LT.length-n)} more</button></div>`:'');
+        +(f!=='latest'&&rows0.length>n?`<div class="row"><button class="morebtn" id="rlmore" type="button">Show ${Math.min(10,rows0.length-n)} more</button></div>`:'');
       const b=$('rlmore'); if(b) b.onclick=()=>{n+=10;drawL()}}
+    $('rlatestseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;n=8;drawL()}});
     drawL()})();
   const H=DATA.history||{}, SL=H.slips||[], VA=H.values||[];
   const tick=w=>`<span class="tick" style="background:${w?'var(--green)':'var(--red)'};border-color:transparent;color:#fff;font:700 13px/1 var(--font)">${w?'✓':'✕'}</span>`;
   const segs=(id,cur,opts)=>{$(id).innerHTML=opts.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===cur}">${t}</button>`).join('')};
-  let sf='won', sn=10, vf='won', vn=12;
+  let sf='latest', sn=10, vf='won', vn=12;
+  const IP=R.in_play||[], newest=IP.length?IP[0].start:SL.reduce((a,x)=>x.start>a?x.start:a,''), isLatest=x=>x.start===newest;
   function drawW(){
-    const nW=SL.filter(x=>x.w).length, rows0=SL.filter(x=>sf==='all'||(sf==='won')===x.w), rows=rows0.slice(0,sn);
-    segs('rslipseg',sf,[['won',`Won · ${nW}`],['lost',`Lost · ${SL.length-nW}`],['all',`All · ${SL.length}`]]);
+    const nW=SL.filter(x=>x.w).length, nL=SL.filter(isLatest), rows0=sf==='latest'?[...nL.filter(x=>x.w),...IP,...nL.filter(x=>!x.w)]:SL.filter(x=>sf==='all'||(sf==='won')===x.w), rows=rows0.slice(0,sn);
+    segs('rslipseg',sf,[['latest',`Latest · ${nL.length+IP.length}`],['won',`Won · ${nW}`],['lost',`Lost · ${SL.length-nW}`],['all',`All · ${SL.length}`]]);
     $('rwoncount').textContent=`${nW} of ${SL.length} won`;
-    $('rwon').innerHTML=rows.map(w=>{const hit=w.legs.filter(l=>l.w).length;return `<details class="row" style="display:block"><summary style="list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer">${tick(w.w)}<span class="grow"><span class="t1" style="display:block">${esc(w.n)}</span><span class="t2"><span>${hit} of ${w.legs.length} legs in</span><span>·</span><span>card of ${day(w.start)}</span>${w.p?`<span>·</span><span>chance ${pct(w.p)}</span>`:''}</span></span><span class="num" style="font:600 15px/1 var(--font);text-align:right">${(w.o||w.f).toFixed(2)}<span style="display:block;font:400 12px/1.4 var(--font);color:var(--label2)">${w.o?'bookmaker':'fair odds'}</span></span></summary>
-      <div class="notes" style="margin:8px 0 2px 36px">${w.legs.map(l=>`<span style="color:${l.w===false?'var(--red)':l.w?'var(--label2)':'var(--label3)'}">${l.w===false?'✕':l.w?'✓':'–'} ${esc(l.t)} · ${esc(l.m)}${l.s?` <b style="color:var(--label)">${l.s}</b>`:' (not played)'}</span>`).join('')}</div></details>`}).join('')
+    $('rwon').innerHTML=rows.map(w=>{const hit=w.legs.filter(l=>l.w).length, live=w.w==null, left=w.legs.filter(l=>l.w==null).length;return `<details class="row" style="display:block"><summary style="list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer">${live?'<span class="tick" style="background:var(--orange);border-color:transparent;color:#fff;font:700 13px/1 var(--font)">…</span>':tick(w.w)}<span class="grow"><span class="t1" style="display:block">${esc(w.n)}</span><span class="t2"><span>${live?`still alive · ${hit} of ${w.legs.length} in, ${left} to play`:`${hit} of ${w.legs.length} legs in`}</span><span>·</span><span>card of ${day(w.start)}</span>${w.p?`<span>·</span><span>chance ${pct(w.p)}</span>`:''}</span></span><span class="num" style="font:600 15px/1 var(--font);text-align:right">${(w.o||w.f).toFixed(2)}<span style="display:block;font:400 12px/1.4 var(--font);color:var(--label2)">${w.o?'bookmaker':'fair odds'}</span></span></summary>
+      <div class="notes" style="margin:8px 0 2px 36px">${w.legs.map(l=>`<span style="color:${l.w===false?'var(--red)':l.w?'var(--label2)':'var(--label3)'}">${l.w===false?'✕':l.w?'✓':'–'} ${esc(l.t)} · ${esc(l.m)}${l.s?` <b style="color:var(--label)">${l.s}</b>`:(l.d?` (${day(l.d)})`:' (not played)')}</span>`).join('')}</div></details>`}).join('')
       +(rows0.length>sn?`<div class="row"><button class="morebtn" id="rwmore" type="button">Show ${Math.min(20,rows0.length-sn)} more of ${rows0.length}</button></div>`:'')||'<div class="row"><div class="t2">Nothing here yet.</div></div>';
     const b=$('rwmore'); if(b) b.onclick=()=>{sn+=20;drawW()}}
   function drawV(){

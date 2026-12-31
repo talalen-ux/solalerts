@@ -239,7 +239,8 @@ The page uses the dark theme.
   half-year and tested on the other, both ways) made the 1X2 log loss slightly worse
   (0.9769 -> 0.9774 and 1.0061 -> 1.0076). Our shot-location xG is display only.
 
-## Latest results
+## Latest (Results tab)
 
-The Results tab opens with the 25 most recently decided picks (newest match first, grouped by
-day), taken from every card still being scored (`record.settle` -> `record["latest"]`).
+"Latest" is the first button beside Won / Lost / All. For slips it shows the newest scored card's
+slips: winners, then those still alive (`record["in_play"]`), then the lost ones. For picks it
+shows the most recently decided picks, newest match first (`record["latest"]`).

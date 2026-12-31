@@ -170,11 +170,17 @@ def _score(snap: dict, idx: dict):
         _add(row[pk["k"]], ok, pk["p"], pk.get("o"))
         plist.append({"t": pk["t"], "m": f"{pk['h']} v {pk['a']}", "l": pk["l"], "d": pk["d"], "k": pk["k"],
                       "p": pk["p"], "o": pk.get("o"), "s": f"{r[0]}-{r[1]}", "w": ok})
+    pending = []
     for sl in snap["slips"]:
         rs = [_find(idx, l) for l in sl["legs"]]
         lost = any(r is not None and not won(l["c"], *r) for l, r in zip(sl["legs"], rs))
         if not lost and any(r is None for r in rs):
             row["slips"]["open"] += 1
+            pending.append({"start": snap["start"], "n": sl["n"], "g": sl["g"], "f": sl["f"], "o": sl.get("o"),
+                            "p": sl["p"], "w": None,
+                            "legs": [{"t": describe(l["c"], l["h"], l["a"]), "m": f"{l['h']} v {l['a']}", "d": l["d"],
+                                      **({"s": f"{r[0]}-{r[1]}", "w": True} if r is not None else {})}
+                                     for l, r in zip(sl["legs"], rs)]})
             continue
         _add(row["slips"], not lost, sl["p"], sl.get("o"))
         slist.append({"n": sl["n"], "g": sl["g"], "legs": len(sl["legs"]), "f": sl["f"], "o": sl.get("o"), "w": not lost,
@@ -185,7 +191,8 @@ def _score(snap: dict, idx: dict):
                                  for l, r in zip(sl["legs"], rs)]
     for t in (row["win"], row["value"], row["slips"]):
         t["pred"], t["pl"] = round(t["pred"], 2), round(t["pl"], 2)
-    detail = {"start": snap["start"], "picks": sorted(plist, key=lambda x: (x["d"], x["l"])), "slips": slist}
+    detail = {"start": snap["start"], "picks": sorted(plist, key=lambda x: (x["d"], x["l"])), "slips": slist,
+              "pending": pending}
     return row, detail
 
 
@@ -208,6 +215,7 @@ def settle(state: dict, idx: dict, today: date) -> tuple[dict, dict]:
     settled, still_open, rows, last = list(state.get("settled") or []), [], [], state.get("last")
     slips = {(w["start"], w["n"]): w for w in state.get("slips") or []}
     values = {(v["start"], v["m"], v["t"]): v for v in state.get("values") or []}
+    in_play = []                      # the newest scored card's slips that are still alive
     recent = [{**pk, "start": (state.get("last") or {}).get("start")} for pk in (state.get("last") or {}).get("picks", [])]
     for snap in state.get("open") or []:
         start = date.fromisoformat(snap["start"])
@@ -215,6 +223,8 @@ def settle(state: dict, idx: dict, today: date) -> tuple[dict, dict]:
             still_open.append(snap)
             continue
         row, detail = _score(snap, idx)
+        if detail["pending"] and detail["start"] >= (in_play[0]["start"] if in_play else ""):
+            in_play = detail["pending"]
         recent += [{**pk, "start": snap["start"]} for pk in detail["picks"]]
         for sl in detail["slips"]:
             slips[(snap["start"], sl["n"])] = {"start": snap["start"], "n": sl["n"], "g": sl["g"], "f": sl["f"],
@@ -225,7 +235,7 @@ def settle(state: dict, idx: dict, today: date) -> tuple[dict, dict]:
                 values[(snap["start"], pk["m"], pk["t"])] = {**pk, "start": snap["start"]}
         pending = sum(row[k]["open"] for k in ("win", "value", "slips"))
         if detail["picks"] and (not last or detail["start"] >= last["start"]):
-            last = detail
+            last = {k: v for k, v in detail.items() if k != "pending"}
         if pending == 0 or (today - start).days > STALE_DAYS:
             settled.append(row)
         else:
@@ -246,4 +256,4 @@ def settle(state: dict, idx: dict, today: date) -> tuple[dict, dict]:
             seen.add((pk["m"], pk["t"]))
             latest.append(pk)
     return new_state, {"cards": cards[-8:], "total": total, "last": last, "n_cards": len(cards),
-                       "latest": latest[:LATEST]}
+                       "latest": latest[:LATEST], "in_play": in_play}
