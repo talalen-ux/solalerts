@@ -9890,3 +9890,24 @@ alert2:
 
 # 6H REVIEW 2026-12-31 00:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 257th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 217 (2026-12-31 02:48 UTC): HEALTH (217 % 3 = 1) + SELF-IMPROVEMENT
+#   (217 % 7 = 0) + ROLLBACK CHECK on 152, no restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 64 (7 in the last hour), 154 0,
+#     155 14.
+#   152 72h n=178, 2x+ 20.2%, 10x+ 1, median 1.83x; scalp_2 ev -0.415 / ev_lcb -0.471 -> ALARM 13.
+#   155 72h n=30, 2x+ 36.7%, 10x+ 1, median 1.81x; scalp_2 ev -0.212 / ev_lcb -0.370 -> ALARM 3.
+#     New: Trust 0x545e caught by both (152 at $25.6k 6.4x, 155 at $39.4k 4.2x).
+#   ROLLBACK CHECKS: 152 (same 72h, 1 backtest) target (4x) n=182, 2x+ 20.9%, scalp lcb -0.463 vs
+#     live -0.471 -> within noise; fails the 30-day bar (c202) -> SKIPPED. 155: no valid rollback
+#     target (rev 3864 fails lint) -> SKIPPED, no backtest.
+#   SELF-IMPROVEMENT:
+#     - Arms: max 7 tests; none reaches the >= 8-test retire bar. Nothing retired.
+#     - Columns: list_parameters returns the same 96 columns as runs/columns_c154.json. No change.
+#     - Unit tests: 12 OK. No code changes.
+#     - Calibration: still blocked (token_history needs the user's pre-approval).
+#     - Generator: still proposes only loosening-155 arms (ratio, buyers, mc_min). With 155 at
+#       alarm 3 those are the wrong direction; the queue has no tightening idea that has not
+#       already been tested. The real lever is outside the agent's limits: cap or pause 152/155,
+#       or unlock the hooked class with the user's test trade.
+#   RH backtests: 3 this run (sequential); 12-31 total 3.

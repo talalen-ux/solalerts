@@ -693,7 +693,8 @@
   "[2026-12-30] c214 health: 152 alarm 10 (72h n=134 2x+ 24.6% lcb -0.430). Rollback within noise, skipped. 155 OK small n. Plain mooners scarce (6 over $100k in 24h, 2 template drains).",
   "[2026-12-30] d1230: 152 24h n=54 2x+ 16.7% (worst day). 155 n=6. Hooked crowd-proven 720h n=102 2x+ 86% scalp lcb +0.321 normal, break-even ~30% sell cost. New $36.9k-launch template cluster (5 tokens, 2.5x peaks). cap45 fwd 10d kept 57% vs removed 27%.",
   "[2026-12-30] c215 health: 152 alarm 11 (72h n=141 2x+ 23.4% lcb -0.442). 155 alarm 1 (n=22, 2x+ 50%). Rollback within noise, skipped. No candidates run.",
-  "[2026-12-30] c216 baseline: 152 alarm 12, 168h lcb -0.333 FAIL22. 155 alarm 2 (72h n=26 2x+ 38.5% lcb -0.361), 168h lcb -0.028 FAIL1. 152 rollback within noise, skipped; 155 has no valid rollback target. No passing challenger. Both plain feeds negative - market, user's call."
+  "[2026-12-30] c216 baseline: 152 alarm 12, 168h lcb -0.333 FAIL22. 155 alarm 2 (72h n=26 2x+ 38.5% lcb -0.361), 168h lcb -0.028 FAIL1. 152 rollback within noise, skipped; 155 has no valid rollback target. No passing challenger. Both plain feeds negative - market, user's call.",
+  "[2026-12-31] c217 health+SI: 152 alarm 13 (72h n=178 2x+ 20% lcb -0.471), 155 alarm 3 (n=30 2x+ 37% lcb -0.370). Rollbacks skipped (152 within noise; 155 no target). SI: no retirements, 96 cols, tests OK, calibration blocked."
  ],
  "held": [
   "f442cb1e1265",
@@ -703,7 +704,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 12,
+   "alarms": 13,
    "baseline": {
     "ev_lcb": -0.3331,
     "hours": 168.0,
@@ -742,7 +743,7 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 2,
+   "alarms": 3,
    "baseline": {
     "ev_lcb": -0.0284,
     "hours": 168.0,
@@ -1122,6 +1123,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-30T18:49:17Z",
+ "updated": "2026-12-31T02:49:14Z",
  "version": 1
 }
