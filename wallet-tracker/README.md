@@ -17,11 +17,15 @@ It needs an **always-on** host (VPS, Railway, Fly). Serverless hosts like Vercel
 
 To change wallets, edit `wallets.csv` and push. Railway redeploys on its own.
 
+## Reading the results without Telegram
+
+Set `DATA_KEY` (16 or more random characters, not the same as `OFFICE_KEY`) and give the Railway service a public domain. `/data/top?hours=24`, `/data/test`, `/data/calls`, `/data/buys` and `/data/signs` then answer requests that send `Authorization: Bearer <key>`. Read only; off without the key.
+
 ## Alert office (3D game page)
 
 Twelve paper traders with $10,000 of pretend money each: eight react to the posted alerts, four trade BTC, ETH, SOL and HYPE on Hyperliquid prices with leverage (real fees, funding and liquidations). It never holds a wallet, a key or order code.
 
-**Rules.** The Hyperliquid four decide once per closed 4-hour bar. Each is a panel of simple rules over several time spans that vote on direction; wild coins get smaller positions. The coin traders skip coins under $50K, aim for far targets, cut at -40% and never hold past 3 hours. These rules were picked on 503 alerts and checked on 304 others (prices 5 minutes after the wallet bought): the loss per dollar fell by 40% or more for Ryu, Hana, Mika, Sora and Jin, by about 30% for Kaze and not at all for Yuki and Taro. None of them made money there.
+**Rules.** The Hyperliquid four decide once per closed 4-hour bar. Each is a panel of simple rules over several time spans that vote on direction; wild coins get smaller positions. The coin traders skip coins under $50K, aim for far targets, cut at -40% and never hold past 3 hours. These rules were picked on 503 alerts and checked on 943 others (prices 5 minutes after the wallet bought): the loss per dollar fell by half or more for Yuki, Ryu, Mika and Sora, a little for Hana, Kaze and Jin, and not at all for Taro. All eight still lost 15 to 23 cents per dollar there.
 
 **Training.** Soon after the start and then weekly, every trader is retrained. Hyperliquid: the say of each rule moves a small step towards what worked over the whole price history (up to 5,000 bars of 4 hours), and only if the monthly results do not get less steady. Coins: single changes are tried on the recorded alerts and one is kept only if it was clearly better in both halves. Often nothing changes; following the latest winner lost money in tests. The panel in the game shows each trader's level and what was learnt.
 
@@ -113,6 +117,7 @@ autobuyer) either way.
 Each wallet's first buy of a token is followed for 24h, with the price checked every 3 minutes. A buy counts as a **hit** if the token reaches `HIT_MULTIPLE` (default 2x) of the wallet's entry price within those 24h.
 - Once a wallet has 3 or more finished buys, its alerts show a line like `🎯 kenzo pf: 7/12 buys hit 2x (58%) · median peak 2.4x`.
 - A leaderboard is posted daily at `REPORT_HOUR_UTC` (default 00:00 UTC).
+- Pushes that only touch other folders of this repository do not restart the bot (`watchPatterns` in `railway.json`). Who is in each token and earlier buys are kept in `DATA_DIR/memory.json`, so a restart no longer forgets them.
 - History covers the last 30 days and is stored in `DATA_DIR`. On Railway, add a **Volume** mounted at `/data` and set `DATA_DIR=/data`. Without a volume, the history resets on every deploy.
 
 ## First-alert button (DRBT alerts)

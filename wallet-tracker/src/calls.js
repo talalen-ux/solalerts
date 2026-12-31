@@ -277,6 +277,7 @@ export function createCalls({ dataDir, getPrices, getMarket, reply, notify = () 
     mooners,
     moonersCount,
     poll,
+    save,
     exit,
     scoutStats,
     start() {

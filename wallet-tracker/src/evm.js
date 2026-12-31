@@ -1,4 +1,4 @@
-import { RpcSocket, LruSet, limiter, log } from './util.js';
+import { RpcSocket, LruSet, limiter, log, sleep } from './util.js';
 
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 
@@ -125,6 +125,20 @@ export function decodeString(hex) {
   return b.subarray(off + 32, off + 32 + len).toString('utf8') || null;
 }
 
+/** A transaction and its receipt. The node can announce a trade a moment before it can serve it: ask again, don't drop it. */
+export async function fetchPair(request, hash, waitMs = 400) {
+  for (let i = 0; i < 5; i++) {
+    if (i) await sleep(waitMs * i);
+    try {
+      const pair = await Promise.all([request('eth_getTransactionByHash', [hash]), request('eth_getTransactionReceipt', [hash])]);
+      if (pair[0] && pair[1]) return pair;
+    } catch (e) {
+      if (i === 4) throw e;
+    }
+  }
+  return null;
+}
+
 /**
  * Streams buys and sells on one EVM chain: two eth_subscribe("logs") filters for ERC-20
  * Transfer events to / from any tracked wallet (one topic filter each covers all of them), then one
@@ -163,11 +177,9 @@ export function startEvm({ chain, wsUrl, wallets, onBuy, concurrency = 8 }) {
   };
 
   const handle = async (hash, hinted) => {
-    const [tx, receipt] = await Promise.all([
-      sock.request('eth_getTransactionByHash', [hash]),
-      sock.request('eth_getTransactionReceipt', [hash]),
-    ]);
-    if (!tx || !receipt) return;
+    const pair = await fetchPair((m, p) => sock.request(m, p), hash);
+    if (!pair) return log(`[${chain}] ${hash.slice(0, 10)}: the node never returned this trade`);
+    const [tx, receipt] = pair;
     for (const w of hinted) {
       // Balance at the previous block, for "sold N%" on sells.
       const before = (t) =>

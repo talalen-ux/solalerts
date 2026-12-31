@@ -57,7 +57,7 @@ export function hyperliquid({ fetcher = fetch, url = 'https://api.hyperliquid.xy
  * Traders' names never leave this file: a person becomes a stable "Smart wallet N", and only
  * DATA_DIR/office.json (never served) knows who is who.
  */
-export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pollMs = 20_000, heartbeatMs = 25_000, maxClients = 50, now = Date.now, perps = hyperliquid() }) {
+export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pollMs = 20_000, heartbeatMs = 25_000, maxClients = 50, now = Date.now, perps = hyperliquid(), data = null }) {
   key = String(key || '').trim();
   if (!key) return null;
   if (key.length < 16) log('[office] OFFICE_KEY is short: use 16 characters or more');
@@ -347,6 +347,7 @@ export function createOffice({ dataDir, getMarket, port = 8080, key, webDir, pol
       if (!/^\/(?!\/)/.test(req.url)) return reply(res, 400, 'Bad request');
       let url;
       try { url = new URL(req.url, 'http://office'); } catch { return reply(res, 400, 'Bad request'); }
+      if (data && url.pathname.startsWith('/data/')) return data.handle(req, res, url);
       return url.pathname.startsWith('/api/') ? api(req, res, url) : page(req, res, url);
     })().catch(() => {
       log('[office] request failed');
