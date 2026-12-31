@@ -117,6 +117,7 @@ autobuyer) either way.
 Each wallet's first buy of a token is followed for 24h, with the price checked every 3 minutes. A buy counts as a **hit** if the token reaches `HIT_MULTIPLE` (default 2x) of the wallet's entry price within those 24h.
 - Once a wallet has 3 or more finished buys, its alerts show a line like `🎯 kenzo pf: 7/12 buys hit 2x (58%) · median peak 2.4x`.
 - A leaderboard is posted daily at `REPORT_HOUR_UTC` (default 00:00 UTC).
+- Pushes that only touch other folders of this repository do not restart the bot (`watchPatterns` in `railway.json`). Who is in each token and earlier buys are kept in `DATA_DIR/memory.json`, so a restart no longer forgets them.
 - History covers the last 30 days and is stored in `DATA_DIR`. On Railway, add a **Volume** mounted at `/data` and set `DATA_DIR=/data`. Without a volume, the history resets on every deploy.
 
 ## First-alert button (DRBT alerts)

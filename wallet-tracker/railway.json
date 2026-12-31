@@ -1,4 +1,5 @@
 {
   "$schema": "https://railway.com/railway.schema.json",
+  "build": { "watchPatterns": ["/wallet-tracker/**", "/railway.json"] },
   "deploy": { "startCommand": "node src/index.js", "restartPolicyType": "ALWAYS", "numReplicas": 1 }
 }

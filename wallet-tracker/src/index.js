@@ -14,6 +14,7 @@ import { formatBuy, formatCompact } from './format.js';
 import { createCalls } from './calls.js';
 import { createSigns, launchFacts } from './signs.js';
 import { createExport } from './export.js';
+import { createMemory } from './memory.js';
 import { createSettings } from './settings.js';
 import { focusCheck } from './focus.js';
 import { createScout } from './scout.js';
@@ -418,6 +419,9 @@ tg.setCommands([
 const holders = new Map();
 // `${wallet}:${token}` -> count of buys seen this session.
 const buyCount = new Map();
+const memory = createMemory({ dataDir: resolve(root, env.DATA_DIR || 'data'), holders, buyCount, holdMs: CLUSTER_MS, repeatMs: NOISE.repeatHours * 3600_000 });
+// On a deploy or restart: write everything first (this runs before the stats handler, which exits).
+for (const sig of ['SIGTERM', 'SIGINT']) process.prependOnceListener(sig, () => (memory.save(), calls.save()));
 
 function trackCluster(buy) {
   const now = Date.now();

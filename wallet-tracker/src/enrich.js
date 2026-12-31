@@ -5,15 +5,21 @@ const CG_ID = { SOL: 'solana', ETH: 'ethereum', BNB: 'binancecoin' };
 
 /** USD prices of the native coins, refreshed in the background (never on the alert path). */
 export const nativeUsd = { SOL: 0, ETH: 0, BNB: 0, USDC: 1, USDT: 1, DAI: 1, USD1: 1, USDbC: 1, BUSD: 1 };
+/** { SOL, ETH, BNB } in USD: CoinGecko, then Coinbase for whatever is missing (CoinGecko often limits shared hosts). */
+export async function nativePrices(get = fetchJson) {
+  const out = {};
+  const j = await get(`https://api.coingecko.com/api/v3/simple/price?ids=${Object.values(CG_ID).join(',')}&vs_currencies=usd`, { timeout: 5000 }).catch(() => null);
+  await Promise.all(Object.entries(CG_ID).map(async ([sym, id]) => {
+    const usd = j?.[id]?.usd || Number((await get(`https://api.coinbase.com/v2/prices/${sym}-USD/spot`, { timeout: 5000 }).catch(() => null))?.data?.amount);
+    if (usd > 0) out[sym] = usd;
+  }));
+  return out;
+}
 export function startPriceFeed(everyMs = 60_000) {
   const tick = async () => {
-    try {
-      const ids = Object.values(CG_ID).join(',');
-      const j = await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd`, { timeout: 5000 });
-      for (const [sym, id] of Object.entries(CG_ID)) if (j[id]?.usd) nativeUsd[sym] = j[id].usd;
-    } catch (e) {
-      log(`[prices] ${e.message}`);
-    }
+    const now = await nativePrices();
+    Object.assign(nativeUsd, now);
+    if (Object.keys(now).length < 3) log(`[prices] no price for ${Object.keys(CG_ID).filter((s) => !now[s]).join(', ')} this minute`);
   };
   tick();
   setInterval(tick, everyMs).unref();
