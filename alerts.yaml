@@ -9979,3 +9979,6 @@ alert2:
 #     The best 152 edit measured so far (cap45 was 168h lcb -0.059 at c213, 30d not clear). It is
 #     the user's call: the agent may not deploy without DEPLOY ADVICE.
 #   RH backtests: 6 this run (sequential); 12-31 total 15.
+
+# 6H REVIEW 2026-12-31 12:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
+#   attempts). 259th review in a row. No changes.
