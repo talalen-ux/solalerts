@@ -694,14 +694,23 @@
   "[2026-12-30] d1230: 152 24h n=54 2x+ 16.7% (worst day). 155 n=6. Hooked crowd-proven 720h n=102 2x+ 86% scalp lcb +0.321 normal, break-even ~30% sell cost. New $36.9k-launch template cluster (5 tokens, 2.5x peaks). cap45 fwd 10d kept 57% vs removed 27%.",
   "[2026-12-30] c215 health: 152 alarm 11 (72h n=141 2x+ 23.4% lcb -0.442). 155 alarm 1 (n=22, 2x+ 50%). Rollback within noise, skipped. No candidates run.",
   "[2026-12-30] c216 baseline: 152 alarm 12, 168h lcb -0.333 FAIL22. 155 alarm 2 (72h n=26 2x+ 38.5% lcb -0.361), 168h lcb -0.028 FAIL1. 152 rollback within noise, skipped; 155 has no valid rollback target. No passing challenger. Both plain feeds negative - market, user's call.",
-  "[2026-12-31] c217 health+SI: 152 alarm 13 (72h n=178 2x+ 20% lcb -0.471), 155 alarm 3 (n=30 2x+ 37% lcb -0.370). Rollbacks skipped (152 within noise; 155 no target). SI: no retirements, 96 cols, tests OK, calibration blocked."
+  "[2026-12-31] c217 health+SI: 152 alarm 13 (72h n=178 2x+ 20% lcb -0.471), 155 alarm 3 (n=30 2x+ 37% lcb -0.370). Rollbacks skipped (152 within noise; 155 no target). SI: no retirements, 96 cols, tests OK, calibration blocked.",
+  "[2026-12-31] d1231: 152 launch_mc split 168h: >=30k n=243 2x+ 23.5% lcb -0.427; <30k n=64 2x+ 59.4% scalp ev +0.070 lcb -0.058, all 10x+. Queued q-d1231-152launch30. New 'back to launch' pattern (now_x=1.00 after 8-18x). Template 60."
  ],
  "held": [
   "f442cb1e1265",
   "64a4f9ae1b4b",
   "57196d36164c"
  ],
- "queue": [],
+ "queue": [
+  {
+   "arm": "queue:152_launch_mc_lt30k",
+   "condition": "launchpad = 'uniswap_v4' AND NOT hooked AND buyers >= 15 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 50 AND mc > 15000 AND mc < 100000 AND NOT (buyers >= 25 AND buy_volume_usd > 5 * sell_volume_usd AND top_maker_pct < 40 AND mc < 45000) AND launch_mc < 30000",
+   "family": "plain_broad",
+   "id": "q-d1231-152launch30",
+   "slot": "152"
+  }
+ ],
  "slots": {
   "152": {
    "alarms": 13,
@@ -1123,6 +1132,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-31T02:49:14Z",
+ "updated": "2026-12-31T07:07:45Z",
  "version": 1
 }

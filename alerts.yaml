@@ -9914,3 +9914,43 @@ alert2:
 
 # 6H REVIEW 2026-12-31 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 258th review in a row. No changes.
+
+# DAILY OPS 2026-12-31 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot unreachable (502 at 06:32; 258th review in a row).
+#   RH scorecard (24h) - more winners, still a weak hit rate:
+#   152 n=70, 2x+ 21.4%, 5x+ 5, 10x+ 1, median 1.79x; scalp_2 ev -0.400 / ev_lcb -0.486. Best:
+#     WORTHLESS $19.2k 15.0x, YUTO 0x5ce7 $38.9k 7.4x, YUTO 0xbf7b $20.5k 6.8x, Trust $25.6k 6.4x,
+#     MINE 0x2254 $30.6k 5.9x, YUTO 0x4446 3.0x, PANGEA 0x7775 3.0x, SHAREHOLDER 2.6x.
+#   155 n=18, 2x+ 27.8%, 5x+ 3: WORTHLESS 13.0x, YUTO 5.5x, MINE 5.2x, Trust 4.2x.
+# 2) Top mooners (24h, buyers >= 100):
+#   HOOKED plain v4, all missed by 154 (0 with round_trip_back >= 0.9): RATN 67x (34x now), USER 64x
+#     (48x), ROBO 49x, QUINNIE 29x (1,512 buyers), USFF 26x (1,533), PEPE2027 23x, ZIPZAP 16x,
+#     Dittmann 15x (1,217), HANDS 7.9x.
+#   PLAIN v4, caught: WORTHLESS 18.3x, MINE 10.9x, Trust 10.0x, YUTO x2 8.5-8.8x, AIAI 4.0x (not in
+#     152's list - check). Template drains (launch $2.7-9.8k, floor ~$1,55x-1,57x): DOVER x2 27x and
+#     9.7x, HEYROBIN 0x1b81 10.7x, GRAD (to 0), SOCK, Max - template count 54 -> 60.
+#   NEW PATTERN - "back to launch": WORTHLESS, MINE, Trust and YUTO 0xbf7b all ran 8-18x and now
+#     read now_x = 1.00 exactly (mc within 0.1% of launch_mc). Yesterday FIDEL, PS3, QHEDGE,
+#     MOONCOIN and LUNARCOIN did the same. The pool goes back to its launch reserves - every buyer
+#     sold out or one wallet dumped the whole float. These are real runners that fully round-trip,
+#     so the win is only there for a fast exit (scalp or the 2x ladder rung).
+# 3) Watchlist (repeat names): YUTO x3 in 3h (all real: 3.0x, 6.8x, 7.4x - 817 and 590 buyers),
+#   DOVER x2 (both template drains), HEYROBIN again (7th copy, a drain), PANGEA x2, Max (plain drain +
+#   hooked 22x yesterday). Copies: real for YUTO, drains for DOVER/HEYROBIN.
+# 4) EXPERIMENT - where 152's losses come from: split by launch MC (fixed at launch, so exact; 168h,
+#   3 backtests incl. live control):
+#     launch_mc >= $30k  n=243 (79%), 2x+ 23.5%, 5x+ 2, median 1.85x; scalp_2 ev -0.375 / lcb -0.427
+#     launch_mc <  $30k  n=64  (21%), 2x+ 59.4%, 5x+ 19, 10x+ 3, median 3.01x;
+#                        scalp_2 ev +0.070 / lcb -0.058; ladder_3_10 ev +0.061 / lcb -0.133
+#     live 152           n=307, 2x+ 30.9%; scalp_2 ev -0.282 / lcb -0.334 (243 + 64 = 307: no NULLs)
+#   Reading: in late November this split was useless (n=2 above $30k). Now four in five of 152's
+#     alerts are tokens that LAUNCHED at $30k+ - the $36.9k template, HEYROBIN-style copies,
+#     EA - and they almost never run. Every 10x+ came from the under-$30k launches. This is a
+#     sharper cut than the $45k cap (which looks at the alert MC, not the launch MC).
+#   Queued for the strategy agent (memory.json queue, lint-clean, no NULL loss):
+#     q-d1231-152launch30 = live 152 AND launch_mc < 30000. It still needs the 720h bar, the 72h
+#     recent half and ledger eval before any deploy. Caveat: YUTO 0x5ce7 (launched $32.9k, 7.4x)
+#     would be cut.
+#   cap-45k tracking, day 11 (1 backtest): kept n=36, 2x+ 33.3% vs removed n=34, 2x+ 8.8%. Eleven days:
+#   kept n=261, 2x+ 54.0%, scalp lcb -0.060; removed n=221, 2x+ 24.4%, scalp lcb -0.418.
+#   RH backtests: 6 this run; 12-31 total 9.
