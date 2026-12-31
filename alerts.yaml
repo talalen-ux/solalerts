@@ -9954,3 +9954,28 @@ alert2:
 #   cap-45k tracking, day 11 (1 backtest): kept n=36, 2x+ 33.3% vs removed n=34, 2x+ 8.8%. Eleven days:
 #   kept n=261, 2x+ 54.0%, scalp lcb -0.060; removed n=221, 2x+ 24.4%, scalp lcb -0.418.
 #   RH backtests: 6 this run; 12-31 total 9.
+
+# STRATEGY AGENT CYCLE 218 (2026-12-31 10:48 UTC): HEALTH + ROLLBACK CHECK + 1 queued candidate.
+#   No restore, no deployment.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 64, 154 0, 155 17.
+#   152 72h n=183, 2x+ 21.3%, 10x+ 1, median 1.84x; scalp_2 ev -0.402 / ev_lcb -0.458 -> ALARM 14.
+#   155 72h n=34, 2x+ 38.2%, 10x+ 1, median 1.81x; scalp_2 ev -0.192 / ev_lcb -0.345 -> ALARM 4.
+#   ROLLBACK CHECKS: 152 target (4x, same 72h) n=187, 2x+ 21.9%, scalp lcb -0.451 vs live -0.458 ->
+#     within noise, fails the 30-day bar (c202) -> SKIPPED. 155: no valid target -> SKIPPED.
+#   CANDIDATE q-d1231-152launch30 (live 152 AND launch_mc < 30000; strict subset, no NULL loss):
+#     168h (from daily ops 07:06) n=64, 2x+ 59.4%; scalp_2 ev +0.070 / lcb -0.058
+#     72h  n=31, 2x+ 45.2%, 5x+ 6; scalp_2 ev -0.106 / lcb -0.276
+#     ledger eval: NO DEPLOYMENT (long lcb -0.058 <= 0; recent ev -0.106 <= 0). Delta vs champion
+#       baseline +0.275.
+#   RESEARCH, 30 days (2 backtests, same window):
+#     candidate  n=528,  2x+ 62.1%, 5x+ 158, 10x+ 49, 20x+ 10, 100x+ 1 (CLAWDE 658x), median 2.96x;
+#                ladder_3_10 ev +0.164 / lcb +0.072; scalp_2 +0.103 / +0.060
+#     live 152   n=1076, 2x+ 48.8%, 5x+ 164, 10x+ 49, 20x+ 10, median 1.99x;
+#                ladder_3_10 ev -0.172 / lcb -0.224; scalp_2 -0.061 / -0.092
+#     removed    n=548,  2x+ 35.9%, 5x+ 6, 10x+ 0; ladder_3_10 lcb -0.522
+#   Reading: over 30 days the cut keeps every 10x+ (49/49), every 20x+, the 658x, 158 of 164 5x+,
+#     and drops half the alerts, which never reached 10x. It clears the 720h bar (+0.072 >= -0.01)
+#     with room to spare. It fails only the recent-week gate, where every plain v4 slice is weak.
+#     The best 152 edit measured so far (cap45 was 168h lcb -0.059 at c213, 30d not clear). It is
+#     the user's call: the agent may not deploy without DEPLOY ADVICE.
+#   RH backtests: 6 this run (sequential); 12-31 total 15.
