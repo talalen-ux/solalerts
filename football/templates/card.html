@@ -299,6 +299,9 @@ a.appicon{text-decoration:none}
   <!-- RESULTS -->
   <div class="screen" id="v-results" hidden>
     <div class="hero" id="rhero"></div>
+    <div id="rlatestsec" hidden><div class="section-h"><span>Latest results</span><span id="rlatestcount"></span></div>
+    <div class="group" id="rlatest"></div>
+    <div class="section-f">The most recent picks to be decided, newest match first, from the 70%+ wins, win-or-draw and value lists.</div></div>
     <div id="rslipsec"><div class="section-h"><span>Ready-made slips</span><span id="rwoncount"></span></div>
     <div class="seg" id="rslipseg" role="group" aria-label="Slips" style="margin:0 0 10px"></div>
     <div class="group" id="rwon"></div>
@@ -740,6 +743,15 @@ function wplayers(r){const L=[]; if(r.shape) L.push(shapeChip(r)); if(pressChip(
     <div class="legs"><div role="button" tabindex="0" data-go="slips:won" style="cursor:pointer"><span>Ready-made slips won ›</span><span class="num">${T.slips.w} of ${T.slips.n}</span></div><div role="button" tabindex="0" data-go="slips:all" style="cursor:pointer"><span>Slips predicted to win ›</span><span class="num">${Math.round(T.slips.pred)}</span></div>${T.value.n?`<div role="button" tabindex="0" data-go="value:won" style="cursor:pointer"><span>Value picks won ›</span><span class="num">${T.value.w} of ${T.value.n}</span></div>`:''}</div>`;
   $('rcount').textContent=`${R.cards.length} shown`;
   $('rcards').innerHTML=R.cards.slice().reverse().map(c=>`<div class="row"><div class="grow"><div class="t1">${rng(c)}${c.partial?' <span class="lg">still playing</span>':''}</div><div class="t2"><span>win picks ${c.win.w}/${c.win.n} (predicted ${Math.round(c.win.pred)})</span><span>·</span><span>slips ${c.slips.w}/${c.slips.n}</span>${c.value.n?`<span>·</span><span>value ${c.value.w}/${c.value.n}, ${pl(c.value.pl)}u</span>`:''}</div></div><span class="pill"${c.win.n&&c.win.w>=c.win.pred?'':' style="color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)"'}>${rate(c.win)}<small>wins</small></span></div>`).join('');
+  (function(){const LT=R.latest||[]; if(!LT.length) return; $('rlatestsec').hidden=false; let n=8;
+    const tk=w=>`<span class="tick" style="background:${w?'var(--green)':'var(--red)'};border-color:transparent;color:#fff;font:700 13px/1 var(--font)">${w?'✓':'✕'}</span>`;
+    $('rlatestcount').textContent=`${LT.filter(x=>x.w).length} of last ${LT.length} won`;
+    function drawL(){let prev='';
+      $('rlatest').innerHTML=LT.slice(0,n).map(x=>{const head=x.d!==prev?`<div class="row" style="min-height:0;padding-top:8px;padding-bottom:4px"><span class="t2" style="margin:0;font-weight:600;text-transform:uppercase;letter-spacing:.03em">${day(x.d)}</span></div>`:'';prev=x.d;
+        return head+`<div class="row">${tk(x.w)}<div class="grow"><div class="t1">${esc(x.t)}${x.k==='value'?' <span class="lg">value</span>':''}</div><div class="t2">${lmark(x.l)}<span>${esc(x.m)} <b style="color:var(--label)">${x.s}</b></span></div></div><span class="num" style="font:600 15px/1 var(--font);text-align:right">${x.o?x.o.toFixed(2):pct(x.p)}<span style="display:block;font:400 12px/1.4 var(--font);color:var(--label2)">${x.o?pct(x.p):'no price'}</span></span></div>`}).join('')
+        +(LT.length>n?`<div class="row"><button class="morebtn" id="rlmore" type="button">Show ${Math.min(10,LT.length-n)} more</button></div>`:'');
+      const b=$('rlmore'); if(b) b.onclick=()=>{n+=10;drawL()}}
+    drawL()})();
   const H=DATA.history||{}, SL=H.slips||[], VA=H.values||[];
   const tick=w=>`<span class="tick" style="background:${w?'var(--green)':'var(--red)'};border-color:transparent;color:#fff;font:700 13px/1 var(--font)">${w?'✓':'✕'}</span>`;
   const segs=(id,cur,opts)=>{$(id).innerHTML=opts.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===cur}">${t}</button>`).join('')};

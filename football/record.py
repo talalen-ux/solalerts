@@ -189,6 +189,7 @@ def _score(snap: dict, idx: dict):
     return row, detail
 
 
+LATEST = 25         # most recent decided picks shown at the top of Results
 MAX_KEPT = 160      # decided slips, and value picks, kept in full (newest first)
 
 
@@ -207,12 +208,14 @@ def settle(state: dict, idx: dict, today: date) -> tuple[dict, dict]:
     settled, still_open, rows, last = list(state.get("settled") or []), [], [], state.get("last")
     slips = {(w["start"], w["n"]): w for w in state.get("slips") or []}
     values = {(v["start"], v["m"], v["t"]): v for v in state.get("values") or []}
+    recent = [{**pk, "start": (state.get("last") or {}).get("start")} for pk in (state.get("last") or {}).get("picks", [])]
     for snap in state.get("open") or []:
         start = date.fromisoformat(snap["start"])
         if start >= today:
             still_open.append(snap)
             continue
         row, detail = _score(snap, idx)
+        recent += [{**pk, "start": snap["start"]} for pk in detail["picks"]]
         for sl in detail["slips"]:
             slips[(snap["start"], sl["n"])] = {"start": snap["start"], "n": sl["n"], "g": sl["g"], "f": sl["f"],
                                                "o": sl.get("o"), "w": sl["w"], "p": next((x["p"] for x in snap["slips"] if x["n"] == sl["n"]), None),
@@ -237,4 +240,10 @@ def settle(state: dict, idx: dict, today: date) -> tuple[dict, dict]:
                 total[k][f] = round(total[k][f] + r[k][f], 2)
     new_state = {"settled": settled, "open": still_open, "last": last,
                  "slips": _newest(slips.values()), "values": _newest(values.values())}
-    return new_state, {"cards": cards[-8:], "total": total, "last": last, "n_cards": len(cards)}
+    seen, latest = set(), []
+    for pk in sorted(recent, key=lambda x: (x["d"], x.get("start") or ""), reverse=True):     # newest matches first
+        if (pk["m"], pk["t"]) not in seen:
+            seen.add((pk["m"], pk["t"]))
+            latest.append(pk)
+    return new_state, {"cards": cards[-8:], "total": total, "last": last, "n_cards": len(cards),
+                       "latest": latest[:LATEST]}
