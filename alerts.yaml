@@ -10060,3 +10060,16 @@ alert2:
 #   cap-45k tracking, day 12: today it cut the same 5 tokens as the launch rule. Twelve days: kept
 #     n=267, 2x+ 54.3%, scalp lcb -0.056; removed n=226, 2x+ 25.2%, scalp lcb -0.408.
 #   RH backtests: 5 this run; 01-01 total 8.
+
+# STRATEGY AGENT CYCLE 221 (2027-01-01 10:48 UTC): HEALTH (221 % 3 = 2) + ROLLBACK CHECK.
+#   No restore, no deployment, no candidate tested.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 10, 154 0, 155 4.
+#   152 72h n=130, 2x+ 24.6%, 10x+ 2, median 1.85x; scalp_2 ev -0.361 / ev_lcb -0.431 -> ALARM 17
+#     (slowly improving as the template days roll out of the window).
+#   155 72h n=29, 2x+ 37.9%, 10x+ 2, median 1.81x; scalp_2 ev -0.196 / ev_lcb -0.359 -> ALARM 7.
+#   ROLLBACK CHECKS: 152 target (4x, same 72h) n=133, 2x+ 25.6%, scalp lcb -0.419 vs -0.431 ->
+#     within noise, fails the 30-day bar -> SKIPPED. 155: no valid target -> SKIPPED.
+#   LEARN (mooners 6h, plain v4, buyers >= 100): MARGARET launch $23.9k 9.2x (152 caught it at
+#     $31.9k), microduck launch $25.0k 9.1x in 2h. Both launched under $30k.
+#   PROPOSE: only the three loosening-155 arms again; not tested (wrong direction at alarm 7).
+#   RH backtests: 3 this run (sequential); 01-01 total 11.
