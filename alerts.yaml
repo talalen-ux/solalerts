@@ -10031,3 +10031,32 @@ alert2:
 
 # 6H REVIEW 2027-01-01 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 262nd review in a row. No changes.
+
+# DAILY OPS 2027-01-01 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot unreachable (502 at 06:32; 262nd review in a row).
+#   RH scorecard (24h) - the template flow dried up and 152 had its best day in weeks:
+#   152 n=11 (down from 70), 2x+ 63.6%, 10x+ 1, median 2.64x; scalp_2 ev +0.122 / ev_lcb -0.178
+#     (n too small to trust). Best: free 0x211d $21.2k 11.8x, 2027 0xf1b0 $31.1k 4.4x, ORBIO
+#     0x35ee $66.5k 3.5x, ZOLO $30.1k 3.3x, ORBIO 0xf79a $67.4k 3.2x, PYTHIA $79.9k 2.6x,
+#     MARGARET $31.9k 2.4x, PLUTO $67.5k 1.95x.
+#   155 n=4, 2x+ 3 (free 10.0x, 2027 3.4x, ZOLO 2.3x).
+# 2) Top mooners (24h, buyers >= 100):
+#   HOOKED, all missed by 154 (none with round_trip_back >= 0.9): SHAREHOLDER 61x (still 58x,
+#     1,043 buyers), 2027 0x1faa 37x, faucet 0x0df3 36x (1,483 buyers, now 1.9x), Mogwarts 32x in
+#     2h, Katniss 0xf3fb 27x, Afterglow 27x, SENSE 11x in 22 min, 2027 0x390c 10x, GABL 8.4x.
+#   PLAIN, caught by 152: free 15.7x, ORBIO 6.7x, 2027 5.8x, PYTHIA 4.4x, ZOLO 4.0x, Katniss
+#     0x168b 2.5x. Template drains: KESAIYA, AINN (already counted) -> 63.
+# 3) Watchlist (repeat names across venues): 2027 x3 (plain 5.8x + two hooked 37x and 10x - New
+#   Year theme), free x2 (plain 15.7x, second copy 1.1x), Katniss x2 (plain 2.5x, hooked 27x),
+#   ORBIO x2 (both plain, 3.2-3.5x), faucet x2 (plain drain yesterday, hooked 36x). The same ticker
+#   runs hooked AND plain at once; the plain copy is usually the smaller run.
+# 4) EXPERIMENT - does a big crowd rescue high-launch tokens from the launch-under-$30k rule?
+#   (720h, 1 backtest): live 152 AND launch_mc >= 30000 AND buyers >= 50 -> n=31, 2x+ 22.6%,
+#   0 reached 5x, median 1.66x; scalp_2 lcb -0.508. NO: buyers do not rescue them. The simple rule
+#   stands; no OR clause is worth adding.
+#   FORWARD TRACKING started for the launch-under-$30k rule (day 1): kept n=6, 2x+ 66.7% (free,
+#     2027, ZOLO, MARGARET); removed n=5, 2x+ 60% (ORBIO x2, PYTHIA). Today was a counter-day: the
+#     removed high launches did nearly as well. One day proves nothing; tracking continues.
+#   cap-45k tracking, day 12: today it cut the same 5 tokens as the launch rule. Twelve days: kept
+#     n=267, 2x+ 54.3%, scalp lcb -0.056; removed n=226, 2x+ 25.2%, scalp lcb -0.408.
+#   RH backtests: 5 this run; 01-01 total 8.

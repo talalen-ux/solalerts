@@ -715,7 +715,8 @@
   "[2026-12-31] d1231: 152 launch_mc split 168h: >=30k n=243 2x+ 23.5% lcb -0.427; <30k n=64 2x+ 59.4% scalp ev +0.070 lcb -0.058, all 10x+. Queued q-d1231-152launch30. New 'back to launch' pattern (now_x=1.00 after 8-18x). Template 60.",
   "[2026-12-31] c218: 152 alarm 14, 155 alarm 4, rollbacks skipped. q-d1231-152launch30 NO DEPLOYMENT (168h lcb -0.058). 30d: cand n=528 2x+ 62% ladder lcb +0.072 vs live n=1076 -0.224; removed 548 had 0 10x+. Offered to user.",
   "[2026-12-31] c219 baseline: 152 FAIL 23 (n=296 lcb -0.341), 155 FAIL 2 (n=89 lcb -0.036). Alarms 15/5. Rollbacks skipped. c3 ratio>6 on 155 NO DEPLOYMENT (lcb -0.048). Mooners: real runners launched <$30k.",
-  "[2027-01-01] c220: 152 alarm 16 (n=136 lcb -0.458), 155 alarm 6 (n=30 lcb -0.370). Rollbacks skipped. Only loosening-155 arms on offer, not tested. PYTHIA (launch 47.8k, 4.4x) is a counter-case to the launch<30k cut."
+  "[2027-01-01] c220: 152 alarm 16 (n=136 lcb -0.458), 155 alarm 6 (n=30 lcb -0.370). Rollbacks skipped. Only loosening-155 arms on offer, not tested. PYTHIA (launch 47.8k, 4.4x) is a counter-case to the launch<30k cut.",
+  "[2027-01-01] d0101: 152 24h n=11 2x+ 64% (template flow stopped). Crowd rescue for launch>=30k (buyers>=50, 720h) n=31 2x+ 23% 0 5x+ -> no. launch30 fwd day1 kept 6 (67%) vs removed 5 (60%)."
  ],
  "held": [
   "f442cb1e1265",
@@ -1153,6 +1154,6 @@
    "slot": "155"
   }
  },
- "updated": "2027-01-01T02:49:01Z",
+ "updated": "2027-01-01T07:07:06Z",
  "version": 1
 }
