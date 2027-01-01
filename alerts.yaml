@@ -10079,3 +10079,21 @@ alert2:
 
 # 6H REVIEW 2027-01-01 18:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 264th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 222 (2027-01-01 18:48 UTC): HEALTH + BASELINE (222 % 3 = 0) + ROLLBACK CHECK.
+#   No restore, no deployment, no candidate tested.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 14, 154 0, 155 6.
+#   152 72h n=114, 2x+ 28.1%, 10x+ 2, median 1.84x; scalp_2 ev -0.318 / ev_lcb -0.397 -> ALARM 18.
+#   155 72h n=30, 2x+ 43.3%, 10x+ 2, median 1.86x; scalp_2 ev -0.129 / ev_lcb -0.299 -> ALARM 8.
+#     New: DIABLO 0xcacb launch $16.2k, 12.1x (152 caught it at $19.8k 9.9x; 155 at $30.4k 6.5x).
+#   BASELINE (168h + recent 72h):
+#     152 n=296, 2x+ 31.8%, scalp lcb -0.325 -> FAIL 24 (not actioned; no passing challenger).
+#     155 n=89, 2x+ 61.8%, median 2.55x, scalp ev +0.100 / lcb -0.008 -> FAIL 3, narrowly (recent
+#       half ev -0.129). No passing challenger, no valid restore target -> nothing to do.
+#   ROLLBACK CHECKS: 152 target (4x, same 72h) n=117, 2x+ 29.1%, scalp lcb -0.385 vs -0.397 ->
+#     within noise, fails the 30-day bar -> SKIPPED. 155: no valid target -> SKIPPED.
+#   LEARN (mooners 8h): DIABLO launch $16.2k 12.1x (907 buyers); PYTHIA copy 0x181f launch $80.3k
+#     4.4x. Both PYTHIA copies launched high and ran ~4.4x - the launch-under-$30k rule would cut
+#     both. Logged for the user's decision.
+#   PROPOSE: only the three loosening-155 arms again; not tested (wrong direction at alarm 8).
+#   RH backtests: 5 this run (sequential); 01-01 total 16.
