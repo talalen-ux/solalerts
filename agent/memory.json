@@ -714,7 +714,8 @@
   "[2026-12-31] c217 health+SI: 152 alarm 13 (72h n=178 2x+ 20% lcb -0.471), 155 alarm 3 (n=30 2x+ 37% lcb -0.370). Rollbacks skipped (152 within noise; 155 no target). SI: no retirements, 96 cols, tests OK, calibration blocked.",
   "[2026-12-31] d1231: 152 launch_mc split 168h: >=30k n=243 2x+ 23.5% lcb -0.427; <30k n=64 2x+ 59.4% scalp ev +0.070 lcb -0.058, all 10x+. Queued q-d1231-152launch30. New 'back to launch' pattern (now_x=1.00 after 8-18x). Template 60.",
   "[2026-12-31] c218: 152 alarm 14, 155 alarm 4, rollbacks skipped. q-d1231-152launch30 NO DEPLOYMENT (168h lcb -0.058). 30d: cand n=528 2x+ 62% ladder lcb +0.072 vs live n=1076 -0.224; removed 548 had 0 10x+. Offered to user.",
-  "[2026-12-31] c219 baseline: 152 FAIL 23 (n=296 lcb -0.341), 155 FAIL 2 (n=89 lcb -0.036). Alarms 15/5. Rollbacks skipped. c3 ratio>6 on 155 NO DEPLOYMENT (lcb -0.048). Mooners: real runners launched <$30k."
+  "[2026-12-31] c219 baseline: 152 FAIL 23 (n=296 lcb -0.341), 155 FAIL 2 (n=89 lcb -0.036). Alarms 15/5. Rollbacks skipped. c3 ratio>6 on 155 NO DEPLOYMENT (lcb -0.048). Mooners: real runners launched <$30k.",
+  "[2027-01-01] c220: 152 alarm 16 (n=136 lcb -0.458), 155 alarm 6 (n=30 lcb -0.370). Rollbacks skipped. Only loosening-155 arms on offer, not tested. PYTHIA (launch 47.8k, 4.4x) is a counter-case to the launch<30k cut."
  ],
  "held": [
   "f442cb1e1265",
@@ -724,7 +725,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 15,
+   "alarms": 16,
    "baseline": {
     "ev_lcb": -0.3411,
     "hours": 168.0,
@@ -763,7 +764,7 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 5,
+   "alarms": 6,
    "baseline": {
     "ev_lcb": -0.0362,
     "hours": 168.0,
@@ -1152,6 +1153,6 @@
    "slot": "155"
   }
  },
- "updated": "2026-12-31T18:49:42Z",
+ "updated": "2027-01-01T02:49:01Z",
  "version": 1
 }

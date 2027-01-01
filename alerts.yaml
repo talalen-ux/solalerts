@@ -10012,3 +10012,19 @@ alert2:
 
 # 6H REVIEW 2027-01-01 00:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 261st review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 220 (2027-01-01 02:48 UTC): HEALTH (220 % 3 = 1) + ROLLBACK CHECK.
+#   No restore, no deployment, no candidate tested.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 16, 154 0, 155 8 (flow halved).
+#   152 72h n=136, 2x+ 22.1%, 10x+ 1, median 1.84x; scalp_2 ev -0.392 / ev_lcb -0.458 -> ALARM 16.
+#   155 72h n=30, 2x+ 36.7%, 10x+ 1, median 1.81x; scalp_2 ev -0.212 / ev_lcb -0.370 -> ALARM 6.
+#   ROLLBACK CHECKS: 152 target (4x, same 72h) n=140, 2x+ 23.6%, scalp lcb -0.440 vs -0.458 ->
+#     within noise, fails the 30-day bar -> SKIPPED. 155: no valid target -> SKIPPED.
+#   LEARN (mooners 12h, plain v4, buyers >= 100): free launch $15.9k 6.7x in 19 min; 2027 $23.8k
+#     5.8x; PYTHIA launch $47.8k 4.4x (still at its high). PYTHIA is a counter-case to the c218
+#     launch-under-$30k rule: it would be cut. Logged so the user's decision sees it.
+#   PROPOSE: candidates.py offers only the three LOOSENING 155 arms (buyers 20, mc_min 10k,
+#     ratio 4). With 155 at alarm 6 and baseline FAIL 2 they are the wrong direction, so no
+#     backtests were spent on them. The queue is empty; the launch-MC cut was tested at c218 and
+#     is not re-run (no gate-shopping).
+#   RH backtests: 3 this run (sequential); 01-01 total 3.
