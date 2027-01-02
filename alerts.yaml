@@ -10100,3 +10100,22 @@ alert2:
 
 # 6H REVIEW 2027-01-02 00:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 265th review in a row. No changes.
+
+# STRATEGY AGENT CYCLE 223 (2027-01-02 02:48 UTC): HEALTH (223 % 3 = 1) + ROLLBACK CHECK.
+#   No restore, no deployment, no candidate tested.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 25 (4 in the last hour), 154 0, 155 6.
+#   152 72h n=105, 2x+ 33.3%, 5x+ 12, 10x+ 2, median 1.86x; scalp_2 ev -0.253 / ev_lcb -0.340
+#     -> ALARM 19 (third cycle in a row improving).
+#   155 72h n=28, 2x+ 46.4%, 5x+ 6, median 1.94x; scalp_2 ev -0.091 / ev_lcb -0.270 -> ALARM 9.
+#   ROLLBACK CHECKS: 152 target (4x, same 72h) n=109, 2x+ 33.9%, scalp lcb -0.332 vs -0.340 ->
+#     within noise, fails the 30-day bar -> SKIPPED. 155: no valid target -> SKIPPED.
+#   LEARN - NEMOTRON cluster: at least 9 copies of one ticker in 4 hours, all plain v4, all
+#     launched at $38.5-51k. 152 alerted all 9 (12h, 1 backtest, live 152 AND launch_mc >= 30000):
+#     5 ran 2.9-4.8x (0xeaa9 4.8x from $45.4k, 0x5eed 3.7x, 0x3317 3.6x, 0x7c98 3.0x, 0x4121
+#     2.9x) and 4 went nowhere (1.0-1.1x). All are 0.5-4h old and still near their highs, so they
+#     may yet drain. This is the strongest counter-case yet to the launch-under-$30k rule: with
+#     PYTHIA x2 and ORBIO x2, high launches have run for two days straight. The 30-day evidence still
+#     favours the rule (c218), but the recent regime is shifting; forward tracking continues before
+#     the user decides.
+#   PROPOSE: only the three loosening-155 arms again; not tested.
+#   RH backtests: 4 this run (sequential); 01-02 total 4.

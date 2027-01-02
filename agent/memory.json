@@ -718,7 +718,8 @@
   "[2027-01-01] c220: 152 alarm 16 (n=136 lcb -0.458), 155 alarm 6 (n=30 lcb -0.370). Rollbacks skipped. Only loosening-155 arms on offer, not tested. PYTHIA (launch 47.8k, 4.4x) is a counter-case to the launch<30k cut.",
   "[2027-01-01] d0101: 152 24h n=11 2x+ 64% (template flow stopped). Crowd rescue for launch>=30k (buyers>=50, 720h) n=31 2x+ 23% 0 5x+ -> no. launch30 fwd day1 kept 6 (67%) vs removed 5 (60%).",
   "[2027-01-01] c221: 152 alarm 17 (n=130 lcb -0.431), 155 alarm 7 (n=29 lcb -0.359). Rollbacks skipped. Mooners MARGARET 9.2x, microduck 9.1x, both launched <30k.",
-  "[2027-01-01] c222 baseline: 152 FAIL 24 (n=296 lcb -0.325), 155 FAIL 3 (n=89 lcb -0.008). Alarms 18/8. Rollbacks skipped. DIABLO 12.1x from 16.2k launch; PYTHIA x2 launched high, 4.4x."
+  "[2027-01-01] c222 baseline: 152 FAIL 24 (n=296 lcb -0.325), 155 FAIL 3 (n=89 lcb -0.008). Alarms 18/8. Rollbacks skipped. DIABLO 12.1x from 16.2k launch; PYTHIA x2 launched high, 4.4x.",
+  "[2027-01-02] c223: 152 alarm 19 (n=105 2x+ 33% lcb -0.340, improving), 155 alarm 9 (n=28 lcb -0.270). Rollbacks skipped. NEMOTRON x9 copies launched 38-51k, 5 ran 2.9-4.8x: counter-case to launch<30k rule."
  ],
  "held": [
   "f442cb1e1265",
@@ -728,7 +729,7 @@
  "queue": [],
  "slots": {
   "152": {
-   "alarms": 18,
+   "alarms": 19,
    "baseline": {
     "ev_lcb": -0.3252,
     "hours": 168.0,
@@ -767,7 +768,7 @@
    "previous_condition": "launchpad = 'uniswap_v4' AND hooked AND round_trip_back >= 0.9 AND buyers >= 8 AND buy_volume_usd > 2 * sell_volume_usd AND top_maker_pct < 60 AND mc > 8000 AND mc < 200000"
   },
   "155": {
-   "alarms": 8,
+   "alarms": 9,
    "baseline": {
     "ev_lcb": -0.0082,
     "hours": 168.0,
@@ -1156,6 +1157,6 @@
    "slot": "155"
   }
  },
- "updated": "2027-01-01T18:49:28Z",
+ "updated": "2027-01-02T02:49:15Z",
  "version": 1
 }
