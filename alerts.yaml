@@ -10153,3 +10153,24 @@ alert2:
 #   cap-45k tracking stopped at day 12 (superseded by the launch rule; both cut mostly the same
 #     tokens).
 #   RH backtests: 4 this run; 01-02 total 8.
+
+# STRATEGY AGENT CYCLE 224 (2027-01-02 10:48 UTC): HEALTH (224 % 3 = 2) + SELF-IMPROVEMENT
+#   (224 % 7 = 0) + ROLLBACK CHECK. No restore, no deployment, no candidate tested.
+#   Live conditions match memory (edits 6/8/3). Sends 24h: 152 25, 154 0, 155 6.
+#   152 72h n=99, 2x+ 38.4%, 5x+ 11, 10x+ 2, median 1.92x; scalp_2 ev -0.190 / ev_lcb -0.285
+#     -> ALARM 20 (fourth improving cycle in a row: lcb -0.458 -> -0.431 -> -0.397 -> -0.340 -> -0.285).
+#   155 72h n=27, 2x+ 51.9%, 5x+ 7, median 2.06x; scalp_2 ev -0.024 / ev_lcb -0.212 -> ALARM 10
+#     (ev nearly break-even).
+#   ROLLBACK CHECKS: 152 target (4x, same 72h) n=104, 2x+ 39.4%, scalp lcb -0.271 vs -0.285 ->
+#     within noise, fails the 30-day bar -> SKIPPED. 155: no valid target -> SKIPPED.
+#   SELF-IMPROVEMENT:
+#     - Arms: max 7 tests ('queue', 6 wins); none reaches the >= 8-test retire bar.
+#     - Columns: list_parameters(search="pct") returns the same pct columns; full list matched 96 at
+#       c217. No new column.
+#     - Unit tests: 12 OK. No code changes.
+#     - Calibration: still blocked (token_history needs the user's pre-approval).
+#     - Generator note (backlog, no code change): for three cycles candidates.py has offered only
+#       loosening arms on 155 while it is in alarm. The eval gate protects the live filter, so
+#       this wastes nothing but a cycle's search. A possible later rule: skip loosening arms on an
+#       alarming slot, the mirror of the existing starved() rule for restrictions.
+#   RH backtests: 3 this run (sequential); 01-02 total 11.
