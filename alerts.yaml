@@ -10122,3 +10122,34 @@ alert2:
 
 # 6H REVIEW 2027-01-02 06:32 UTC (Solana): SKIPPED - defirobot unreachable (502, 2 connection
 #   attempts). 266th review in a row. No changes.
+
+# DAILY OPS 2027-01-02 (07:06 UTC):
+# 1) Solana fill scorecard: SKIPPED - defirobot unreachable (502 at 06:32; 266th review in a row).
+#   RH scorecard (24h) - second strong day in a row for the plain feeds:
+#   152 n=27, 2x+ 63.0%, 3x+ 13, 5x+ 5, 10x+ 1, median 2.87x; scalp_2 ev +0.114 / ev_lcb -0.082.
+#     Best: COSIGN 0xbc15 $15.5k 11.9x, DIABLO $19.8k 9.9x, microduck $37.1k 8.8x, COSIGN 0x1702
+#     $35.8k 5.5x, blub $38.8k 5.0x, NEMOTRON 0x1338 $50.9k 4.9x, GROKBOY $39.3k 4.9x.
+#   155 n=7, 2x+ 85.7%, 5x+ 3, median 4.75x; scalp_2 ev +0.396 / ev_lcb +0.013 (first positive
+#     lower bound in weeks, n=7 so not yet meaningful). INVEST $16.5k 8.0x, COSIGN 7.3x, DIABLO 6.5x.
+# 2) Top mooners (24h, buyers >= 100):
+#   PLAIN (15 tokens >= 2.5x, more than hooked for the first time in weeks): COSIGN 0xbc15 27.9x,
+#     INVEST 0x642d 13.7x, microduck 13.0x, DIABLO 12.1x, NEMOTRON x6 3.0-6.5x, 羊来 6.1x,
+#     INVEST 0x7fbc 5.2x, PYTHIA 4.4x, COSIGN x2 2.5-6.3x. 152/155 caught the big ones.
+#   HOOKED, all missed by 154 (none with round_trip_back >= 0.9): INVEST 0xf644 55x in 1h, LM 35x
+#     (1,507 buyers), FART 27x, UNUM 7.4x, Larry 5.1x.
+#   BACK-TO-LAUNCH again (c0102): COSIGN 0x1702 ran 6.3x, now 0.99x; NEMOTRON 0x5eed ran 5.0x, now
+#     1.01x. Both launched above $30k. The win was there only for a fast exit.
+# 3) Watchlist: NEMOTRON x10+ (high launches, mostly real, one round-tripped), COSIGN x3 (6.6k,
+#   31k and 62k launches: 27.9x, 6.3x then back, 2.5x), INVEST x3 (plain 13.7x and 5.2x, hooked 55x),
+#   DIABLO x2 (12.1x and 2.6x), PYTHIA x2 (both ~4.4x). Multi-copy names are running, not draining.
+# 4) EXPERIMENT - do socials rescue high-launch tokens? (720h, 1 backtest): live 152 AND launch_mc
+#   >= 30000 AND socials_count >= 1 -> n=2. Plain v4 tokens almost never declare socials, so this
+#   split is empty and not a lever. Dropped.
+#   LAUNCH-RULE FORWARD TRACKING, day 2 (24h): kept n=11, 2x+ 72.7%, 5x+ 4; removed n=16, 2x+ 56.3%
+#     (NEMOTRON x3, COSIGN 0x1702, PYTHIA, GROKBOY, blub, INVEST 0x642d from $53.9k).
+#     Two days: kept n=17, 2x+ 70.6%, scalp ev +0.208 / lcb -0.039; removed n=21, 2x+ 57.1%, scalp
+#     ev +0.042 / lcb -0.175. The kept side still wins, but the cut side is no longer losing: in the
+#     current regime the rule costs real winners. Keep tracking (recommendation unchanged).
+#   cap-45k tracking stopped at day 12 (superseded by the launch rule; both cut mostly the same
+#     tokens).
+#   RH backtests: 4 this run; 01-02 total 8.
